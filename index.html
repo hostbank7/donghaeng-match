@@ -704,6 +704,11 @@ html[data-view="home"] .navl{border-left:0!important;margin-left:0!important;pad
 .facts2{grid-template-columns:repeat(3,1fr)}
 @media (max-width:960px){.facts2{grid-template-columns:repeat(3,1fr)} .facts2 div:nth-child(3){border-left:1px solid var(--line)} .facts2 div:nth-child(n+3){border-top:0}}
 .ckd.pall{margin:6px 0 10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.others{display:grid;gap:12px}
+.others>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0;list-style:none}
+.others>summary::-webkit-details-marker{display:none}
+.others>summary::after{content:" ↓";font-weight:400}.others[open]>summary::after{content:" ↑"}
+.otherin{display:grid;gap:12px}
 </style>
 
 <header class="top">
@@ -1138,22 +1143,22 @@ function vRequest(){
     <h1 style="font-size:clamp(22px,3vw,28px)">${editId?'요청서 수정':'장례 요청서'}</h1>
     ${svNote&&!editId?`<p class="small" style="color:var(--accent);margin-top:6px">${svNote}</p>`:''}
     ${editId?`<p class="small" style="color:var(--warn);margin-top:6px">저장하면 이미 제안한 업체들에게 조건 변경 알림이 가고, 기존 제안은 '조건 변경 전 제안'으로 표시돼요. <a href="#myreq-${editId}" data-canceledit>수정 그만두기</a></p>`:''}
-    <p class="mute small" style="margin:4px 0 18px">작성은 무료이며, 호상이 직접 검증한 상조회사에만 공개됩니다. 공개되는 것은 조건과 희망 금액뿐이고, 이름과 연락처는 매칭 확정 전까지 업체에 보이지 않습니다.</p>
+    <p class="mute small" style="margin:4px 0 18px">무료예요. 이름과 연락처는 매칭 확정 전까지 업체에 보이지 않아요.</p>
     <div class="ai">
       <label for="aiText"><b>말로 적어도 됩니다</b> <span class="mute small">AI가 아래 항목으로 정리해 드려요</span></label>
       <textarea id="aiText" placeholder="예) 50만원에 집에서 주택장으로 하고 싶습니다. 천주교이고 가족만 모여요. 서울 은평구입니다."></textarea>
       <div><button class="btn sm" type="button" id="aiBtn">AI로 요청서 채우기</button></div>
       <div class="out" id="aiOut" hidden></div>
     </div>
-    <section class="fgroup"><div class="fgh"><span class="fgn">1</span><div><b>기본 정보</b><span>지역과 시점, 장례 형태를 골라 주세요</span></div></div>
+    <section class="fgroup"><div class="fgh"><span class="fgn">1</span><div><b>기본 정보</b><span>지역·시점·장례 형태</span></div></div>
     <fieldset class="fs"><legend>지역</legend><div class="row2">
       <select id="sido" aria-label="시·도">${Object.keys(SIDO).map(s=>`<option ${draft.sido===s?'selected':''}>${s}</option>`).join('')}</select>
       <select id="gu" aria-label="시·군·구">${SIDO[draft.sido].map(g=>`<option ${draft.gu===g?'selected':''}>${g}</option>`).join('')}</select></div></fieldset>
     ${['timing','type','place'].map(optGroup).join('')}</section>
-    <section class="fgroup"><div class="fgh"><span class="fgn">2</span><div><b>장례 조건</b><span>종교, 조문객 수, 장법과 원하는 수준이에요</span></div></div>
+    <section class="fgroup"><div class="fgh"><span class="fgn">2</span><div><b>장례 조건</b><span>종교·조문객·장법·수준</span></div></div>
     ${['religion','guests','burial','level'].map(optGroup).join('')}
-    <p class="small mute fnote">장례지도사와 의전도우미 인원은 고르지 않아도 됩니다. 장례 형태와 조문객 수에 맞춰 호상 기준으로 정해집니다.</p></section>
-    <section class="fgroup"><div class="fgh"><span class="fgn">3</span><div><b>더할 것 (선택)</b><span>필요한 차량과 추가 서비스만 골라 주세요</span></div></div>
+    <p class="small mute fnote">인력은 고르지 않아도 장례 형태와 조문객 수에 맞춰 정해져요.</p></section>
+    <section class="fgroup"><div class="fgh"><span class="fgn">3</span><div><b>더할 것 (선택)</b><span>필요한 것만 골라 주세요</span></div></div>
     ${['cars','extras'].map(optGroup).join('')}</section>
     <section class="fgroup"><div class="fgh"><span class="fgn">4</span><div><b>금액과 요청 사항</b><span>오른쪽 예상 금액을 보고 희망 금액을 적어 주세요</span></div></div>
     <fieldset class="fs"><legend>희망 금액 (상조 서비스)</legend>
@@ -1166,7 +1171,7 @@ function vRequest(){
       <p class="small" id="refMsg">${(()=>{const v=draft.ref||refCode;if(!v)return '<span class="mute">소개받은 곳이 있다면 적어 주세요. 기관 담당자와 함께 도와드려요.</span>';const i=instOf(v);return i?`<span class="okm">확인됐어요: ${i.name} (${i.type})</span>`:'<span class="err">등록되지 않은 코드예요. 다시 확인해 주세요.</span>'})()}</p></fieldset></section>
     <button class="btn block big" type="submit" id="submitReq">${editId?'수정 내용 저장':'무료로 요청서 올리기'}</button>
     ${editId?'':`<button class="btn block ghost" type="button" data-savedraft style="margin-top:8px">${svEditId?'저장한 요청서 업데이트':'지금 보내지 않고 저장해 두기'}</button>
-    <p class="small mute" style="margin-top:6px">미리 알아보는 중이라면 저장해 두세요. 필요할 때 문의 내역에서 버튼 하나로 요청을 보낼 수 있고, 예상 금액이 바뀌면 알려 드려요.</p>`}
+    <p class="small mute" style="margin-top:6px">미리 알아보는 중이면 저장해 두고 필요할 때 보내세요.</p>`}
   </form>
   <aside class="side">
     <div class="panel" id="compBox"></div>
@@ -1203,7 +1208,7 @@ function updateFloor(){
     <div class="brk num" style="margin-top:8px"><span>상조 서비스 (검증 파트너 단가)</span><span>${man(fl.lo)} ~ ${man(fl.hi)}</span>
       ${hc.lines.map(x=>`<span class="mute">${x[0]}</span><span>${man(x[1])}</span>`).join('')}
       ${hc.lines.length?`<span><b>장례식장 등 소계</b></span><span><b>${man(hc.lo)} ~ ${man(hc.hi)}</b></span>`:'<span class="mute">장례식장 비용</span><span>없음</span>'}</div>
-    <p class="small mute" style="margin-top:8px">${draft.sido} 지역 평균을 바탕으로 한 예시 값이에요. 실제 서비스에서는 장사정보시스템 공시 가격과 선택한 장례식장으로 계산합니다. 장지(봉안당·수목장) 사용료는 별도입니다.</p>`;
+    <p class="small mute" style="margin-top:8px">${draft.sido} 지역 평균 기준 예시예요. 장지 사용료는 별도입니다.</p>`;
   const msg=$('#budgetMsg'), btn=$('#submitReq');
   if(!b){msg.className='small mute';msg.textContent=`${man(fl.min)} 이상 입력할 수 있어요.`;btn.disabled=true}
   else if(b<fl.min){msg.className='err';msg.textContent=`이 조건은 검증 파트너 단가 기준 최소 ${man(fl.min)}부터 요청할 수 있어요. 금액을 올리거나 원하는 수준, 차량, 추가 서비스를 조정해 주세요.`;btn.disabled=true}
@@ -1304,7 +1309,7 @@ function vMyList(){
     <dl class="contract num"><dt>이름</dt><dd>${esc(user.name)}</dd><dt>휴대폰</dt><dd>${user.phone.replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3')}</dd><dt>가입 방법</dt><dd>${user.via}</dd><dt>가입일</dt><dd>${user.since}</dd></dl>
     <label class="check"><input type="checkbox" id="notiOk" checked> <span>카카오 알림톡 받기 (제안 도착, 추가 비용 승인 요청)</span></label>
     <button class="btn sm ghost" type="button" data-logout>로그아웃</button></div>
-    <div class="panel small" style="display:grid;gap:6px"><b>회원이면 이렇게 쓸 수 있어요</b><p class="mute">지난 장례의 확정 견적서와 정산 내역을 언제든 다시 봅니다. 진행 중인 문의는 다른 기기에서 로그인해도 이어서 볼 수 있습니다.</p></div></aside></div>`;
+</aside></div>`;
 }
 
 let editId=null;
@@ -1443,7 +1448,7 @@ function vUrgent(){
   return `<div class="formgrid"><form class="panel" id="urgentForm" novalidate>
     <span class="chip u">긴급 간편 접수</span>
     <h1 style="font-size:clamp(22px,3vw,28px);margin-top:6px">지금 임종하셨나요?</h1>
-    <p class="mute small" style="margin:6px 0 18px">세 가지만 알려 주세요. 지금 출동할 수 있는 가까운 검증 파트너에게 바로 알림을 보냅니다. 장례 형태와 금액은 업체와 이야기하며 정하고, 회원가입은 장례를 마친 뒤 해도 됩니다.</p>
+    <p class="mute small" style="margin:6px 0 18px">세 가지만 알려 주세요. 가까운 출동 가능 파트너에게 바로 알림이 가요. 회원가입은 장례 후에 해도 됩니다.</p>
     <fieldset class="fs"><legend>계신 곳</legend><div class="row2">
       <select id="uSido" aria-label="시·도">${Object.keys(SIDO).map(x=>`<option ${uDraft.sido===x?'selected':''}>${x}</option>`).join('')}</select>
       <select id="uGu" aria-label="시·군·구">${SIDO[uDraft.sido].map(g=>`<option ${uDraft.gu===g?'selected':''}>${g}</option>`).join('')}</select></div></fieldset>
@@ -1477,6 +1482,11 @@ let famName=null;
 const SITE='https://hostbank7.github.io/donghaeng-match/';
 const ikey=l=>l.split(' (')[0].replace(/ \d.*$/,'');
 function famLink(r){if(!r.famToken) r.famToken=Math.random().toString(36).slice(2,8); return `fam-${r.id}-${r.famToken}`}
+function offerList(r,m,card){
+  if(!m) return r.offers.map(card).join('');
+  const rest=r.offers.filter(o=>o!==m);
+  return card(m)+(rest.length?`<details class="others"><summary>다른 제안 ${rest.length}건 보기</summary><div class="otherin">${rest.map(card).join('')}</div></details>`:'');
+}
 function revAvg(cid){const rs=REVS.filter(x=>x.cid===cid);return rs.length?(rs.reduce((a,x)=>a+x.stars,0)/rs.length).toFixed(1):null}
 function famPanel(r){
   const cs=r.comments||[]; if(!cs.length&&!(r.family||[]).length) return '';
@@ -1560,18 +1570,18 @@ function vMy(){
       <div class="conds" style="display:flex;flex-wrap:wrap;gap:4px">${condChips(r)}</div>${r.memo?`<p class="small mute">${esc(r.memo)}</p>`:''}
       ${r.ref&&instOf(r.ref)?`<p class="small"><span class="chip">소개 기관</span> ${instOf(r.ref).name}</p>`:''}
       ${(()=>{const hc=hallCost(r), m=r.offers.find(o=>o.status==='matched'), base=m?{lo:m.price+xsum(m),hi:m.price+xsum(m)}:floorOf(r);return `<p class="small num">장례식장 포함 총 예상 <b>${man(base.lo+hc.lo)} ~ ${man(base.hi+hc.hi)}</b> <span class="mute">(${m?'확정 견적':'상조 예상'} + 장례식장 등 ${man(hc.lo)} ~ ${man(hc.hi)})</span></p>`})()}</div>
-    ${matched?`<div class="panel actbar"><div><span class="label">모바일 부고장</span><p class="small" style="margin-top:4px">${r.obit?'부고장을 만들었어요. 링크를 친지와 지인에게 보내 주세요.':'장례식장, 발인 일시, 조의금 계좌를 담은 부고장을 무료로 만들어 문자나 카톡으로 보낼 수 있어요.'}</p></div><div class="acts"><a class="btn sm" href="#obit-${r.id}">${r.obit?'부고장 수정·공유':'부고장 만들기'}</a>${r.obit?`<a class="btn sm ghost" href="#${obitLink(r)}">미리 보기</a>`:''}</div></div>`:''}
+    ${matched?`<div class="panel actbar"><div><span class="label">모바일 부고장</span><p class="small" style="margin-top:4px">${r.obit?'부고장을 만들었어요. 링크를 친지와 지인에게 보내 주세요.':'빈소·발인·조의금 계좌를 담은 부고장을 무료로 만들어 보내세요.'}</p></div><div class="acts"><a class="btn sm" href="#obit-${r.id}">${r.obit?'부고장 수정·공유':'부고장 만들기'}</a>${r.obit?`<a class="btn sm ghost" href="#${obitLink(r)}">미리 보기</a>`:''}</div></div>`:''}
     ${matched&&r.stage>=3?`<div class="panel">${photoBlock(matched)}</div>`:''}
     ${matched&&r.stage>=3?`<div class="panel">${extraBlock(matched)}</div>`:''}
     ${matched&&r.stage>=4?`<div class="panel">${settleBlock(matched)}</div>`:''}
     <div class="sechead" style="margin:0"><h2>받은 제안 <span class="num mute">${r.offers.length}</span></h2>
       ${r.offers.length?`<div class="acts">${r.offers.length>=2?`<a class="btn sm" href="#cmp-${r.id}">제안 비교표 보기</a>`:''}<button class="btn sm ghost" type="button" data-share="${r.id}">가족과 함께 보기${(r.family||[]).length?` (${r.family.length})`:''}</button></div>`:''}</div>
     ${famPanel(r)}
-    ${r.offers.map(o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span class="oh"><span class="av">${c.code}</span><span class="ohn"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="small mute">${c.area}${c.happy?` · 해피콜 ${c.happy}점 · 정산 일치 ${c.match}%`:''}</span></span></span>${s===null?'<span class="chip">신규 파트너</span>':`<span class="chip">만족도 점수 ${s}</span>`}</div>
+    ${offerList(r,matched,o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span class="oh"><span class="av">${c.code}</span><span class="ohn"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="small mute">${c.area}${c.happy?` · 해피콜 ${c.happy}점 · 정산 일치 ${c.match}%`:''}</span></span></span>${s===null?'<span class="chip">신규 파트너</span>':`<span class="chip">종합 ${s}점</span>`}</div>
       <div class="p num">${man(o.price)} ${o.eta?`<span class="chip u" style="vertical-align:middle">약 ${o.eta}분 후 도착 가능</span>`:''}</div><p class="small">${esc(o.note)}</p>
       ${o.staffNote?`<p class="small"><span class="chip w">인원 조정</span> ${esc(o.staffNote)}</p>`:''}
       <details class="qd"><summary>항목별 견적 보기</summary>${qlist(o)}</details>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${o.status==='matched'?'<span class="chip">매칭 확정</span>':''}${o.stale?'<span class="chip w">조건 변경 전 제안 · 업체 재견적 대기</span>':''}${((r.votes||{})[o.id]||[]).length?`<span class="chip">가족 추천 ${r.votes[o.id].length}</span>`:''}<a class="btn sm" href="#chat-${o.id}">채팅으로 협의하기</a></div></div>`}).join('')}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${o.status==='matched'?'<span class="chip">매칭 확정</span>':''}${o.stale?'<span class="chip w">조건 변경 전 제안 · 업체 재견적 대기</span>':''}${((r.votes||{})[o.id]||[]).length?`<span class="chip">가족 추천 ${r.votes[o.id].length}</span>`:''}<a class="btn sm" href="#chat-${o.id}">채팅으로 협의하기</a></div></div>`})}
     ${r.offers.length<3&&!matched?'<div class="waiting">상조회사 제안을 기다리는 중이에요. 보통 30분 안에 도착합니다.</div>':''}
   </div>
   <aside class="side"><div class="panel"><h3 style="margin-bottom:12px">진행 상황</h3>${timeline(r)}
@@ -1609,7 +1619,7 @@ function extraBlock(o){
       <span>승인된 추가 비용</span><b>+${man(xsum(o))}</b>
       ${L.filter(x=>x.status!=='approved').map(x=>`<span class="no">${esc(x.item)}</span><span class="no">${man(x.amount)}</span>`).join('')}
       <span class="t">${(r.stage??2)>=4?'최종 정산 금액':'현재 예상 정산 금액'}</span><span class="t">${man(o.price+xsum(o))}</span></div>
-    <p class="small mute">${role==='customer'?'견적서에 없는 비용은 여기서 승인한 것만 청구됩니다. 같은 승인 요청이 카카오 알림톡으로도 발송됩니다.':'고객이 승인한 항목만 정산서에 들어갑니다. 승인 없이 청구하면 정산 일치 점수가 깎이고 재심사 대상이 됩니다.'}</p>
+    <p class="small mute">${role==='customer'?'견적서에 없는 비용은 여기서 승인한 것만 청구돼요.':'고객이 승인한 항목만 정산서에 들어갑니다. 승인 없이 청구하면 정산 일치 점수가 깎이고 재심사 대상이 됩니다.'}</p>
     ${canAdd?`<div class="xform"><b class="small">추가 비용 승인 요청 보내기</b>
       <select id="xItem" aria-label="항목">${XITEMS.map(i=>`<option>${i}</option>`).join('')}</select>
       <div class="money"><input class="txt num" id="xAmt" inputmode="numeric" placeholder="0" aria-label="금액"><b>만원</b></div>
@@ -1831,7 +1841,7 @@ function vBoard(){
       <div class="filters" role="group" aria-label="지역 필터">${['전체','서울','경기','인천','긴급'].map(f=>`<button type="button" data-bf="${f}" aria-pressed="${boardFilter===f}">${f}</button>`).join('')}</div></div>
     <div class="availbox ${partner.avail?'on':''}"><div><b>${partner.avail?'지금 출동 가능':'지금 출동 불가'}</b><p class="small mute">출동 가능 상태일 때만 긴급 요청 알림을 받고 긴급 제안을 보낼 수 있어요. 예상 도착: ${Object.entries(partner.eta||{}).map(([k,v])=>`${k} ${v}분`).join(' · ')}</p></div>
       <button class="btn sm ${partner.avail?'ghost':''}" type="button" data-avail>${partner.avail?'출동 불가로 바꾸기':'출동 가능으로 바꾸기'}</button></div>
-    <p class="mute small" style="margin-bottom:14px">호상 검증을 마친 파트너만 볼 수 있는 요청입니다. 제안 발송은 무료입니다. 제안 금액은 요청 조건의 최소 금액보다 낮게 보낼 수 없습니다.</p>
+    <p class="mute small" style="margin-bottom:14px">제안은 무료예요. 요청 조건의 최소 금액보다 낮게는 보낼 수 없어요.</p>
     <div class="reqs">${list.map(r=>reqCard(r,true)).join('')||'<div class="waiting">이 조건의 요청이 없어요.</div>'}</div></section>`;
 }
 function proposeModal(rid){
@@ -1916,7 +1926,7 @@ function vPerf(){
       ${tile(`${X.first}분`,'첫 제안까지 평균')}${tile(c.happy?`${c.happy}점`:'-','해피콜 만족도')}${tile(`★ ${ra}`,'받은 리뷰 평균',`${rs.length}개 · 고객 비공개`)}
     </div>
     <div class="two" style="padding:0">
-      <div class="panel" style="display:grid;gap:8px;min-width:0"><h3>월별 매칭 확정</h3><p class="small mute">막대에 마우스를 올리면 건수가 보여요. 11월은 진행 중이에요.</p>${perfBars(hist)}</div>
+      <div class="panel" style="display:grid;gap:8px;min-width:0"><h3>월별 매칭 확정</h3><p class="small mute">11월은 진행 중이에요.</p>${perfBars(hist)}</div>
       <div class="panel" style="display:grid;gap:10px;min-width:0"><h3>점수 구성</h3>
         ${parts.map(([l,v,w])=>`<div class="sbar"><div class="small"><span>${l} <span class="mute">${Math.round(w*100)}%</span></span><span class="num">${v}점 → ${Math.round(v*w*10)/10}</span></div><i><span style="width:${v}%"></span></i></div>`).join('')}
         <div class="small num" style="display:flex;justify-content:space-between"><span>매칭 건수 가산</span><span>+${c.done>=20?10:Math.round(c.done/2*10)/10}</span></div>
@@ -1924,7 +1934,7 @@ function vPerf(){
         <div class="small num" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px"><b>종합</b><b>${s??'신규'}</b></div></div>
     </div>
     <div class="panel" style="display:grid;gap:8px"><h3>점수를 올리려면</h3><ul class="checks" style="grid-template-columns:1fr">${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-    <div class="panel" id="myRevs" style="display:grid;gap:10px"><div><h3>받은 리뷰 <span class="mute num" style="font-weight:500">${rs.length}</span></h3><p class="small mute" style="margin-top:2px">정산을 마친 고객이 남긴 리뷰예요. 지금은 우리 회사와 호상만 볼 수 있고 다른 고객에게는 공개되지 않아요. 답글로 감사 인사나 개선 약속을 남겨 보세요.</p></div>
+    <div class="panel" id="myRevs" style="display:grid;gap:10px"><div><h3>받은 리뷰 <span class="mute num" style="font-weight:500">${rs.length}</span></h3><p class="small mute" style="margin-top:2px">우리 회사와 호상만 볼 수 있어요. 답글로 감사 인사나 개선 약속을 남겨 보세요.</p></div>
       ${rs.map((r,i)=>`<div class="revsnip prev"><span class="small"><span class="stars-t">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span> · ${r.label} · ${r.date}</span><p class="small">${esc(r.text)}</p>
         ${r.reply?`<div class="rreply"><span class="small"><b>우리 회사 답글</b> · ${r.replyDate||''}</span><p class="small">${esc(r.reply)}</p><button class="btn sm ghost" type="button" data-reply="${i}">답글 수정</button></div>`:`<button class="btn sm ghost" type="button" data-reply="${i}">답글 쓰기</button>`}
         <form class="rform" data-rform="${i}" hidden><label class="small" for="rp${i}">답글</label><textarea id="rp${i}" class="txt" rows="3" placeholder="고객께 감사 인사나 개선할 점을 적어 주세요.">${esc(r.reply||'')}</textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm ghost" type="button" data-rcancel="${i}">취소</button><button class="btn sm" type="submit">답글 저장</button></div></form></div>`).join('')||'<p class="small mute">아직 받은 리뷰가 없어요.</p>'}</div>
@@ -1961,7 +1971,7 @@ function vRanking(){
       ${s===null?'<td colspan="3" style="text-align:center"><span class="chip">신규 파트너 · 첫 5건 동안 기본 노출</span></td>':`<td>${c.happy}</td><td>${c.review}</td><td>${c.match}</td>`}
       <td>${c.speed}</td><td>${c.done}</td><td>${c.warn?`<span class="chip u">${c.warn}회</span>`:'-'}</td><td class="tot">${s??'-'}</td></tr>`}).join('')}
     </tbody></table></div>
-    <p class="small mute" style="margin-top:10px">순위 기준은 입점 업체와 고객 모두에게 공개합니다. 매칭 건수가 20건 미만이면 건수에 따라 가산점이 줄어듭니다.</p>
+    <p class="small mute" style="margin-top:10px">매칭 20건 미만이면 건수에 따라 가산점이 줄어요.</p>
   </section>`;
 }
 
@@ -1969,9 +1979,9 @@ function vRanking(){
 function vJoin(){
   return `<div class="formgrid"><form class="panel" id="joinForm">
     <span class="eyebrow">상조회사 파트너</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:4px">입점신청</h1>
-    <p class="mute small" style="margin:6px 0 18px">호상은 직접 검증한 상조회사만 고객 요청을 볼 수 있습니다. 신청서를 받으면 담당자가 연락해 서류 심사, 현장 실사, 대면 면접 일정을 잡습니다. 검증 결과에 따라 승인되지 않을 수 있습니다.</p>
+    <p class="mute small" style="margin:6px 0 18px">검증을 통과한 상조회사만 고객 요청을 볼 수 있어요. 신청하면 담당자가 서류 심사·현장 실사·면접 일정을 잡습니다.</p>
     <div style="display:grid;gap:12px">
-    <section class="fgroup" style="display:grid;gap:12px;margin-top:4px"><div class="fgh"><span class="fgn">1</span><div><b>업체 정보</b><span>실사와 계약에 쓰이는 기본 정보예요</span></div></div>
+    <section class="fgroup" style="display:grid;gap:12px;margin-top:4px"><div class="fgh"><span class="fgn">1</span><div><b>업체 정보</b><span>기본 정보</span></div></div>
     <div class="row2"><div><label class="small" for="jName">상호</label><input class="txt" id="jName" placeholder="예) 행복후불상조"></div>
       <div><label class="small" for="jBiz">사업자등록번호</label><input class="txt" id="jBiz" placeholder="000-00-00000" inputmode="numeric"></div></div>
     <div class="row2"><div><label class="small" for="jCeo">대표자</label><input class="txt" id="jCeo"></div>
@@ -1979,12 +1989,12 @@ function vJoin(){
     <div><label class="small" for="jAddr">사무실 주소 (현장 실사 장소)</label><input class="txt" id="jAddr"></div>
     <fieldset class="fs"><legend>활동 지역</legend><div class="opts">${['서울 전역','서울 동부','서울 서부','경기 북부','경기 남부','인천'].map(a=>`<label><input type="checkbox" name="area" value="${a}"><span>${a}</span></label>`).join('')}</div></fieldset>
     </section>
-    <section class="fgroup" style="display:grid;gap:12px"><div class="fgh"><span class="fgn">2</span><div><b>인력과 차량</b><span>현장 실사 때 함께 확인합니다</span></div></div>
+    <section class="fgroup" style="display:grid;gap:12px"><div class="fgh"><span class="fgn">2</span><div><b>인력과 차량</b><span>실사 때 함께 확인해요</span></div></div>
     <div class="row2"><div><label class="small" for="jDir">장례지도사 인원</label><input class="txt" id="jDir" inputmode="numeric" placeholder="명"></div>
       <div><label class="small" for="jCar">보유 의전 차량</label><input class="txt" id="jCar" inputmode="numeric" placeholder="대"></div></div>
     </section>
     <section class="fgroup"><div class="fgh"><span class="fgn">3</span><div><b>단가표</b><span>고객에게는 공개되지 않고 견적 자동 작성에 쓰여요</span></div></div>
-      <p class="small mute" style="margin:-6px 0 14px">항목별 금액을 만원 단위로 적어 주세요. 예시 금액이 들어가 있습니다. 실사 때 최근 정산 내역과 비교해 확인하며, 고객에게는 공개되지 않습니다.</p>
+      <p class="small mute" style="margin:-6px 0 14px">만원 단위로 적어 주세요. 실사 때 최근 정산 내역과 비교해 확인해요.</p>
       ${priceForm(PT,'jp')}</section>
     <section class="fgroup" style="display:grid;gap:12px"><div class="fgh"><span class="fgn">4</span><div><b>서류와 동의</b><span>준비 서류를 확인하고 운영정책에 동의해 주세요</span></div></div>
     <fieldset class="fs"><legend>준비 서류</legend><div class="opts">
