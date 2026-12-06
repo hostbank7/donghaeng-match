@@ -19,7 +19,7 @@
   --hh:150px;
   --band:#2e2018; --band-fg:#f6eee4; --band-mute:#cdb9a5; --band-line:#4b3829; --seal:#1f6b4c; --seal-soft:#dff0e7;
   --urgent:#b3402e; --urgent-fg:#ffffff; --urgent-soft:#f6e1dc; --star:#8f6614; --ok:#2f7a4f; --warn:#7f560a; --warn-soft:#f6ecd6;
-  --me:#5a3a24; --me-fg:#ffffff; --logo:#4a2f1d; --sealred:#a5402d; --sealfg:#fff6ea; --gold:#b0874c;
+  --me:#5a3a24; --me-fg:#ffffff; --logo:#4a2f1d; --sealred:#a5402d; --sealfg:#fff6ea; --gold:#b0874c; --gold-soft:#f8efdf;
   --display:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   --body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
 }
@@ -29,14 +29,14 @@
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
   --band:#2a1f17; --band-fg:#f6eee4; --band-mute:#cdb9a5; --band-line:#4b3a2c; --seal:#7fcf9c; --seal-soft:#1b3326;
   --urgent:#ec8a76; --urgent-fg:#240d08; --urgent-soft:#3a221d; --star:#e0b45a; --ok:#7fcf9c; --warn:#e3b45c; --warn-soft:#3a2f18;
-  --me:#5c4330; --me-fg:#f8f0e6; --logo:#f3e6d3; --sealred:#b4513c; --sealfg:#fff6ea; --gold:#d9b47a; color-scheme:dark}}
+  --me:#5c4330; --me-fg:#f8f0e6; --logo:#f3e6d3; --sealred:#b4513c; --sealfg:#fff6ea; --gold:#d9b47a; --gold-soft:#2f2519; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#14100c; --surface:#1d1712; --sunk:#251e18; --line:#3a2f26; --soft:#18130f;
   --fg:#f1e9df; --mute:#b4a697; --accent:#e2bd8f; --accent-fg:#1d140c; --accent-soft:#33271c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
   --band:#2a1f17; --band-fg:#f6eee4; --band-mute:#cdb9a5; --band-line:#4b3a2c; --seal:#7fcf9c; --seal-soft:#1b3326;
   --urgent:#ec8a76; --urgent-fg:#240d08; --urgent-soft:#3a221d; --star:#e0b45a; --ok:#7fcf9c; --warn:#e3b45c; --warn-soft:#3a2f18;
-  --me:#5c4330; --me-fg:#f8f0e6; --logo:#f3e6d3; --sealred:#b4513c; --sealfg:#fff6ea; --gold:#d9b47a; color-scheme:dark}
+  --me:#5c4330; --me-fg:#f8f0e6; --logo:#f3e6d3; --sealred:#b4513c; --sealfg:#fff6ea; --gold:#d9b47a; --gold-soft:#2f2519; color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font:400 15px/1.65 var(--body);letter-spacing:-.01em;word-break:keep-all;margin:0;-webkit-font-smoothing:antialiased;
@@ -675,6 +675,10 @@ body[data-role="admin"] .catbar{display:none}
 .logo{gap:9px;color:var(--logo)}
 .logo .lw{height:27px;width:auto;fill:currentColor;display:block}
 .logo .ls{height:27px;width:27px;display:block;flex:none}
+/* 따뜻한 색 마무리: 폼 컨트롤, 선택 영역, 비교표 강조 */
+input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:var(--accent)}
+::selection{background:color-mix(in srgb,var(--gold) 35%,transparent)}
+.cmp col.hl{background:var(--gold-soft)}
 @media (max-width:960px){.logo .lw{height:24px}.logo .ls{height:24px;width:24px}}
 </style>
 
@@ -1492,7 +1496,7 @@ function vCompare(r){
     <a class="small" href="#myreq-${r.id}" style="text-decoration:none">← 요청 상세로</a>
     <div class="sechead" style="margin:0"><div><span class="label">${r.sido} ${r.gu} · ${F.type.o[r.type]}</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:4px">제안 비교표</h1></div>
       <button class="btn sm ghost" type="button" data-share="${r.id}">가족과 함께 보기</button></div>
-    <p class="small mute">모든 제안은 호상 표준 인력 기준과 각 업체 단가로 같은 항목을 나눠 계산했어요. 가장 낮은 합계는 초록색으로 표시합니다.</p>
+    <p class="small mute">모든 제안은 호상 표준 인력 기준과 각 업체 단가로 같은 항목을 나눠 계산했어요. 가장 낮은 견적은 연한 금색 열로 표시합니다.</p>
     ${cmpTable(r,'owner')}${commentBox(r,'owner')}</div>`;
 }
 function vFamily(r){
@@ -1677,7 +1681,7 @@ function photoSrc(kind,grade,hue){
 }
 function addPhotos(o){
   const g=GOODSL[comp(RIDX()[o.rid]).goods]; o.photos=o.photos||[];
-  [['관',30],['수의',200],['유골함',140]].forEach(([k,h])=>{ if(!o.photos.some(x=>x.kind===k)) o.photos.push({kind:k,grade:g,src:photoSrc(k,g,h),at:nowStr()}) });
+  [['관',28],['수의',42],['유골함',16]].forEach(([k,h])=>{ if(!o.photos.some(x=>x.kind===k)) o.photos.push({kind:k,grade:g,src:photoSrc(k,g,h),at:nowStr()}) });
   o.msgs.push({from:'sys',text:'업체가 입관 전 관·수의·유골함 사진을 올렸어요. 약속한 등급이 맞는지 확인해 주세요.'});
 }
 function photoBlock(o){
@@ -2182,7 +2186,7 @@ document.addEventListener('click',e=>{
   if(d.sendsettle){const o=allOffers().find(x=>x.id===+d.sendsettle); makeSettle(o,false); toast('정산서를 보냈어요. 고객이 확인하면 정산이 끝납니다.'); route(); return}
   if(d.photoup){const o=allOffers().find(x=>x.id===+d.photoup); const f=$('#phFile').files[0], k=$('#phKind').value, g=GOODSL[comp(RIDX()[o.rid]).goods];
     const done=src=>{o.photos=(o.photos||[]).filter(x=>x.kind!==k); o.photos.push({kind:k,grade:g,src,at:nowStr()}); o.msgs.push({from:'sys',text:`업체가 ${k} 사진을 올렸어요.`}); toast(`${k} 사진을 올렸어요. 고객에게 확인 요청이 갑니다.`); route()};
-    if(f){if(f.size>3e6){toast('3MB 이하 사진을 올려 주세요.');return} const rd=new FileReader(); rd.onload=()=>done(rd.result); rd.readAsDataURL(f)} else done(photoSrc(k,g,{관:30,수의:200,유골함:140}[k])); return}
+    if(f){if(f.size>3e6){toast('3MB 이하 사진을 올려 주세요.');return} const rd=new FileReader(); rd.onload=()=>done(rd.result); rd.readAsDataURL(f)} else done(photoSrc(k,g,{관:28,수의:42,유골함:16}[k])); return}
   if(d.dspdone){const x=DSP.find(y=>y.id===+d.dspdone); x.status='done'; toast('이의 처리를 완료로 기록했어요.'); route(); return}
   if(d.share){shareModal(R.find(x=>x.id===+d.share)); return}
   if(t.hasAttribute('data-close-go')){$('#modal').hidden=true; return}
