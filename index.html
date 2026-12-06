@@ -629,6 +629,14 @@ body[data-role="admin"] .catbar{display:none}
 #joinForm{padding:28px}
 #joinForm .fgroup{margin-top:10px}
 @media (max-width:680px){#joinForm{padding:20px}}
+
+/* ===== polish pass 4 ===== */
+.obit .ohead{display:grid;justify-items:center;gap:2px}
+.obit .ribbon{color:var(--fg);opacity:.85;margin-bottom:4px}
+.rkb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:15px}
+.rkb.top{background:var(--accent);color:var(--accent-fg)}
+.rkn{display:flex;gap:10px;align-items:center}
+#pAdj{font-family:var(--body);font-size:15px;font-weight:600;max-width:none}
 </style>
 
 <header class="top">
@@ -1569,7 +1577,7 @@ function obitDefault(r){
   const days={general:2,family:1,oneday:0,nobinso:0,home:1}[r.type]??1;
   return {name:'김OO',age:'86',date:ymd(d),chief:'장남 김OO\n장녀 김OO\n자부 이OO\n손 김OO',
     hall:r.place==='home'?'자택':'OO병원 장례식장',room:r.place==='home'?'':'특1호실',addr:`${r.sido} ${r.gu} OO로 00`,
-    ipgwan:`${add(Math.min(1,days))}T10:00`,balin:`${add(days)}T07:00`,jangji:F.burial.o[r.burial]==='아직 미정'?'':F.burial.o[r.burial],
+    ipgwan:days>=2?`${add(1)}T10:00`:days===1?`${add(0)}T17:00`:`${add(0)}T10:00`,balin:days===0?`${add(0)}T14:00`:`${add(days)}T07:00`,jangji:F.burial.o[r.burial]==='아직 미정'?'':F.burial.o[r.burial],
     acc:'국민은행 000000-00-000000 김OO (장남)\n신한은행 000-000-000000 김OO (장녀)',msg:'바쁘신 중에도 마지막 길을 함께해 주시면 감사하겠습니다. 직접 연락드리지 못함을 너그러이 양해해 주시기 바랍니다.'};
 }
 const OBF=[['name','고인 성함'],['age','향년'],['date','별세일'],['chief','상주 (줄마다 관계와 이름)'],['hall','빈소 (장례식장)'],['room','호실'],['addr','주소'],['ipgwan','입관 일시'],['balin','발인 일시'],['jangji','장지'],['acc','마음 전하실 곳 (줄마다 은행, 계좌, 예금주)'],['msg','전하는 말']];
@@ -1578,7 +1586,7 @@ function obitCard(r,o,viewer){
   const lines=x=>(x||'').split('\n').map(t=>t.trim()).filter(Boolean);
   const [y,m,d]=(o.date||'').split('-');
   return `<article class="obit">
-    <div class="ohead"><span class="small mute">訃告</span><h1>부고</h1></div>
+    <div class="ohead"><svg class="ribbon" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 6c-4 0-7 3-7 6.5 0 2.4 1.4 4.6 3.4 6L9 34l5.5-1.6L17 37l3-13 3 13 2.5-4.6L31 34l-7.4-15.5c2-1.4 3.4-3.6 3.4-6C27 9 24 6 20 6z" fill="currentColor"/></svg><span class="small mute">訃告</span><h1>부고</h1></div>
     <p class="olead">故 <b>${esc(o.name)}</b> 님께서 ${y?`${y}년 ${+m}월 ${+d}일 `:''}${o.age?`향년 ${esc(o.age)}세로 `:''}별세하셨기에 삼가 알려 드립니다.</p>
     <p class="small mute" style="text-align:center">${RELMSG[r.religion]||RELMSG.none}</p>
     <dl class="odl">
@@ -1882,7 +1890,7 @@ function vRanking(){
       <div><b>-5점</b><span>직거래 유도 경고 1회당</span></div>
     </div>
     <div class="tblwrap"><table class="num"><thead><tr><th>순위</th><th>업체</th><th>해피콜</th><th>리뷰</th><th>정산 일치</th><th>응답 속도</th><th>매칭 건수</th><th>경고</th><th>종합</th></tr></thead><tbody>
-    ${rows.map((c,i)=>{const s=score(c);return `<tr><td class="rk">${s===null?'-':i+1}</td><td><b>검증 파트너 ${c.code}</b> ${seal(c)}<br><span class="small mute">${c.area} · 검증일 ${c.ver}</span></td>
+    ${rows.map((c,i)=>{const s=score(c);return `<tr><td class="rk"><span class="rkb${s!==null&&i<3?' top':''}">${s===null?'-':i+1}</span></td><td><div class="rkn"><span class="av sm">${c.code}</span><div><b>검증 파트너 ${c.code}</b> ${seal(c)}<br><span class="small mute">${c.area} · 검증일 ${c.ver}</span></div></div></td>
       ${s===null?'<td colspan="3" style="text-align:center"><span class="chip">신규 파트너 · 첫 5건 동안 기본 노출</span></td>':`<td>${c.happy}</td><td>${c.review}</td><td>${c.match}</td>`}
       <td>${c.speed}</td><td>${c.done}</td><td>${c.warn?`<span class="chip u">${c.warn}회</span>`:'-'}</td><td class="tot">${s??'-'}</td></tr>`}).join('')}
     </tbody></table></div>
