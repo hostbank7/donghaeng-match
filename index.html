@@ -662,6 +662,13 @@ body[data-role="admin"] .catbar{display:none}
 .modal:not([hidden]) ~ .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
 @keyframes sheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.modal .box{animation:none}}
+/* 리뷰 1단계: 집계 지표 · 받은 리뷰 답글 */
+.revsnip.aggs b{color:var(--fg)}
+.revsnip.prev{gap:8px}
+.revsnip.prev>.btn{justify-self:start}
+.rreply{border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;padding:8px 10px;display:grid;gap:4px}
+.rreply .btn{justify-self:start}
+.rform{display:grid;gap:6px}
 </style>
 
 <header class="top">
@@ -974,14 +981,17 @@ function pcard(c){
   return `<article class="pcard"><div class="ph"><div class="pht"><span class="av">${c.code}</span><div><h3>검증 파트너 ${c.code}</h3><p class="small mute">${c.area} · 업력 ${yrs(c)}</p></div></div>${seal(c)}</div>
     <div class="stats num"><div><b>${s??'신규'}</b><span>종합 점수</span></div><div><b>${c.done}건</b><span>매칭 완료</span></div><div><b>${dirR(c)}</b><span>장례지도사</span></div></div>
     <details class="ckd"><summary><span class="ckok">✓</span> 검증 ${CHECKS.length}개 항목 모두 통과 <span class="mute">자세히</span></summary><ul class="checks">${CHECKS.map(x=>`<li>${x}</li>`).join('')}</ul></details>
-    ${(()=>{const rs=REVS.filter(x=>x.cid===c.id);return rs.length?`<div class="revsnip"><span class="small"><b>인증 리뷰 ${rs.length}개</b> · 평균 ★ ${(rs.reduce((a,x)=>a+x.stars,0)/rs.length).toFixed(1)}</span><p class="small">“${esc(rs[0].text)}”</p><span class="small mute">${rs[0].label} · ${rs[0].date}</span></div>`:'<p class="small mute">아직 인증 리뷰가 없어요.</p>'})()}
+    ${aggBox(c)}
     <p class="small mute num">검증일 ${c.ver} · 재검증 예정 ${recheck(c.ver)}</p></article>`;
 }
+function aggBox(c){
+  return c.happy?`<div class="revsnip aggs num"><span class="small"><b>해피콜 만족도 ${c.happy}점</b> · 견적대로 정산 ${c.match}% · 매칭 ${c.done}건</span><span class="small mute">장례 후 회사가 유가족께 직접 전화해 조사한 결과예요</span></div>`:'<p class="small mute">아직 해피콜 결과가 없어요. 첫 5건은 기본 노출돼요.</p>';
+}
 function pmini(c){
-  const sc=score(c), rs=REVS.filter(x=>x.cid===c.id), avg=rs.length?(rs.reduce((a,x)=>a+x.stars,0)/rs.length).toFixed(1):null;
+  const sc=score(c);
   return `<a class="pmini" href="#partners"><div class="pmh"><span class="av">${c.code}</span><div style="min-width:0"><b>검증 파트너 ${c.code}</b><span class="small mute">${c.area} · 업력 ${yrs(c)}</span></div></div>
-    <div class="pmr num">${avg?`<span class="stars-t">★</span> <b>${avg}</b> <span class="mute">(${rs.length})</span>`:'<span class="mute">리뷰 준비 중</span>'}<span class="dot">·</span>종합 <b>${sc??'신규'}</b><span class="dot">·</span>매칭 ${c.done}건</div>
-    ${rs.length?`<p class="small pmq">“${esc(rs[0].text)}”</p>`:'<p class="small pmq mute">첫 인증 리뷰를 기다리고 있어요.</p>'}
+    <div class="pmr num">종합 <b>${sc??'신규'}</b><span class="dot">·</span>매칭 ${c.done}건</div>
+    <p class="small pmq num">${c.happy?`해피콜 만족도 <b>${c.happy}점</b> · 견적대로 정산 <b>${c.match}%</b>`:'<span class="mute">첫 해피콜 결과를 기다리고 있어요.</span>'}</p>
     <div>${seal(c)}</div></a>`;
 }
 function vHome(){
@@ -1003,9 +1013,9 @@ function vHome(){
     </div>
     <div class="h2r" aria-label="요청과 제안 예시">
       <div class="demo req1"><span class="small mute">고객 요청 · 예시</span><b>가족장 2일장 · 서울 송파구</b><span class="small">기독교 · 50명 이하 · 희망 <b class="num">200만원</b></span></div>
-      <div class="demo off"><span class="av sm">A-17</span><div><b>검증 파트너 A-17</b><span class="small mute">★ 5.0 · 약 35분</span></div><b class="num">192만원</b></div>
-      <div class="demo off"><span class="av sm">D-09</span><div><b>검증 파트너 D-09</b><span class="small mute">★ 4.8 · 약 45분</span></div><b class="num">176만원</b></div>
-      <div class="demo off"><span class="av sm">C-21</span><div><b>검증 파트너 C-21</b><span class="small mute">★ 4.0 · 약 60분</span></div><b class="num">181만원</b></div>
+      <div class="demo off"><span class="av sm">A-17</span><div><b>검증 파트너 A-17</b><span class="small mute">만족도 96점 · 약 35분</span></div><b class="num">192만원</b></div>
+      <div class="demo off"><span class="av sm">D-09</span><div><b>검증 파트너 D-09</b><span class="small mute">만족도 92점 · 약 45분</span></div><b class="num">176만원</b></div>
+      <div class="demo off"><span class="av sm">C-21</span><div><b>검증 파트너 C-21</b><span class="small mute">만족도 85점 · 약 60분</span></div><b class="num">181만원</b></div>
       <p class="small mute" style="text-align:right">같은 항목으로 나눈 견적을 나란히 비교해요</p>
     </div>
   </section>
@@ -1028,7 +1038,7 @@ function vHome(){
   </section>
 
   <section class="hsec">
-    <div class="sechead"><div><h2>우수 검증 파트너</h2><p class="small mute">해피콜 만족도와 인증 리뷰로 정한 순위예요</p></div><a class="more" href="#partners">전체 파트너 보기 →</a></div>
+    <div class="sechead"><div><h2>우수 검증 파트너</h2><p class="small mute">해피콜 만족도와 정산 일치율로 정한 순위예요</p></div><a class="more" href="#partners">전체 파트너 보기 →</a></div>
     <div class="pminis">${top.map(pmini).join('')}</div>
   </section>
 
@@ -1326,8 +1336,8 @@ function cancelModal(id){
 }
 function reviewModal(id){
   const r=R.find(x=>x.id===id), o=r.offers.find(x=>x.status==='matched'), c=CID[o.cid], m=$('#modal'), cur=r.stars||5;
-  m.innerHTML=`<form class="box" id="reviewForm"><span class="chip">정산 완료 인증 리뷰</span><h2>${c.name} 리뷰</h2>
-    <p class="small mute">매칭 확정과 정산을 마친 고객만 쓸 수 있는 리뷰예요. 이름은 가려지고, 다른 유족이 업체를 고를 때 참고합니다.</p>
+  m.innerHTML=`<form class="box" id="reviewForm"><span class="chip">정산 완료 고객 리뷰</span><h2>${c.name} 리뷰</h2>
+    <p class="small mute">리뷰는 업체에 전달되고 서비스 개선과 순위 산정에 쓰여요. 지금은 다른 고객에게 공개되지 않으니 솔직하게 적어 주세요. 이름과 연락처는 업체에 보이지 않아요.</p>
     <div class="q"><span class="small"><b>별점</b></span><div class="stars" role="group" aria-label="별점">${[1,2,3,4,5].map(n=>`<button type="button" data-star="0" data-n="${n}" aria-pressed="${n===cur}">${n}</button>`).join('')}</div></div>
     <label class="small" for="rvText">리뷰 내용</label><textarea id="rvText" class="txt" placeholder="좋았던 점, 아쉬웠던 점, 정산이 견적대로 됐는지 적어 주세요.">${esc(r.review||'처음 확정한 금액 그대로 정산됐고, 새벽에도 친절하게 응대해 주셨어요.')}</textarea>
     <p class="err" id="rvErr" hidden>리뷰 내용을 10자 이상 적어 주세요.</p>
@@ -1338,7 +1348,7 @@ function reviewModal(id){
     const rv=REVS.find(x=>x.rid===r.id);
     if(rv){rv.stars=n;rv.text=t} else REVS.unshift({rid:r.id,cid:c.id,stars:n,text:t,date:today(),label:`${r.sido} ${r.gu} · ${F.type.o[r.type]}`});
     if(first){c.review=Math.round((c.review*Math.max(0,c.done-1)+n*20)/Math.max(1,c.done))}
-    r.review=t; r.stars=n; r.stage=7; m.hidden=true; toast(first?'리뷰를 남겼어요. 업체 순위에 반영됩니다.':'리뷰를 수정했어요.'); route();};
+    r.review=t; r.stars=n; r.stage=7; m.hidden=true; toast(first?'리뷰를 남겼어요. 업체에 전달되고 순위에 반영됩니다.':'리뷰를 수정했어요.'); route();};
 }
 function submitRequest(){
   const r={id:++RID,who:user.name.slice(0,1)+'**',...JSON.parse(JSON.stringify(draft)),budget:+draft.budget,ago:0,at:Date.now(),offers:[],status:'open',mine:true,owner:user.phone,date:today()}; r.ref=instOf(r.ref)?r.ref:(instOf(refCode)?refCode:undefined);
@@ -1452,7 +1462,7 @@ function cmpTable(r,mode){
   const cell=(o,k)=>{const it=o.items.find(([l])=>ikey(l)===k); if(!it) return '<td class="r mute">-</td>'; const det=it[0].slice(k.length).trim(); return `<td class="r">${man(it[1])}${det?`<br><span class="small mute">${esc(det.startsWith('(')&&det.endsWith(')')&&det.indexOf('(',1)<0?det.slice(1,-1):det)}</span>`:''}</td>`};
   const v=r.votes||{};
   const lowO=os.find(o=>o.price===low);
-  return `${os.length>1?'<p class="small mute swipehint">옆으로 밀어 업체별 견적을 비교하세요 →</p>':''}<div class="tblwrap"><table class="adm num cmp"><colgroup><col>${os.map(o=>`<col${o.price===low&&os.length>1?' class="hl"':''}>`).join('')}</colgroup><thead><tr><th>항목</th>${os.map(o=>{const c=CID[o.cid],sc=score(c),ra=revAvg(c.id);return `<th class="r"><span class="av sm">${c.code}</span><br><b>${dn(c,o.status==='matched')}</b><br><span class="small mute" style="font-weight:400">${sc===null?'신규 파트너':`점수 ${sc}`}${ra?` · ★ ${ra}`:''}</span>${o.eta?`<br><span class="chip u">약 ${o.eta}분 도착</span>`:''}${o.price===low&&os.length>1?'<br><span class="chip ok2">가장 낮은 견적</span>':''}${sc!==null&&sc===best?'<br><span class="chip">점수 최고</span>':''}</th>`}).join('')}</tr></thead><tbody>
+  return `${os.length>1?'<p class="small mute swipehint">옆으로 밀어 업체별 견적을 비교하세요 →</p>':''}<div class="tblwrap"><table class="adm num cmp"><colgroup><col>${os.map(o=>`<col${o.price===low&&os.length>1?' class="hl"':''}>`).join('')}</colgroup><thead><tr><th>항목</th>${os.map(o=>{const c=CID[o.cid],sc=score(c);return `<th class="r"><span class="av sm">${c.code}</span><br><b>${dn(c,o.status==='matched')}</b><br><span class="small mute" style="font-weight:400">${sc===null?'신규 파트너':`점수 ${sc}`}${c.happy?` · 해피콜 ${c.happy}점`:''}</span>${o.eta?`<br><span class="chip u">약 ${o.eta}분 도착</span>`:''}${o.price===low&&os.length>1?'<br><span class="chip ok2">가장 낮은 견적</span>':''}${sc!==null&&sc===best?'<br><span class="chip">점수 최고</span>':''}</th>`}).join('')}</tr></thead><tbody>
     ${keys.map(k=>`<tr><td>${k}</td>${os.map(o=>cell(o,k)).join('')}</tr>`).join('')}
     ${os.some(o=>o.adj)?`<tr><td>업체 조정</td>${os.map(o=>`<td class="r">${o.adj?`${o.adj>0?'+':''}${man(o.adj)}`:'-'}</td>`).join('')}</tr>`:''}
     <tr class="sum"><td><b>합계 (발인 후 결제)</b></td>${os.map(o=>`<td class="r"${o.price===low?' style="color:var(--seal)"':''}><b>${man(o.price)}</b>${o.price===low?'<br><span class="small">가장 낮음</span>':''}</td>`).join('')}</tr>
@@ -1528,7 +1538,7 @@ function vMy(){
     <div class="sechead" style="margin:0"><h2>받은 제안 <span class="num mute">${r.offers.length}</span></h2>
       ${r.offers.length?`<div class="acts">${r.offers.length>=2?`<a class="btn sm" href="#cmp-${r.id}">제안 비교표 보기</a>`:''}<button class="btn sm ghost" type="button" data-share="${r.id}">가족과 함께 보기${(r.family||[]).length?` (${r.family.length})`:''}</button></div>`:''}</div>
     ${famPanel(r)}
-    ${r.offers.map(o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span class="oh"><span class="av">${c.code}</span><span class="ohn"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="small mute">${c.area}${revAvg(c.id)?` · <span class="stars-t">★</span> ${revAvg(c.id)} (${REVS.filter(x=>x.cid===c.id).length})`:''}</span></span></span>${s===null?'<span class="chip">신규 파트너</span>':`<span class="chip">만족도 점수 ${s}</span>`}</div>
+    ${r.offers.map(o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span class="oh"><span class="av">${c.code}</span><span class="ohn"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="small mute">${c.area}${c.happy?` · 해피콜 ${c.happy}점 · 정산 일치 ${c.match}%`:''}</span></span></span>${s===null?'<span class="chip">신규 파트너</span>':`<span class="chip">만족도 점수 ${s}</span>`}</div>
       <div class="p num">${man(o.price)} ${o.eta?`<span class="chip u" style="vertical-align:middle">약 ${o.eta}분 후 도착 가능</span>`:''}</div><p class="small">${esc(o.note)}</p>
       ${o.staffNote?`<p class="small"><span class="chip w">인원 조정</span> ${esc(o.staffNote)}</p>`:''}
       <details class="qd"><summary>항목별 견적 보기</summary>${qlist(o)}</details>
@@ -1538,7 +1548,7 @@ function vMy(){
   <aside class="side"><div class="panel"><h3 style="margin-bottom:12px">진행 상황</h3>${timeline(r)}
   ${matched&&r.stage<4?(xpending(matched)?'<p class="small" style="color:var(--warn);margin-bottom:8px">승인 대기 중인 추가 비용이 있어요. 승인하거나 거절해야 정산할 수 있습니다.</p><button class="btn block" type="button" disabled>다음 단계로 (시연)</button>':`<button class="btn block" type="button" data-advance>다음 단계로 (시연)</button>`):''}
   ${matched&&r.stage===4?(matched.settleOk?`<button class="btn block" type="button" data-happy>해피콜 만족도 조사 받기 (시연)</button>`:`<p class="small mute">${matched.settle?'정산서를 확인하면 해피콜 단계로 넘어가요.':'업체 정산서를 기다리는 중이에요.'}</p>`):''}
-  ${matched&&r.stage===6?`<p class="small mute" style="margin-bottom:8px">해피콜이 끝났어요. 다른 가족들이 참고할 수 있게 리뷰를 남겨 주세요.</p><button class="btn block" type="button" data-review="${r.id}">리뷰 쓰기</button>`:''}
+  ${matched&&r.stage===6?`<p class="small mute" style="margin-bottom:8px">해피콜이 끝났어요. 리뷰는 업체에 전달되어 서비스 개선과 순위 산정에 쓰여요. 다른 고객에게는 공개되지 않아요.</p><button class="btn block" type="button" data-review="${r.id}">리뷰 쓰기</button>`:''}
   </div></aside></div>`;
 }
 function progress(r){
@@ -1860,7 +1870,7 @@ function vPerf(){
   const hist=[...(PERFH[c.id]||[0,0,0,0,0,0])]; hist[5]+=mm;
   const X=PERFX[c.id]||{recv:10,sent:5,first:30}, sent=X.sent+mine.length, recv=X.recv+R.filter(r=>r.status==='open').length, rate=sent?Math.round(hist[5]/Math.max(1,sent)*100):0;
   const rs=REVS.filter(x=>x.cid===c.id), ra=rs.length?(rs.reduce((a,x)=>a+x.stars,0)/rs.length).toFixed(1):'-';
-  const parts=[['해피콜 만족도',c.happy,0.4],['인증 리뷰',c.review,0.25],['견적 대비 정산 일치',c.match,0.15],['응답 속도',c.speed,0.1]];
+  const parts=[['해피콜 만족도',c.happy,0.4],['리뷰 점수',c.review,0.25],['견적 대비 정산 일치',c.match,0.15],['응답 속도',c.speed,0.1]];
   const tips=[];
   if(c.speed<90) tips.push(`첫 제안을 30분 안에 보내면 응답 속도 점수(지금 ${c.speed}점)가 올라가요. 지금 평균 ${X.first}분이 걸리고 있어요.`);
   if(c.match<97) tips.push(`정산서에 승인 없는 항목이 없게 하면 정산 일치 점수(지금 ${c.match}점)가 올라가요. 추가 비용은 꼭 앱으로 먼저 승인받으세요.`);
@@ -1874,7 +1884,7 @@ function vPerf(){
       <div class="rankbadge num">${s===null?'<b>신규</b><span>첫 5건 기본 노출</span>':`<b>${rank}위</b><span>전체 ${ranked.length}곳 중 · 종합 ${s}점</span>`}</div></div>
     <div class="ktiles num">
       ${tile(`${recv}건`,'이번 달 받은 요청','활동 지역 기준')}${tile(`${sent}건`,'보낸 제안')}${tile(`${hist[5]}건`,'매칭 확정',`매칭률 ${rate}%`)}
-      ${tile(`${X.first}분`,'첫 제안까지 평균')}${tile(c.happy?`${c.happy}점`:'-','해피콜 만족도')}${tile(`★ ${ra}`,'인증 리뷰 평균',`${rs.length}개`)}
+      ${tile(`${X.first}분`,'첫 제안까지 평균')}${tile(c.happy?`${c.happy}점`:'-','해피콜 만족도')}${tile(`★ ${ra}`,'받은 리뷰 평균',`${rs.length}개 · 고객 비공개`)}
     </div>
     <div class="two" style="padding:0">
       <div class="panel" style="display:grid;gap:8px;min-width:0"><h3>월별 매칭 확정</h3><p class="small mute">막대에 마우스를 올리면 건수가 보여요. 11월은 진행 중이에요.</p>${perfBars(hist)}</div>
@@ -1885,7 +1895,10 @@ function vPerf(){
         <div class="small num" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px"><b>종합</b><b>${s??'신규'}</b></div></div>
     </div>
     <div class="panel" style="display:grid;gap:8px"><h3>점수를 올리려면</h3><ul class="checks" style="grid-template-columns:1fr">${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-    <div class="panel" style="display:grid;gap:8px"><h3>최근 인증 리뷰</h3>${rs.slice(0,3).map(r=>`<div class="revsnip"><span class="small"><span class="stars-t">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span> · ${r.label} · ${r.date}</span><p class="small">${esc(r.text)}</p></div>`).join('')||'<p class="small mute">아직 인증 리뷰가 없어요.</p>'}</div>
+    <div class="panel" id="myRevs" style="display:grid;gap:10px"><div><h3>받은 리뷰 <span class="mute num" style="font-weight:500">${rs.length}</span></h3><p class="small mute" style="margin-top:2px">정산을 마친 고객이 남긴 리뷰예요. 지금은 우리 회사와 호상만 볼 수 있고 다른 고객에게는 공개되지 않아요. 답글로 감사 인사나 개선 약속을 남겨 보세요.</p></div>
+      ${rs.map((r,i)=>`<div class="revsnip prev"><span class="small"><span class="stars-t">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span> · ${r.label} · ${r.date}</span><p class="small">${esc(r.text)}</p>
+        ${r.reply?`<div class="rreply"><span class="small"><b>우리 회사 답글</b> · ${r.replyDate||''}</span><p class="small">${esc(r.reply)}</p><button class="btn sm ghost" type="button" data-reply="${i}">답글 수정</button></div>`:`<button class="btn sm ghost" type="button" data-reply="${i}">답글 쓰기</button>`}
+        <form class="rform" data-rform="${i}" hidden><label class="small" for="rp${i}">답글</label><textarea id="rp${i}" class="txt" rows="3" placeholder="고객께 감사 인사나 개선할 점을 적어 주세요.">${esc(r.reply||'')}</textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm ghost" type="button" data-rcancel="${i}">취소</button><button class="btn sm" type="submit">답글 저장</button></div></form></div>`).join('')||'<p class="small mute">아직 받은 리뷰가 없어요.</p>'}</div>
   </section>`;
 }
 
@@ -1909,12 +1922,12 @@ function vRanking(){
     <div class="sechead"><div><span class="label">서울 · 경기 · 인천</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:4px">업체 순위</h1></div><span class="mute small">매칭 완료 건만 반영됩니다</span></div>
     <div class="weights num" style="margin-bottom:16px">
       <div><b>40%</b><span>해피콜 만족도 (상담사가 직접 전화로 조사)</span></div>
-      <div><b>25%</b><span>인증 리뷰 (매칭 확정 고객만 작성)</span></div>
+      <div><b>25%</b><span>고객 리뷰 점수 (정산 완료 고객만 작성, 글은 비공개)</span></div>
       <div><b>15%</b><span>견적 대비 정산 일치</span></div>
       <div><b>10%</b><span>요청에 첫 제안까지 걸린 시간</span></div>
       <div><b>-5점</b><span>직거래 유도 경고 1회당</span></div>
     </div>
-    <div class="tblwrap"><table class="num"><thead><tr><th>순위</th><th>업체</th><th>해피콜</th><th>리뷰</th><th>정산 일치</th><th>응답 속도</th><th>매칭 건수</th><th>경고</th><th>종합</th></tr></thead><tbody>
+    <div class="tblwrap"><table class="num"><thead><tr><th>순위</th><th>업체</th><th>해피콜</th><th>리뷰 점수</th><th>정산 일치</th><th>응답 속도</th><th>매칭 건수</th><th>경고</th><th>종합</th></tr></thead><tbody>
     ${rows.map((c,i)=>{const s=score(c);return `<tr><td class="rk"><span class="rkb${s!==null&&i<3?' top':''}">${s===null?'-':i+1}</span></td><td><div class="rkn"><span class="av sm">${c.code}</span><div><b>검증 파트너 ${c.code}</b> ${seal(c)}<br><span class="small mute">${c.area} · 검증일 ${c.ver}</span></div></div></td>
       ${s===null?'<td colspan="3" style="text-align:center"><span class="chip">신규 파트너 · 첫 5건 동안 기본 노출</span></td>':`<td>${c.happy}</td><td>${c.review}</td><td>${c.match}</td>`}
       <td>${c.speed}</td><td>${c.done}</td><td>${c.warn?`<span class="chip u">${c.warn}회</span>`:'-'}</td><td class="tot">${s??'-'}</td></tr>`}).join('')}
@@ -2081,7 +2094,7 @@ const DOCS={
   ['제6조 요청의 수정과 취소','이용자는 매칭 확정 전까지 요청서를 수정하거나 취소할 수 있습니다. 수정하면 기존 제안은 조건 변경 전 제안으로 표시되고, 검증 파트너가 바뀐 조건으로 다시 견적을 보내야 매칭을 확정할 수 있습니다. 매칭 확정 후의 취소와 환불은 확정 견적서와 해당 파트너의 취소 규정을 따릅니다.'],
   ['제7조 연락 방법','매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락합니다. 전화번호, 메신저 아이디, 계좌번호, 상호는 자동으로 가려집니다.'],
   ['제8조 결제와 추가 비용','장례 비용은 장례를 마친 뒤 확정 견적서 금액으로 결제합니다. 장례 중 생기는 추가 비용은 이용자가 승인한 항목만 청구할 수 있으며, 승인하지 않은 비용이 청구되면 회사는 운영 정책에 따라 처리합니다.'],
-  ['제9조 해피콜과 리뷰','회사는 장례 후 이용자에게 만족도 조사 전화를 드리며, 결과와 인증 리뷰는 검증 파트너 순위에 반영됩니다. 리뷰는 정산을 마친 이용자만 쓸 수 있고, 회사는 욕설, 개인정보 노출, 허위 내용이 담긴 리뷰를 가릴 수 있습니다.'],
+  ['제9조 해피콜과 리뷰',['회사는 장례 후 이용자에게 만족도 조사 전화를 드리며, 그 결과는 검증 파트너 순위에 반영됩니다.','리뷰는 매칭 확정과 정산을 마친 이용자만 쓸 수 있으며, 해당 검증 파트너와 회사에만 전달되어 서비스 개선과 순위 산정에 쓰입니다.','리뷰 글과 별점은 현재 다른 이용자에게 공개하지 않으며, 이용자 화면에는 해피콜 만족도, 견적 대비 정산 일치율, 매칭 건수 같은 집계 지표만 표시합니다.','검증 파트너는 자신이 받은 리뷰를 보고 답글을 남길 수 있습니다. 이용자의 이름과 연락처는 파트너에게 표시되지 않습니다.','회사는 욕설, 개인정보 노출, 허위 내용이 담긴 리뷰를 가릴 수 있습니다.','리뷰 공개 방식을 바꿀 경우 최소 30일 전에 공지하며, 공지 이전에 작성된 리뷰는 작성자의 동의 없이 공개하지 않습니다.']],
   ['제10조 금지 행위',['매칭 확정 전 사이트 밖에서 연락하거나 계약하도록 유도하는 행위','다른 사람의 정보로 가입하거나 허위 요청서를 올리는 행위','허위 리뷰를 쓰거나 대가를 받고 리뷰를 쓰는 행위']],
   ['제11조 분쟁 처리','이용자는 고객센터(1600-0000, 24시간)로 불만과 분쟁을 접수할 수 있으며, 회사는 확정 견적서와 채팅, 추가 비용 승인 기록을 근거로 조정을 돕습니다.'],
   ['부칙','이 약관은 서비스 정식 오픈일부터 시행합니다.']]},
@@ -2099,9 +2112,10 @@ const DOCS={
   ['3. 단가표',['모든 파트너는 장례 형태별 기본 의전비, 인력, 차량, 용품, 종교 의전과 추가 서비스 단가를 등록합니다.','단가표는 고객에게 공개하지 않으며, 예상 금액 범위와 최소 금액 계산, 제안 견적 자동 작성에 쓰입니다.','단가를 바꾸면 운영자가 실제 정산 내역과 맞는지 확인합니다.']],
   ['4. 제안 규칙',['제안 금액은 호상 최소 금액보다 낮을 수 없습니다.','권장 인원을 바꾸면 사유를 적어야 하며, 사유는 고객에게 표시됩니다.','고객이 조건을 바꾸면 바뀐 조건으로 다시 견적을 보내야 매칭될 수 있습니다.']],
   ['5. 연락과 추가 비용',['매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락합니다.','장례 중 추가 비용은 앱으로 고객 승인을 받은 항목만 정산서에 넣을 수 있습니다.']],
-  ['6. 순위 산정','해피콜 만족도 40%, 인증 리뷰 25%, 견적 대비 정산 일치 15%, 응답 속도 10%를 반영하고, 직거래 유도 경고 1회마다 5점을 깎습니다.'],
-  ['7. 제재',['1회: 경고와 점수 5점 감점','2회: 30일 노출 제한','3회: 90일 제안 정지','4회: 파트너 계약 해지 검토','모든 단계에서 소명 기회를 드리며, 매칭 확정 후 장례 진행 중 통화는 제재 대상이 아닙니다.']],
-  ['8. 이용료','오픈 후 12개월 동안 입점, 제안, 매칭 수수료는 무료입니다. 이후 매칭이 성사된 건에만 수수료가 생기며, 30일 전에 미리 안내합니다.']]},
+  ['6. 순위 산정','해피콜 만족도 40%, 고객 리뷰 점수 25%, 견적 대비 정산 일치 15%, 응답 속도 10%를 반영하고, 직거래 유도 경고 1회마다 5점을 깎습니다.'],
+  ['7. 리뷰 운영',['(1단계, 현재) 리뷰 글과 별점은 고객 화면에 공개하지 않고 해당 파트너와 호상만 봅니다. 고객 화면에는 해피콜 만족도, 정산 일치율, 매칭 건수만 표시합니다.','파트너는 파트너센터 \'내 실적 → 받은 리뷰\'에서 모든 리뷰를 보고 답글을 남길 수 있습니다.','사실과 다른 리뷰는 고객센터로 소명을 요청할 수 있으며, 회사가 정산 기록과 050 통화 기록으로 확인합니다.','(2단계, 예정) 리뷰가 5건 이상 쌓인 파트너부터 공개하고, 별점 2점 이하 리뷰는 회사가 사실 확인 후 공개하며, 공개 리뷰에는 파트너 답글을 함께 표시합니다. 2단계 전환은 최소 30일 전에 공지합니다.']],
+  ['8. 제재',['1회: 경고와 점수 5점 감점','2회: 30일 노출 제한','3회: 90일 제안 정지','4회: 파트너 계약 해지 검토','모든 단계에서 소명 기회를 드리며, 매칭 확정 후 장례 진행 중 통화는 제재 대상이 아닙니다.']],
+  ['9. 이용료','오픈 후 12개월 동안 입점, 제안, 매칭 수수료는 무료입니다. 이후 매칭이 성사된 건에만 수수료가 생기며, 30일 전에 미리 안내합니다.']]},
 };
 function vDoc(k){
   const d=DOCS[k];
@@ -2146,6 +2160,8 @@ document.addEventListener('click',e=>{
   if(d.authmode){auth(d.authmode,auth.after);return}
   if(t.hasAttribute('data-logout')){user=null; myReq=null; histLoaded=histLoaded; toast('로그아웃했어요.'); location.hash='home'; route(); return}
   if(d.myf){myFilter=d.myf; route(); return}
+  if(d.reply!==undefined){const f=document.querySelector(`[data-rform="${d.reply}"]`); f.hidden=false; t.hidden=true; f.querySelector('textarea').focus(); return}
+  if(d.rcancel!==undefined){route(); return}
   if(d.hcat){startCat(d.hcat); return}
   if(d.q!==undefined&&t.closest('.qchips')){const i=$('#heroQ'); if(i){i.value=d.q; i.focus()} return}
   if(d.obcopy){const r=R.find(x=>x.id===+location.hash.slice(6)); if(d.obcopy==='link') copyText($('#obLink').value,'부고장 링크를 복사했어요.'); else copyText(obitText(r),'문자·카톡용 문구를 복사했어요.'); return}
@@ -2245,6 +2261,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{ if(e.target.id==='refIn'){const v=e.target.value.trim(), i=instOf(v), m=$('#refMsg'); m.innerHTML=!v?'<span class="mute">소개받은 곳이 있다면 적어 주세요. 기관 담당자와 함께 도와드려요.</span>':i?`<span class="okm">확인됐어요: ${i.name} (${i.type})</span>`:'<span class="err">등록되지 않은 코드예요. 다시 확인해 주세요.</span>'; return} if(e.target.dataset.ob){const r=R.find(x=>x.id===+location.hash.slice(6)); if(r&&r.obitDraft){r.obitDraft[e.target.dataset.ob]=e.target.value; $('#obPrev').innerHTML=obitCard(r,r.obitDraft,false);} return} if(e.target.dataset.staff){const [t,gi,fi]=e.target.dataset.staff.split(':'); STAFF[t].rows[+gi][+fi]=Math.max(0,parseInt(e.target.value)||0); return}
   if(e.target.dataset.sdays){STAFF[e.target.dataset.sdays].days=Math.max(0,parseInt(e.target.value)||0); return} if(e.target.id==='budget'||e.target.id==='memo'){readForm(); updateFloor();} });
 document.addEventListener('submit',e=>{
+  if(e.target.dataset.rform!==undefined){e.preventDefault(); const c=partner, rs=REVS.filter(x=>x.cid===c.id), r=rs[+e.target.dataset.rform], v=e.target.querySelector('textarea').value.trim();
+    if(v.length<5){toast('답글을 5자 이상 적어 주세요.');return} const first=!r.reply; r.reply=v; r.replyDate=today(); toast(first?'답글을 남겼어요.':'답글을 수정했어요.'); route(); return}
   if(e.target.id==='hsearch'||e.target.id==='heroSearch'){e.preventDefault(); const q=(e.target.querySelector('input').value||'').trim();
     draft=newDraft(); editId=null; svEditId=null; svNote=q?'적어 주신 내용을 AI가 요청서로 정리했어요. 확인하고 빠진 항목만 골라 주세요.':''; pendingAI=q||null; e.target.querySelector('input').value='';
     if(location.hash==='#request') route(); else location.hash='request'; return}
