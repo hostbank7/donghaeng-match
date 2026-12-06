@@ -697,6 +697,13 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
   .hsec .reqs>article:nth-child(n+3){display:none}
 }
 @media (max-width:960px){.brandtag{padding-bottom:2px}}
+/* 중복 정리 */
+html[data-view="home"] .hsearch,html[data-view="home"] .hcats{display:none}
+html[data-view="home"] .catin{justify-content:flex-start}
+html[data-view="home"] .navl{border-left:0!important;margin-left:0!important;padding-left:0!important}
+.facts2{grid-template-columns:repeat(3,1fr)}
+@media (max-width:960px){.facts2{grid-template-columns:repeat(3,1fr)} .facts2 div:nth-child(3){border-left:1px solid var(--line)} .facts2 div:nth-child(n+3){border-top:0}}
+.ckd.pall{margin:6px 0 10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 </style>
 
 <header class="top">
@@ -724,7 +731,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 <footer>
   <div class="wrap">
   <div class="corp">
-    <div><b>호상(護喪)</b><p style="margin-top:6px">지킬 호(護), 장례 상(喪). 불투명한 상조 관행으로부터 유가족을 지킵니다. AI 맞춤 후불제 상조 비교 매칭.</p><p style="margin-top:6px">직접 검증한 후불제 상조회사와 유족을 연결하는 장례 매칭 플랫폼입니다. 호상은 통신판매중개자로서 장례 서비스의 당사자가 아니며, 확정 견적서와 다른 청구가 확인되면 운영 정책에 따라 보상을 지원합니다.</p></div>
+    <div><b>호상(護喪)</b><p style="margin-top:6px">지킬 호(護), 장례 상(喪). 불투명한 상조 관행으로부터 유가족을 지킵니다.</p><p style="margin-top:6px">호상은 통신판매중개자로서 장례 서비스의 당사자가 아니며, 확정 견적서와 다른 청구가 확인되면 운영 정책에 따라 보상을 지원합니다.</p></div>
     <div><b>회사 정보</b><ul><li>상호 (주)호상 · 대표 OOO</li><li>사업자등록번호 000-00-00000</li><li>통신판매중개업 신고 제0000-서울OO-0000호</li><li>서울특별시 OO구 OO로 00</li></ul></div>
     <div><b>고객센터 (24시간)</b><ul><li class="num">1600-0000</li><li><a href="#terms">이용약관</a> · <a href="#privacy">개인정보 처리방침</a></li><li><a href="#policy">파트너 운영정책 · 검증 기준</a></li></ul></div>
   </div>
@@ -1008,12 +1015,11 @@ function pcard(c){
   const s=score(c);
   return `<article class="pcard"><div class="ph"><div class="pht"><span class="av">${c.code}</span><div><h3>검증 파트너 ${c.code}</h3><p class="small mute">${c.area} · 업력 ${yrs(c)}</p></div></div>${seal(c)}</div>
     <div class="stats num"><div><b>${s??'신규'}</b><span>종합 점수</span></div><div><b>${c.done}건</b><span>매칭 완료</span></div><div><b>${dirR(c)}</b><span>장례지도사</span></div></div>
-    <details class="ckd"><summary><span class="ckok">✓</span> 검증 ${CHECKS.length}개 항목 모두 통과 <span class="mute">자세히</span></summary><ul class="checks">${CHECKS.map(x=>`<li>${x}</li>`).join('')}</ul></details>
     ${aggBox(c)}
     <p class="small mute num">검증일 ${c.ver} · 재검증 예정 ${recheck(c.ver)}</p></article>`;
 }
 function aggBox(c){
-  return c.happy?`<div class="revsnip aggs num"><span class="small"><b>해피콜 만족도 ${c.happy}점</b> · 견적대로 정산 ${c.match}% · 매칭 ${c.done}건</span><span class="small mute">장례 후 회사가 유가족께 직접 전화해 조사한 결과예요</span></div>`:'<p class="small mute">아직 해피콜 결과가 없어요. 첫 5건은 기본 노출돼요.</p>';
+  return c.happy?`<div class="revsnip aggs num"><span class="small"><b>해피콜 만족도 ${c.happy}점</b> · 견적대로 정산 ${c.match}% · 매칭 ${c.done}건</span></div>`:'<p class="small mute">아직 해피콜 결과가 없어요. 첫 5건은 기본 노출돼요.</p>';
 }
 function pmini(c){
   const sc=score(c);
@@ -1037,7 +1043,6 @@ function vHome(){
       <p class="lead">검증된 상조회사가 맞춰 제안합니다. 결제는 장례를 마친 뒤에.</p>
       <form class="bigsearch" id="heroSearch" role="search"><input id="heroQ" type="search" placeholder="예) 50만원에 집에서 가족끼리 자택장으로" aria-label="원하는 장례를 말로 적기"><button type="submit">무료 견적 받기</button></form>
       <div class="qchips">${Q.map(q=>`<button type="button" data-q="${q}">${q}</button>`).join('')}</div>
-      <a class="urgentline" href="#urgent"><span class="pulse" aria-hidden="true"></span><b>지금 임종하셨나요?</b> 긴급 출동 요청 <span aria-hidden="true">→</span></a>
     </div>
     <div class="h2r" aria-label="요청과 제안 예시">
       <div class="demo req1"><span class="small mute">고객 요청 · 예시</span><b>가족장 2일장 · 서울 송파구</b><span class="small">기독교 · 50명 이하 · 희망 <b class="num">200만원</b></span></div>
@@ -1050,7 +1055,6 @@ function vHome(){
   <div class="facts2 num">
     <div><b>8개 항목</b><span>직접 검증</span></div>
     <div><b>연 1회</b><span>재검증</span></div>
-    <div><b>0원</b><span>선납금 없음</span></div>
     <div><b>24시간</b><span>긴급 상담</span></div>
   </div>
 
@@ -1112,8 +1116,10 @@ function vPartners(){
   const list=[...C].sort((a,b)=>(score(b)??-1)-(score(a)??-1));
   return `<section class="blk">
     <div class="sechead"><div><span class="label">서울 · 경기 · 인천</span><h1 style="font-size:clamp(22px,3vw,30px);margin-top:4px">호상 검증 파트너</h1>
-    <p class="mute" style="margin-top:6px;max-width:62ch">아래 업체는 모두 호상이 직접 방문하고 면접해 검증을 마친 후불제 상조회사입니다. 공정한 비교와 직거래 방지를 위해 상호는 매칭 확정 단계에서 공개합니다.</p></div>
+    <p class="mute" style="margin-top:6px;max-width:62ch">모두 호상이 직접 방문·면접해 검증한 후불제 상조회사예요. 상호는 매칭 확정 때 공개합니다.</p></div>
     <span class="mute small num">파트너 ${C.length}곳</span></div>
+    <details class="ckd pall"><summary><span class="ckok">✓</span> 모든 파트너가 검증 ${CHECKS.length}개 항목을 통과했어요 <span class="mute">항목 보기</span></summary><ul class="checks">${CHECKS.map(x=>`<li>${x}</li>`).join('')}</ul></details>
+    <p class="small mute" style="margin:-4px 0 14px">해피콜 만족도는 장례 후 호상이 유가족께 직접 전화해 조사한 점수예요.</p>
     <div class="pcards">${list.map(pcard).join('')}</div>
   </section>`;
 }
@@ -2152,6 +2158,7 @@ function vDoc(k){
 function route(){
   const h=location.hash.slice(1)||(role==='customer'?'home':role==='admin'?'admin':'join');
   const app=$('#app'); let html;
+  document.documentElement.dataset.view=(h==='home'&&role==='customer')?'home':'';
   sweep();
   if(h.startsWith('ref-')){const c=h.slice(4).toUpperCase(), i=instOf(c); if(i){refCode=i.code; toast(`${i.name} 소개 링크로 오셨어요.`)} location.replace('#home'); return}
   if(DOCS[h]) html=vDoc(h);
