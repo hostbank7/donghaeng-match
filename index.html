@@ -293,8 +293,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-block:22px 36px;
 .photos img{width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:8px;border:1px solid var(--line);max-width:100%}
 .slines{display:grid;gap:4px;background:var(--sunk);border-radius:10px;padding:10px 12px;font-size:14px}
 .slines div{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.slines div.no span:first-child,.slines div.no span:last-child{color:var(--mute)}
-.slines div.no span:last-child{text-decoration:line-through}
+.slines div.no>span:first-child,.slines div.no>span:last-child{color:var(--mute)}
+.slines div.no>span:last-child{text-decoration:line-through}
 .slines .t{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:700;font-family:var(--display)}
 @media (max-width:520px){.photos{grid-template-columns:1fr 1fr}}
 /* compare */
@@ -643,6 +643,25 @@ body[data-role="admin"] .catbar{display:none}
   .ctile{grid-template-columns:1fr;grid-template-rows:auto;row-gap:8px;padding:14px}
   .ctile .mono{grid-row:auto;width:40px;height:40px}
 }
+
+.swipehint{display:none}
+@media (max-width:680px){
+  /* 비교표: 항목 열 고정, 업체 열을 좁혀 두 곳이 한 화면에 */
+  .swipehint{display:block;margin:-4px 0 6px}
+  .cmp{min-width:0}
+  .cmp th,.cmp td{padding:10px 10px;font-size:13px}
+  .cmp th{min-width:118px}
+  .cmp th:first-child,.cmp td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);min-width:96px;max-width:110px;box-shadow:1px 0 0 var(--line)}
+  .cmp tr.sum td:first-child{background:var(--sunk)}
+  .cmp thead th:first-child{background:var(--sunk)}
+  /* 팝업: 아래에서 올라오는 시트 */
+  .modal{place-items:end stretch;padding:0}
+  .modal .box{max-width:none;width:100%;border-radius:22px 22px 0 0;max-height:92vh;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:sheet .22s ease-out}
+  .modal .box::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 6px}
+}
+.modal:not([hidden]) ~ .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
+@keyframes sheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.modal .box{animation:none}}
 </style>
 
 <header class="top">
@@ -1433,7 +1452,7 @@ function cmpTable(r,mode){
   const cell=(o,k)=>{const it=o.items.find(([l])=>ikey(l)===k); if(!it) return '<td class="r mute">-</td>'; const det=it[0].slice(k.length).trim(); return `<td class="r">${man(it[1])}${det?`<br><span class="small mute">${esc(det.startsWith('(')&&det.endsWith(')')&&det.indexOf('(',1)<0?det.slice(1,-1):det)}</span>`:''}</td>`};
   const v=r.votes||{};
   const lowO=os.find(o=>o.price===low);
-  return `<div class="tblwrap"><table class="adm num cmp"><colgroup><col>${os.map(o=>`<col${o.price===low&&os.length>1?' class="hl"':''}>`).join('')}</colgroup><thead><tr><th>항목</th>${os.map(o=>{const c=CID[o.cid],sc=score(c),ra=revAvg(c.id);return `<th class="r"><span class="av sm">${c.code}</span><br><b>${dn(c,o.status==='matched')}</b><br><span class="small mute" style="font-weight:400">${sc===null?'신규 파트너':`점수 ${sc}`}${ra?` · ★ ${ra}`:''}</span>${o.eta?`<br><span class="chip u">약 ${o.eta}분 도착</span>`:''}${o.price===low&&os.length>1?'<br><span class="chip ok2">가장 낮은 견적</span>':''}${sc!==null&&sc===best?'<br><span class="chip">점수 최고</span>':''}</th>`}).join('')}</tr></thead><tbody>
+  return `${os.length>1?'<p class="small mute swipehint">옆으로 밀어 업체별 견적을 비교하세요 →</p>':''}<div class="tblwrap"><table class="adm num cmp"><colgroup><col>${os.map(o=>`<col${o.price===low&&os.length>1?' class="hl"':''}>`).join('')}</colgroup><thead><tr><th>항목</th>${os.map(o=>{const c=CID[o.cid],sc=score(c),ra=revAvg(c.id);return `<th class="r"><span class="av sm">${c.code}</span><br><b>${dn(c,o.status==='matched')}</b><br><span class="small mute" style="font-weight:400">${sc===null?'신규 파트너':`점수 ${sc}`}${ra?` · ★ ${ra}`:''}</span>${o.eta?`<br><span class="chip u">약 ${o.eta}분 도착</span>`:''}${o.price===low&&os.length>1?'<br><span class="chip ok2">가장 낮은 견적</span>':''}${sc!==null&&sc===best?'<br><span class="chip">점수 최고</span>':''}</th>`}).join('')}</tr></thead><tbody>
     ${keys.map(k=>`<tr><td>${k}</td>${os.map(o=>cell(o,k)).join('')}</tr>`).join('')}
     ${os.some(o=>o.adj)?`<tr><td>업체 조정</td>${os.map(o=>`<td class="r">${o.adj?`${o.adj>0?'+':''}${man(o.adj)}`:'-'}</td>`).join('')}</tr>`:''}
     <tr class="sum"><td><b>합계 (발인 후 결제)</b></td>${os.map(o=>`<td class="r"${o.price===low?' style="color:var(--seal)"':''}><b>${man(o.price)}</b>${o.price===low?'<br><span class="small">가장 낮음</span>':''}</td>`).join('')}</tr>
