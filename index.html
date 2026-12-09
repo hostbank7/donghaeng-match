@@ -855,6 +855,20 @@ main input:not([type=checkbox]):not([type=radio]):focus,main textarea:focus,main
   .modal .box::before{background:var(--gold-line)}
 }
 @media (prefers-reduced-motion:reduce){.modal .box{animation:none}}
+
+/* luxury polish: request form */
+.fgroup{position:relative;border-top-color:var(--line)}
+.fgroup::before{content:"";position:absolute;left:0;top:-1px;width:44px;height:1px;background:var(--gold)}
+.fgn{background:transparent;border:1px solid var(--gold);color:var(--gold-ink);font-family:var(--display);font-weight:600;font-size:14px;width:32px;height:32px}
+.fgh b{font-weight:600;font-size:19px;letter-spacing:-.01em}
+.fgh span:not(.fgn){letter-spacing:.02em}
+.fs legend{font-weight:600}
+.ai{background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:10px}
+.ai label b{font-family:var(--display);font-weight:600;font-size:16px}
+.ai textarea{background:var(--surface);border-color:var(--gold-line)}
+.fgroup select{-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a8844f' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
+#submitReq{letter-spacing:.04em;border-radius:6px}
+.opts input:checked+span small{color:inherit;opacity:.8}
 </style>
 
 <header class="top">
