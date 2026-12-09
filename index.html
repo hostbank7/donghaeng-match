@@ -835,6 +835,26 @@ th{font-size:11.5px;letter-spacing:.06em;color:var(--gold-ink);background:var(--
 .tile.alert,.tile.ok{border-left-width:2px}
 .toast{background:#1b1511;color:#f6efe3;border:1px solid rgba(201,164,106,.5);box-shadow:0 14px 36px rgba(20,14,10,.28);letter-spacing:.01em}
 main input:not([type=checkbox]):not([type=radio]):focus,main textarea:focus,main select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,106,.25)}
+
+/* luxury polish: popups */
+.modal{background:rgba(18,13,9,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal .box{border:1px solid var(--gold-line);border-radius:14px;padding:28px;box-shadow:0 30px 80px rgba(12,8,5,.35);position:relative;animation:pop .22s ease-out}
+.modal .box::after{content:"";position:absolute;left:28px;right:28px;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7;pointer-events:none}
+.modal .box>.chip:first-child{justify-self:start;background:none;padding:0;border-radius:0;color:var(--gold-ink);font-size:12px;font-weight:600;letter-spacing:.12em;display:inline-flex;align-items:center;gap:10px}
+.modal .box>.chip:first-child::before{content:"";width:22px;height:1px;background:var(--gold)}
+.modal .box>.chip.u:first-child{color:var(--urgent)}
+.modal .box>.chip.u:first-child::before{background:var(--urgent)}
+.modal .box h2{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.01em;line-height:1.35}
+.modal .box hr,.modal .box .fgroup+.fgroup{border-color:var(--line)}
+.modal input[type=radio],.modal input[type=checkbox]{accent-color:var(--accent)}
+.modal .box .acts,.modal .box .rbtns{padding-top:6px}
+@keyframes pop{from{transform:translateY(10px) scale(.985);opacity:0}}
+@media (max-width:680px){
+  .modal .box{border-width:1px 0 0;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:sheet .22s ease-out}
+  .modal .box::after{left:20px;right:20px}
+  .modal .box::before{background:var(--gold-line)}
+}
+@media (prefers-reduced-motion:reduce){.modal .box{animation:none}}
 </style>
 
 <header class="top">
