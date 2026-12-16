@@ -1,0 +1,10 @@
+{
+  "name": "마켓메이트 — 프리마켓·푸드트럭 입점 신청",
+  "short_name": "마켓메이트",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ea580c",
+  "lang": "ko",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

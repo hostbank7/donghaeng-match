@@ -1,0 +1,161 @@
+/**
+ * 도메인 타입 정의
+ * - 저장소(localStorage, Supabase 등)와 무관한 순수 데이터 모델입니다.
+ * - 날짜는 'YYYY-MM-DD', 시각은 'HH:mm', 타임스탬프는 ISO 문자열로 저장합니다.
+ */
+
+/** 부스 구역 타입 */
+export type ZoneType = "FOOD_TRUCK" | "GENERAL";
+
+/** 업종(카테고리) 마스터 */
+export interface Category {
+  id: string;
+  name: string;
+  emoji: string;
+  /** 이 업종이 입점할 수 있는 구역 */
+  zone: ZoneType;
+}
+
+/** 행사별 업종 쿼터 (최대 입점 팀 수) */
+export interface CategoryQuota {
+  categoryId: string;
+  maxTeams: number;
+}
+
+/**
+ * 쿼터 차감 기준
+ * - OCCUPIED: 신청 대기 + 입점 확정을 모두 점유로 계산 (기본, 과다 신청 방지)
+ * - APPROVED: 입점 확정만 계산 (대기 중 신청은 여러 건 받을 수 있음)
+ */
+export type QuotaCountMode = "OCCUPIED" | "APPROVED";
+
+export type EventStatus = "DRAFT" | "OPEN" | "CLOSED";
+
+/** 기본 샘플 도면 종류 */
+export type SampleFloorPlan = "waterfront" | "park" | "apartment" | "blank";
+
+export interface FloorPlan {
+  /** 업로드한 도면 이미지(data URL 또는 원격 URL). 없으면 샘플 도면 사용 */
+  imageUrl?: string;
+  sample: SampleFloorPlan;
+}
+
+export interface MarketEvent {
+  id: string;
+  name: string;
+  /** 지역 (예: 인천 중구) — 홈 필터에 사용 */
+  region: string;
+  venue: string;
+  address: string;
+  /** 행사 시작일/종료일 (포함). 하루 행사면 둘이 같음 */
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  /** 신청 마감일 (포함) */
+  applyDeadline: string;
+  description: string;
+  status: EventStatus;
+  floorPlan: FloorPlan;
+  quotas: CategoryQuota[];
+  quotaCountMode: QuotaCountMode;
+  /** 부스 이용료 안내 문구 (결제 기능은 MVP 범위 밖 — 안내만) */
+  feeNote?: string;
+  createdAt: string;
+}
+
+export interface Booth {
+  id: string;
+  eventId: string;
+  /** 부스 번호 (예: F-01, G-03) */
+  number: string;
+  zone: ZoneType;
+  /** 도면 기준 좌표/크기 (%) — 좌상단 기준 */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  hasPower: boolean;
+  vehicleAccess: boolean;
+  memo?: string;
+  /** 관리자가 막아둔 부스 (이용 불가) */
+  blocked: boolean;
+}
+
+export type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+/** 셀러가 제출하는 기본 서류 확인 체크 */
+export interface DocumentChecks {
+  businessLicense: boolean; // 사업자등록증
+  healthCert: boolean; // 보건증 (식품 업종)
+  insurance: boolean; // 영업배상/화재 보험
+  vehicleReg: boolean; // 차량등록증 (푸드트럭)
+}
+
+export interface Application {
+  id: string;
+  eventId: string;
+  boothId: string;
+  sellerId: string;
+  categoryId: string;
+  /** 신청 시점 상호명 스냅샷 */
+  businessName: string;
+  /** 대표 메뉴/품목 (최대 3개) */
+  menus: string[];
+  vehicleMemo?: string;
+  docs: DocumentChecks;
+  status: ApplicationStatus;
+  rejectReason?: string;
+  adminMemo?: string;
+  createdAt: string;
+  decidedAt?: string;
+}
+
+export type PenaltyType = "WARNING" | "NO_SHOW" | "LATE_CANCEL" | "RESTRICT" | "UNRESTRICT";
+
+export interface PenaltyRecord {
+  id: string;
+  type: PenaltyType;
+  date: string;
+  eventId?: string;
+  memo: string;
+}
+
+/** 패널티/노쇼 이력 */
+export interface SellerPenalty {
+  warningCount: number;
+  noShowCount: number;
+  /** 입점 제한 여부 — true면 신규 신청 불가 */
+  restricted: boolean;
+  /** 제한 해제 예정일 (없으면 무기한) */
+  restrictedUntil?: string;
+  history: PenaltyRecord[];
+}
+
+export interface Seller {
+  id: string;
+  /** 대표자명 */
+  ownerName: string;
+  businessName: string;
+  /** 사업자등록번호 — 동일 날짜 중복 신청 판단의 사업자 기준 키 */
+  businessNumber: string;
+  phone: string;
+  defaultCategoryId: string;
+  /** 푸드트럭 차량번호 등 */
+  vehicleNo?: string;
+  penalty: SellerPenalty;
+  createdAt: string;
+}
+
+/** 전체 데이터 스냅샷 */
+export interface Database {
+  version: number;
+  categories: Category[];
+  events: MarketEvent[];
+  booths: Booth[];
+  applications: Application[];
+  sellers: Seller[];
+}
+
+/** 화면 표시용 부스 상태 */
+export type BoothState = "AVAILABLE" | "PENDING" | "CONFIRMED" | "UNAVAILABLE";
