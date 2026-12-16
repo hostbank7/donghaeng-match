@@ -1051,7 +1051,22 @@ const man=n=>Number(n).toLocaleString('ko-KR')+'만원';
 
 /* ---------- 선택지, 표준 인력 기준, 단가표 (예시 기준) ---------- */
 // 서울 25개 구, 경기 31개 시·군, 인천 10개 구·군 (가나다순)
-const SIDO={'서울':['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'],'경기':['가평군','고양시','과천시','광명시','광주시','구리시','군포시','김포시','남양주시','동두천시','부천시','성남시','수원시','시흥시','안산시','안성시','안양시','양주시','양평군','여주시','연천군','오산시','용인시','의왕시','의정부시','이천시','파주시','평택시','포천시','하남시','화성시'],'인천':['강화군','계양구','남동구','동구','미추홀구','부평구','서구','연수구','옹진군','중구']};
+const SIDO={'서울':['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'],'경기':['가평군','고양시','과천시','광명시','광주시','구리시','군포시','김포시','남양주시','동두천시','부천시','성남시','수원시','시흥시','안산시','안성시','안양시','양주시','양평군','여주시','연천군','오산시','용인시','의왕시','의정부시','이천시','파주시','평택시','포천시','하남시','화성시'],'인천':['강화군','계양구','남동구','동구','미추홀구','부평구','서구','연수구','옹진군','중구']
+,'부산':['강서구','금정구','기장군','남구','동구','동래구','부산진구','북구','사상구','사하구','서구','수영구','연제구','영도구','중구','해운대구']
+,'대구':['군위군','남구','달서구','달성군','동구','북구','서구','수성구','중구']
+,'광주':['광산구','남구','동구','북구','서구']
+,'대전':['대덕구','동구','서구','유성구','중구']
+,'울산':['남구','동구','북구','울주군','중구']
+,'세종':['세종시']
+,'강원':['강릉시','고성군','동해시','삼척시','속초시','양구군','양양군','영월군','원주시','인제군','정선군','철원군','춘천시','태백시','평창군','홍천군','화천군','횡성군']
+,'충북':['괴산군','단양군','보은군','영동군','옥천군','음성군','제천시','증평군','진천군','청주시','충주시']
+,'충남':['계룡시','공주시','금산군','논산시','당진시','보령시','부여군','서산시','서천군','아산시','예산군','천안시','청양군','태안군','홍성군']
+,'전북':['고창군','군산시','김제시','남원시','무주군','부안군','순창군','완주군','익산시','임실군','장수군','전주시','정읍시','진안군']
+,'전남':['강진군','고흥군','곡성군','광양시','구례군','나주시','담양군','목포시','무안군','보성군','순천시','신안군','여수시','영광군','영암군','완도군','장성군','장흥군','진도군','함평군','해남군','화순군']
+,'경북':['경산시','경주시','고령군','구미시','김천시','문경시','봉화군','상주시','성주군','안동시','영덕군','영양군','영주시','영천시','예천군','울릉군','울진군','의성군','청도군','청송군','칠곡군','포항시']
+,'경남':['거제시','거창군','고성군','김해시','남해군','밀양시','사천시','산청군','양산시','의령군','진주시','창녕군','창원시','통영시','하동군','함안군','함양군','합천군']};
+const SIDO_ALIAS=[[/경상남도/g,'경남'],[/경상북도/g,'경북'],[/충청남도/g,'충남'],[/충청북도/g,'충북'],[/전라남도/g,'전남'],[/전라북도|전북특별자치도/g,'전북'],[/강원특별자치도|강원도/g,'강원'],[/세종특별자치시/g,'세종']];
+const CAP=['서울','경기','인천'];
 const F={
  timing:{t:'언제 필요하세요?',o:{urgent:'임종 직후 (긴급)',soon:'임종이 임박했어요',plan:'미리 준비해요'}},
  type:{t:'장례 형태',o:{home:'자택장 (주택장)',nobinso:'무빈소장',oneday:'1일장',family:'가족장 2일장',general:'일반 3일장'}},
@@ -1076,7 +1091,7 @@ const STAFF={
  general:{days:2,rows:[[1,0,2],[1,0,2],[1,1,4],[2,1,6]]},
 };
 // 장례식장 비용 예시 (만원) — 실제 서비스에서는 e하늘 장사정보시스템 공시 가격으로 계산
-const HALL={서울:{room:[35,45,75,120],ice:8,meal:1.6,crem:12},경기:{room:[30,38,62,100],ice:7,meal:1.5,crem:10},인천:{room:[28,36,58,95],ice:7,meal:1.5,crem:10}};
+const HALL={서울:{room:[35,45,75,120],ice:8,meal:1.6,crem:12},경기:{room:[30,38,62,100],ice:7,meal:1.5,crem:10},인천:{room:[28,36,58,95],ice:7,meal:1.5,crem:10},부산:{room:[28,36,60,98],ice:7,meal:1.5,crem:10},대구:{room:[26,34,56,92],ice:7,meal:1.4,crem:9},광주:{room:[24,32,52,86],ice:6,meal:1.4,crem:9},대전:{room:[25,33,54,88],ice:6,meal:1.4,crem:9},울산:{room:[26,34,56,92],ice:7,meal:1.4,crem:9},세종:{room:[25,33,54,88],ice:6,meal:1.4,crem:9},강원:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},충북:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},충남:{room:[22,30,50,82],ice:6,meal:1.3,crem:8},전북:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},전남:{room:[20,28,46,78],ice:6,meal:1.3,crem:8},경북:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},경남:{room:[24,32,52,86],ice:6,meal:1.4,crem:9}};
 const GUESTN=[15,40,100,200], ROOMSZ=['소형','소형','중형','대형'];
 function hallCost(r){
   const H=HALL[r.sido]||HALL['서울'], gi=GI.indexOf(r.guests), L=[];
@@ -1128,7 +1143,7 @@ function quote(cid,cp,r){
   return {lines:L,total:Math.round(L.reduce((a,x)=>a+x[1],0))};
 }
 function floorOf(r){
-  const cp=comp(r); const ts=C.filter(c=>PRICE[c.id]).map(c=>quote(c.id,cp,r).total);
+  const cp=comp(r); let ps=C.filter(c=>PRICE[c.id]&&covers(c,r.sido)); if(!ps.length) ps=C.filter(c=>PRICE[c.id]); const ts=ps.map(c=>quote(c.id,cp,r).total);
   const min=Math.min(...ts), max=Math.max(...ts), avg=Math.round(ts.reduce((a,b)=>a+b,0)/ts.length);
   return {min,lo:min,hi:max,avg,cp,n:ts.length};
 }
@@ -1151,12 +1166,23 @@ const C=[
  {id:4,code:'D-09',ceo:'최OO',addr:'경기 고양시 OO로 00',tel:'1588-0004',biz:'000-00-00004',name:'늘봄후불상조',area:'경기 북부·서울 북부',happy:90,review:88,match:96,speed:95,warn:0,done:22,since:2018,dir:7,cars:3,ver:'2026.10.08'},
  {id:5,code:'E-30',ceo:'정OO',addr:'서울 송파구 OO로 00',tel:'1588-0005',biz:'000-00-00005',name:'평온가족장',area:'서울 동남권',happy:0,review:0,match:0,speed:90,warn:0,done:0,since:2023,dir:4,cars:2,ver:'2026.11.05',isNew:true},
  {id:6,code:'F-12',ceo:'한OO',addr:'경기 성남시 OO로 00',tel:'1588-0006',biz:'000-00-00006',name:'바른예식',area:'경기 전역',happy:84,review:86,match:88,speed:70,warn:2,done:15,since:2016,dir:6,cars:4,ver:'2026.09.28'},
+ {id:7,code:'G-05',ceo:'강OO',addr:'부산 해운대구 OO로 00',tel:'1588-0007',biz:'000-00-00007',name:'해담상조',area:'부산·울산·경남',happy:91,review:90,match:95,speed:86,warn:0,done:26,since:2012,dir:9,cars:5,ver:'2026.10.14',cov:['부산','울산','경남']},
+ {id:8,code:'H-22',ceo:'조OO',addr:'경남 창원시 OO로 00',tel:'1588-0008',biz:'000-00-00008',name:'온누리의전',area:'경남·부산 서부',happy:88,review:89,match:93,speed:84,warn:0,done:19,since:2014,dir:7,cars:4,ver:'2026.10.21',cov:['경남','부산','울산']},
+ {id:9,code:'J-14',ceo:'윤OO',addr:'대구 수성구 OO로 00',tel:'1588-0009',biz:'000-00-00009',name:'가온장례',area:'대구·경북',happy:90,review:88,match:94,speed:85,warn:0,done:24,since:2010,dir:8,cars:5,ver:'2026.10.09',cov:['대구','경북']},
+ {id:10,code:'K-07',ceo:'장OO',addr:'경북 포항시 OO로 00',tel:'1588-0010',biz:'000-00-00010',name:'한빛의전',area:'경북 동부·울산',happy:87,review:86,match:91,speed:82,warn:0,done:14,since:2016,dir:6,cars:3,ver:'2026.10.27',cov:['경북','대구','울산']},
+ {id:11,code:'L-19',ceo:'임OO',addr:'광주 서구 OO로 00',tel:'1588-0011',biz:'000-00-00011',name:'다솜상조',area:'광주·전남',happy:91,review:89,match:95,speed:83,warn:0,done:21,since:2011,dir:8,cars:4,ver:'2026.10.16',cov:['광주','전남','전북']},
+ {id:12,code:'M-03',ceo:'오OO',addr:'전북 전주시 OO로 00',tel:'1588-0012',biz:'000-00-00012',name:'미르장례',area:'전북·광주',happy:88,review:87,match:92,speed:81,warn:0,done:17,since:2015,dir:6,cars:3,ver:'2026.10.30',cov:['전북','광주','전남']},
+ {id:13,code:'N-26',ceo:'서OO',addr:'대전 유성구 OO로 00',tel:'1588-0013',biz:'000-00-00013',name:'늘해랑의전',area:'대전·세종·충남',happy:90,review:90,match:94,speed:87,warn:0,done:23,since:2013,dir:8,cars:4,ver:'2026.10.11',cov:['대전','세종','충남','충북']},
+ {id:14,code:'P-11',ceo:'신OO',addr:'충북 청주시 OO로 00',tel:'1588-0014',biz:'000-00-00014',name:'소백장례',area:'충북·강원 남부',happy:87,review:88,match:92,speed:80,warn:0,done:16,since:2017,dir:5,cars:3,ver:'2026.11.02',cov:['충북','강원','대전','세종']},
+ {id:15,code:'Q-08',ceo:'권OO',addr:'강원 원주시 OO로 00',tel:'1588-0015',biz:'000-00-00015',name:'솔빛상조',area:'강원 전역',happy:89,review:87,match:93,speed:79,warn:0,done:13,since:2014,dir:5,cars:3,ver:'2026.11.04',cov:['강원','충북']},
 ];
 const CID=Object.fromEntries(C.map(c=>[c.id,c]));
-const ETA={1:{서울:35,경기:60,인천:55},2:{서울:55,경기:50,인천:30},3:{서울:60,경기:40,인천:65},4:{서울:45,경기:35,인천:70},5:{서울:40,경기:70,인천:75},6:{서울:60,경기:45,인천:60}};
+const ETA={1:{서울:35,경기:60,인천:55},2:{서울:55,경기:50,인천:30},3:{서울:60,경기:40,인천:65},4:{서울:45,경기:35,인천:70},5:{서울:40,경기:70,인천:75},6:{서울:60,경기:45,인천:60},7:{부산:35,울산:55,경남:60},8:{경남:40,부산:50,울산:65},9:{대구:35,경북:60},10:{경북:40,대구:55,울산:50},11:{광주:30,전남:55,전북:70},12:{전북:35,광주:55,전남:70},13:{대전:30,세종:35,충남:55,충북:60},14:{충북:35,강원:70,대전:50,세종:45},15:{강원:45,충북:70}};
+C.forEach(c=>{if(!c.cov) c.cov=[...CAP]});
+const covers=(c,sido)=>(c.cov||CAP).includes(sido);
 C.forEach(c=>{c.avail=c.id!==6; c.eta=ETA[c.id]});
 const etaOf=(c,sido)=>(c.eta&&c.eta[sido])||60;
-const PRICE=Object.fromEntries(C.map(c=>[c.id,mkPrice({1:1,2:1.05,3:0.95,4:0.92,5:0.9,6:0.97}[c.id])]));
+const PRICE=Object.fromEntries(C.map(c=>[c.id,mkPrice({1:1,2:1.05,3:0.95,4:0.92,5:0.9,6:0.97,7:0.94,8:0.9,9:0.92,10:0.88,11:0.88,12:0.86,13:0.9,14:0.86,15:0.87}[c.id])]));
 const CHECKS=['사업자·인허가 확인','장례지도사 자격 확인','배상책임보험 가입 확인','사무실·안치 장비 현장 실사','의전 차량 실사','대표·지도사 대면 면접','최근 이용 유족 레퍼런스 통화','추가금 0원·직거래 금지 서약'];
 const recheck=v=>(+v.slice(0,4)+1)+v.slice(4,7);
 const dn=(c,show)=>show?c.name:`검증 파트너 ${c.code}`;
@@ -1173,6 +1199,8 @@ const R=[
  {id:4,who:'최**',sido:'서울',gu:'송파구',timing:'plan',type:'nobinso',place:'hospital',religion:'none',guests:'g0',burial:'sea',level:'basic',more:false,cars:[],extras:['admin'],budget:110,memo:'아버지 뜻대로 빈소 없이 조용히, 해양장으로 모시려 합니다.',ago:95},
  {id:5,who:'정**',sido:'경기',gu:'고양시',timing:'soon',type:'oneday',place:'hall',religion:'buddhist',guests:'g1',burial:'charnel',level:'standard',more:false,cars:['limo'],extras:[],budget:200,memo:'스님 염불 연계 가능한 곳이면 좋겠습니다.',ago:150},
  {id:6,who:'윤**',sido:'인천',gu:'연수구',timing:'plan',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'undecided',level:'basic',more:false,cars:[],extras:['concert'],budget:260,memo:'음악을 좋아하셨던 분이라 작은 추모 공연을 넣고 싶어요.',ago:220},
+ {id:8,who:'송**',sido:'부산',gu:'해운대구',timing:'soon',type:'family',place:'hospital',religion:'buddhist',guests:'g1',burial:'charnel',level:'standard',more:false,cars:['limo'],extras:[],budget:230,memo:'절에 다니셨던 어머니라 스님 염불을 모시고 싶습니다.',ago:65},
+ {id:9,who:'배**',sido:'대전',gu:'유성구',timing:'plan',type:'general',place:'hall',religion:'christian',guests:'g2',burial:'grave',level:'standard',more:false,cars:['limo','bus'],extras:[],budget:380,memo:'선산에 모실 예정입니다. 발인예배를 함께 해 주실 곳 찾습니다.',ago:180},
  {id:7,who:'한**',sido:'인천',gu:'미추홀구',timing:'urgent',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'undecided',level:'standard',more:false,cars:[],extras:[],budget:150,budgetTBD:true,memo:'긴급 간편 접수 · 요양병원에서 임종하셨습니다.',ago:34},
 ];
 R.forEach(r=>{r.offers=[];r.status='open';r.at=Date.now()-r.ago*60000});
@@ -1511,6 +1539,7 @@ function updateFloor(){
   else {msg.className='okm';msg.textContent=b<fl.avg?'요청할 수 있어요. 평균보다 낮아 제안이 적을 수 있어요.':'요청할 수 있어요.';btn.disabled=false}
 }
 function aiParse(t){
+  SIDO_ALIAS.forEach(([re,v])=>{t=t.replace(re,v)});
   const d={...draft}, got=[];
   const m=t.match(/(\d[\d,]*)\s*만/); if(m){d.budget=m[1].replace(/,/g,'');got.push(`희망 금액 ${d.budget}만원`)}
   const typ=[[/집|자택|주택/,'home'],[/무빈소/,'nobinso'],[/1일장|하루/,'oneday'],[/가족장|2일장/,'family'],[/3일장|일반장/,'general']].find(x=>x[0].test(t));
@@ -1521,11 +1550,11 @@ function aiParse(t){
   if(/실속|저렴|간소/.test(t)){d.level='basic';got.push('실속')} else if(/품격|고급|성대/.test(t)){d.level='premium';got.push('품격')}
   const bur=[[/수목|자연장/,'nature'],[/해양/,'sea'],[/매장|선산/,'grave'],[/봉안|납골/,'charnel']].find(x=>x[0].test(t)); if(bur){d.burial=bur[1];got.push(F.burial.o[d.burial])}
   if(/방금|돌아가셨|임종하셨|긴급/.test(t)){d.timing='urgent';got.push('긴급')} else if(/임박|위독/.test(t)){d.timing='soon';got.push('임박')}
-  for(const s of Object.keys(SIDO)){ if(t.includes(s)){d.sido=s; const g=SIDO[s].find(g=>t.includes(g))||SIDO[s].find(g=>{const b=g.replace(/[시군구]$/,'');return b.length>=2&&t.includes(b)}); d.gu=g||SIDO[s][0]; got.push(`${s} ${g||''}`.trim())} }
+  {const hit=Object.keys(SIDO).map(s=>[s,t.indexOf(s)]).filter(x=>x[1]>=0).sort((x,y)=>x[1]-y[1])[0]; if(hit){const s=hit[0]; d.sido=s; const g=SIDO[s].find(g=>t.includes(g))||SIDO[s].find(g=>{const b=g.replace(/[시군구]$/,'');return b.length>=2&&t.includes(b)}); d.gu=g||SIDO[s][0]; got.push(`${s} ${g||''}`.trim())} }
   if(/영상/.test(t)&&!d.extras.includes('video')) d.extras=[...d.extras,'video'];
   if(/공연|음악/.test(t)&&!d.extras.includes('concert')) d.extras=[...d.extras,'concert'];
   if(!d.memo) d.memo=t;
-  const ask=[]; if(!rel)ask.push('종교'); if(!bur)ask.push('장법'); if(!m)ask.push('희망 금액'); if(!Object.keys(SIDO).some(s=>t.includes(s)))ask.push('지역');
+  const ask=[]; if(!rel)ask.push('종교'); if(!bur)ask.push('장법'); if(!m)ask.push('희망 금액'); if(/제주/.test(t))ask.push('지역 (제주는 아직 서비스하지 않아요)'); else if(!Object.keys(SIDO).some(s=>t.includes(s)))ask.push('지역');
   return {d,got,ask};
 }
 
@@ -1691,8 +1720,8 @@ function submitRequest(){
 }
 function simulateOffers(r){
   if(r.timing==='urgent') return simulateUrgent(r);
-  const fl=floorOf(r); const pool=C.filter(c=>c.id!==partner.id||role==='customer').slice(0,4);
-  const picks=[pool[0],pool[3],pool[2]];
+  const fl=floorOf(r); const pool=C.filter(c=>(c.id!==partner.id||role==='customer')&&covers(c,r.sido)).slice(0,4);
+  const picks=(pool.length>=4?[pool[0],pool[3],pool[2]]:pool.slice(0,3));
   const notes=[
     p=>`요청 조건 그대로 ${man(p)}에 진행 가능합니다. 담당 지도사가 처음부터 끝까지 함께합니다.`,
     p=>`${r.gu} 인근 거점이라 빠르게 도착합니다. ${man(p)}, 확정 견적서 외 추가 비용 없습니다.`,
@@ -1707,7 +1736,7 @@ function simulateOffers(r){
 
 /* ---------- 긴급 간편 접수 ---------- */
 let urgentId=null, uDraft={sido:'서울',gu:'강서구',place:'hospital',religion:'none'};
-function urgentPartners(sido){return C.filter(c=>c.avail&&PRICE[c.id]).sort((a,b)=>etaOf(a,sido)-etaOf(b,sido))}
+function urgentPartners(sido){return C.filter(c=>c.avail&&PRICE[c.id]&&covers(c,sido)).sort((a,b)=>etaOf(a,sido)-etaOf(b,sido))}
 function simulateUrgent(r){
   const ps=urgentPartners(r.sido).filter(c=>role==='customer'||c.id!==partner.id).slice(0,3);
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2072,12 +2101,12 @@ function happyCall(){
 
 /* ---------- 업체: 게시판 ---------- */
 function vBoard(){
-  const list=R.filter(r=>r.status!=='closed'&&r.status!=='cancelled'&&!((r.stage??0)>=7)).filter(r=>boardFilter==='전체'||r.sido===boardFilter||(boardFilter==='긴급'&&r.timing==='urgent'));
+  const list=R.filter(r=>r.status!=='closed'&&r.status!=='cancelled'&&!((r.stage??0)>=7)&&covers(partner,r.sido)).filter(r=>boardFilter==='전체'||r.sido===boardFilter||(boardFilter==='긴급'&&r.timing==='urgent'));
   return `<section class="blk">
     <div class="pwelcome"><div><span class="eyebrow">파트너센터</span><h1>안녕하세요, ${partner.name}님</h1><p class="small mute">검증 파트너 ${partner.code} · 종합 ${score(partner)??'신규'}점 · 오픈 기념 12개월 수수료 0원</p></div>
       <div class="pwk num"><div><b>${R.filter(r=>r.status==='open').length}</b><span>제안 가능한 요청</span></div><div><b>${allOffers().filter(o=>o.cid===partner.id&&o.status==='open').length}</b><span>협의 중</span></div><div><b>${allOffers().filter(o=>o.cid===partner.id&&o.status==='matched').length}</b><span>매칭 확정</span></div></div></div>
     <div class="sechead"><div><h2>고객 요청 게시판</h2></div>
-      <div class="filters" role="group" aria-label="지역 필터">${['전체','서울','경기','인천','긴급'].map(f=>`<button type="button" data-bf="${f}" aria-pressed="${boardFilter===f}">${f}</button>`).join('')}</div></div>
+      <div class="filters" role="group" aria-label="지역 필터">${['전체',...partner.cov,'긴급'].map(f=>`<button type="button" data-bf="${f}" aria-pressed="${boardFilter===f}">${f}</button>`).join('')}</div></div>
     <div class="availbox ${partner.avail?'on':''}"><div><b>${partner.avail?'지금 출동 가능':'지금 출동 불가'}</b><p class="small mute">출동 가능 상태일 때만 긴급 요청 알림을 받고 긴급 제안을 보낼 수 있어요. 예상 도착: ${Object.entries(partner.eta||{}).map(([k,v])=>`${k} ${v}분`).join(' · ')}</p></div>
       <button class="btn sm ${partner.avail?'ghost':''}" type="button" data-avail>${partner.avail?'출동 불가로 바꾸기':'출동 가능으로 바꾸기'}</button></div>
     <p class="mute small" style="margin-bottom:14px">제안은 무료예요. 요청 조건의 최소 금액보다 낮게는 보낼 수 없어요.</p>
@@ -2226,7 +2255,7 @@ function vJoin(){
     <div class="row2"><div><label class="small" for="jCeo">대표자</label><input class="txt" id="jCeo"></div>
       <div><label class="small" for="jTel">담당자 연락처</label><input class="txt" id="jTel" inputmode="tel" placeholder="010-0000-0000"></div></div>
     <div><label class="small" for="jAddr">사무실 주소 (현장 실사 장소)</label><input class="txt" id="jAddr"></div>
-    <fieldset class="fs"><legend>활동 지역</legend><div class="opts">${['서울 전역','서울 동부','서울 서부','경기 북부','경기 남부','인천'].map(a=>`<label><input type="checkbox" name="area" value="${a}"><span>${a}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="fs"><legend>활동 지역</legend><div class="opts">${Object.keys(SIDO).map(a=>`<label><input type="checkbox" name="area" value="${a}"><span>${a}</span></label>`).join('')}</div></fieldset>
     </section>
     <section class="fgroup" style="display:grid;gap:12px"><div class="fgh"><span class="fgn">2</span><div><b>인력과 차량</b><span>실사 때 함께 확인해요</span></div></div>
     <div class="row2"><div><label class="small" for="jDir">장례지도사 인원</label><input class="txt" id="jDir" inputmode="numeric" placeholder="명"></div>
@@ -2257,9 +2286,9 @@ function nowStr(){const n=new Date();return `${n.getMonth()+1}.${n.getDate()} ${
 function addWarn(c,why){c.warn++; SLOG.unshift({cid:c.id,text:`경고 ${c.warn}회 → ${sanc(c)}. ${why}`,when:nowStr()}); toast(`${c.name}: 경고 ${c.warn}회, ${sanc(c)} 단계가 되었어요.`)}
 function approveApp(id){
   const i=APPS.findIndex(x=>x.id===id), a=APPS[i];
-  const code=String.fromCharCode(71+C.length-6)+'-'+String(10+id*7).padStart(2,'0');
+  const code=String.fromCharCode(Math.min(90,67+C.length))+'-'+String(10+id*7).padStart(2,'0');
   C.push({id:C.length+1,code,ceo:'OOO',addr:a.area+' OO로 00',tel:'1588-00'+(C.length+1),biz:'000-00-000'+(C.length+1),name:a.name,area:a.area,happy:0,review:0,match:0,speed:85,warn:0,done:0,since:2020,dir:5,cars:2,ver:'2026.11.19',isNew:true});
-  CID[C[C.length-1].id]=C[C.length-1]; C[C.length-1].avail=true; C[C.length-1].eta={서울:60,경기:60,인천:60}; PRICE[C[C.length-1].id]=a.price||mkPrice(1); APPS.splice(i,1);
+  CID[C[C.length-1].id]=C[C.length-1]; C[C.length-1].avail=true; {const nc=C[C.length-1], cv=Object.keys(SIDO).filter(k=>a.area.includes(k)); nc.cov=cv.length?cv:[...CAP]; nc.eta=Object.fromEntries(nc.cov.map(k=>[k,60]));} PRICE[C[C.length-1].id]=a.price||mkPrice(1); APPS.splice(i,1);
   toast(`${a.name} 신청을 승인했어요. 검증 파트너 ${code}로 고객 요청을 볼 수 있습니다.`); route();
 }
 function saveHC(id){
@@ -2287,8 +2316,8 @@ function vAdmin(){
       <td class="r">${r.status==='open'&&!r.assigned?`<button class="btn sm ${need?'':'ghost'}" type="button" data-assign="${r.id}">상담사 배정</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">진행 중인 긴급 요청이 없어요.</td></tr>'}
     </tbody></table></div>
     <h2 style="margin-top:22px">파트너 출동 가능 현황</h2>
-    <div class="tblwrap" style="margin-top:10px"><table class="adm num"><thead><tr><th>업체</th><th>상태</th><th class="r">서울</th><th class="r">경기</th><th class="r">인천</th></tr></thead><tbody>
-    ${C.map(c=>`<tr><td><b>${c.name}</b> <span class="small mute">${c.code}</span></td><td>${c.avail?'<span class="chip">출동 가능</span>':'<span class="chip n">출동 불가</span>'}</td>${['서울','경기','인천'].map(k=>`<td class="r">${etaOf(c,k)}분</td>`).join('')}</tr>`).join('')}
+    <div class="tblwrap" style="margin-top:10px"><table class="adm num"><thead><tr><th>업체</th><th>상태</th><th>활동 지역</th><th class="r">가장 빠른 도착</th></tr></thead><tbody>
+    ${C.map(c=>`<tr><td><b>${c.name}</b> <span class="small mute">${c.code}</span></td><td>${c.avail?'<span class="chip">출동 가능</span>':'<span class="chip n">출동 불가</span>'}</td><td>${c.cov.join(' · ')}</td><td class="r">${Math.min(...c.cov.map(k=>etaOf(c,k)))}분</td></tr>`).join('')}
     </tbody></table></div>`;}
   if(adminTab==='overview') body=`<h1 style="font-size:clamp(22px,3vw,28px)">운영 현황</h1>
     <div class="tiles num">
