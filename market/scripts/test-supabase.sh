@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# 로컬 PostgreSQL에 마이그레이션을 적용하고 Supabase 저장소 통합 테스트를 실행합니다.
+#   PG_ADMIN_URL=postgres://postgres@127.0.0.1:54322/postgres npm run test:db
+# (Storage 마이그레이션은 Supabase 전용이라 건너뜁니다)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ADMIN_URL="${PG_ADMIN_URL:-postgres://postgres@127.0.0.1:54322/postgres}"
+DB_NAME="${TEST_DB_NAME:-market_test}"
+TEST_URL="${ADMIN_URL%/*}/${DB_NAME}"
+
+psql "$ADMIN_URL" -qX -v ON_ERROR_STOP=1 -c "drop database if exists ${DB_NAME} with (force)" -c "create database ${DB_NAME}"
+psql "$TEST_URL" -qX -v ON_ERROR_STOP=1 \
+  -c "set client_min_messages = error" \
+  -f scripts/local-supabase-stub.sql \
+  -f supabase/migrations/20261216000001_init.sql
+TEST_DATABASE_URL="$TEST_URL" npx vitest run src/lib/__tests__/supabase.test.ts

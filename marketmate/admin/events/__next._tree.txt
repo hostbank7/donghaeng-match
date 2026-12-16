@@ -1,0 +1,6 @@
+:HL["/donghaeng-match/marketmate/_next/static/chunks/2svry7kmwbk1c.css","style"]
+:HC["/",""]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"events","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"admin","h":96,"c":"$Q2"}]]
+0:{"b":"ZfrT7gMKT_hw-t-W5z-nh","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

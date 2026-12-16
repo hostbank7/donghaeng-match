@@ -1,0 +1,46 @@
+/**
+ * 애플리케이션 서비스 (화면이 호출하는 진입점)
+ * 규칙 검사와 저장은 저장소 구현이 원자적으로 처리합니다:
+ *  - 로컬: data/commands.ts + 메모리 큐
+ *  - Supabase: supabase/migrations 의 DB 함수 (행 잠금 + 유니크 인덱스)
+ */
+import { repository } from "./data";
+import type { SubmitApplicationInput } from "./data/repository";
+import type { Booth, MarketEvent, PenaltyType } from "./domain/types";
+
+export { DomainError } from "./domain/errors";
+export { validateEventDraft } from "./data/commands";
+export {
+  NO_SHOW_RESTRICT_THRESHOLD,
+  PENALTY_LABEL,
+  RESTRICT_DAYS,
+  WARNING_RESTRICT_THRESHOLD,
+} from "./domain/policy";
+export { newId, today } from "./util";
+export type { SubmitApplicationInput };
+
+/** 현재 저장소 종류 (화면 안내용) */
+export const dataSource = repository.kind;
+
+// 셀러
+export const submitApplication = (input: SubmitApplicationInput) => repository.submitApplication(input);
+export const cancelMyApplication = (appId: string, sellerId: string) => repository.cancelMyApplication(appId, sellerId);
+
+// 운영자: 신청 처리
+export const approveApplication = (appId: string, adminMemo?: string) => repository.approveApplication(appId, adminMemo);
+/** 반려 → 부스와 업종 쿼터가 다시 열림 */
+export const rejectApplication = (appId: string, reason: string) => repository.rejectApplication(appId, reason);
+/** 대기/확정 건 취소 → 공석 발생 */
+export const cancelApprovedApplication = (appId: string, reason: string) => repository.cancelApplication(appId, reason);
+export const reassignBooth = (appId: string, boothId: string) => repository.reassignBooth(appId, boothId);
+
+// 운영자: 행사
+export const saveEvent = (event: MarketEvent, booths: Booth[]) => repository.saveEvent(event, booths);
+export const deleteEvent = (eventId: string) => repository.deleteEvent(eventId);
+export const uploadFloorPlan = (eventId: string, image: Blob) => repository.uploadFloorPlan(eventId, image);
+
+// 운영자: 패널티
+export const addPenalty = (sellerId: string, type: PenaltyType, memo: string, eventId?: string) =>
+  repository.addPenalty(sellerId, type, memo, eventId);
+
+export const resetDemoData = () => repository.reset();

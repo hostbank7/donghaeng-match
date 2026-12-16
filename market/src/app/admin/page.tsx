@@ -1,0 +1,169 @@
+"use client";
+
+import Link from "next/link";
+import { Badge, Card, Loading, PageHeader } from "@/components/ui";
+import { boothSummary, formatEventPeriod, quotaUsage } from "@/lib/domain/rules";
+import type { Database, MarketEvent } from "@/lib/domain/types";
+import { useDb } from "@/lib/hooks/use-db";
+import { routes } from "@/lib/routes";
+
+export default function AdminDashboard() {
+  const db = useDb();
+  if (!db) return <Loading />;
+  const events = [...db.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const pendingTotal = db.applications.filter((a) => a.status === "PENDING").length;
+  const totals = events.reduce(
+    (acc, e) => {
+      const s = boothSummary(db, e.id).all;
+      acc.total += s.total;
+      acc.confirmed += s.confirmed;
+      acc.pending += s.pending;
+      acc.available += s.available;
+      return acc;
+    },
+    { total: 0, confirmed: 0, pending: 0, available: 0 },
+  );
+
+  // 업종 마감 매트릭스: 행사 × 업종
+  const catIds = [...new Set(events.flatMap((e) => e.quotas.map((q) => q.categoryId)))];
+  const cats = db.categories.filter((c) => catIds.includes(c.id));
+
+  return (
+    <div>
+      <PageHeader
+        title="다지점 통합 관제"
+        desc="진행 중인 모든 지점 행사의 모집 현황을 비교합니다."
+        actions={
+          <Link href="/admin/events/new" className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
+            + 새 행사 등록
+          </Link>
+        }
+      />
+
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <Stat label="진행 행사" value={events.filter((e) => e.status === "OPEN").length} unit="곳" />
+        <Stat label="전체 부스" value={totals.total} unit="개" />
+        <Stat label="입점 확정" value={totals.confirmed} tone="text-indigo-600" />
+        <Stat label="승인 대기" value={pendingTotal} tone="text-amber-600" href={routes.adminApplications(undefined, "PENDING")} />
+        <Stat label="잔여 부스" value={totals.available} tone="text-emerald-600" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {events.map((e) => (
+          <EventSummaryCard key={e.id} db={db} event={e} />
+        ))}
+      </div>
+
+      <Card className="mt-5 overflow-x-auto">
+        <h2 className="mb-3 font-bold">업종별 마감 현황 (지점 비교)</h2>
+        <table className="w-full min-w-[640px] text-sm">
+          <thead>
+            <tr className="border-b text-left text-xs text-slate-500">
+              <th className="py-2 pr-2">업종</th>
+              {events.map((e) => (
+                <th key={e.id} className="px-2 py-2">{e.name}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {cats.map((c) => (
+              <tr key={c.id} className="border-b last:border-0">
+                <td className="py-2 pr-2 font-medium">{c.emoji} {c.name}</td>
+                {events.map((e) => {
+                  const q = quotaUsage(db, e).find((x) => x.categoryId === c.id);
+                  if (!q) return <td key={e.id} className="px-2 text-slate-300">미모집</td>;
+                  return (
+                    <td key={e.id} className="px-2 py-2">
+                      <div className="flex items-center gap-2">
+                        <QuotaBar approved={q.approved} pending={q.pending} max={q.maxTeams} />
+                        <span className={`whitespace-nowrap text-xs ${q.soldOut ? "font-bold text-rose-600" : "text-slate-500"}`}>
+                          {q.soldOut ? "마감" : `${q.used}/${q.maxTeams}`}
+                        </span>
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-slate-500">
+          <span className="mr-1 inline-block h-2 w-3 rounded-sm bg-indigo-500" />확정
+          <span className="ml-3 mr-1 inline-block h-2 w-3 rounded-sm bg-amber-400" />대기 · 행사마다 쿼터 기준(신청+확정 / 확정)이 다를 수 있습니다.
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+function Stat({ label, value, unit = "건", tone = "text-slate-900", href }: { label: string; value: number; unit?: string; tone?: string; href?: string }) {
+  const body = (
+    <Card className="!p-4">
+      <p className="text-xs text-slate-500">{label}</p>
+      <p className={`mt-1 text-2xl font-extrabold ${tone}`}>
+        {value}
+        <span className="ml-0.5 text-sm font-medium text-slate-400">{unit}</span>
+      </p>
+    </Card>
+  );
+  return href ? <Link href={href}>{body}</Link> : body;
+}
+
+function QuotaBar({ approved, pending, max }: { approved: number; pending: number; max: number }) {
+  return (
+    <div className="flex h-2 w-20 overflow-hidden rounded-full bg-slate-100">
+      <div className="bg-indigo-500" style={{ width: `${Math.min(100, (approved / max) * 100)}%` }} />
+      <div className="bg-amber-400" style={{ width: `${Math.min(100 - (approved / max) * 100, (pending / max) * 100)}%` }} />
+    </div>
+  );
+}
+
+function EventSummaryCard({ db, event }: { db: Database; event: MarketEvent }) {
+  const { all, byZone } = boothSummary(db, event.id);
+  const pct = (n: number) => (all.total ? (n / all.total) * 100 : 0);
+  const soldOut = quotaUsage(db, event).filter((q) => q.soldOut);
+  const pending = db.applications.filter((a) => a.eventId === event.id && a.status === "PENDING").length;
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-xs text-slate-500">{event.region}</p>
+          <h3 className="font-bold leading-snug">{event.name}</h3>
+          <p className="mt-0.5 text-xs text-slate-500">{formatEventPeriod(event)}</p>
+        </div>
+        <Badge tone={event.status === "OPEN" ? "green" : "slate"}>{{ OPEN: "모집중", CLOSED: "마감", DRAFT: "임시저장" }[event.status]}</Badge>
+      </div>
+
+      <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-slate-100">
+        <div className="bg-indigo-500" style={{ width: `${pct(all.confirmed)}%` }} title="확정" />
+        <div className="bg-amber-400" style={{ width: `${pct(all.pending)}%` }} title="대기" />
+        <div className="bg-emerald-400" style={{ width: `${pct(all.available)}%` }} title="잔여" />
+        <div className="bg-slate-300" style={{ width: `${pct(all.unavailable)}%` }} title="이용 불가" />
+      </div>
+      <div className="mt-2 grid grid-cols-4 text-center text-xs">
+        <div><p className="font-bold text-slate-900">{all.total}</p><p className="text-slate-500">총 부스</p></div>
+        <div><p className="font-bold text-indigo-600">{all.confirmed}</p><p className="text-slate-500">확정</p></div>
+        <div><p className="font-bold text-amber-600">{all.pending}</p><p className="text-slate-500">대기</p></div>
+        <div><p className="font-bold text-emerald-600">{all.available}</p><p className="text-slate-500">잔여</p></div>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        🚚 푸드트럭 잔여 {byZone.FOOD_TRUCK.available}/{byZone.FOOD_TRUCK.total} · ⛺ 일반 잔여 {byZone.GENERAL.available}/{byZone.GENERAL.total}
+      </p>
+      {soldOut.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {soldOut.map((q) => (
+            <Badge key={q.categoryId} tone="rose">{q.category?.name} 마감</Badge>
+          ))}
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2 border-t pt-3 text-xs font-semibold">
+        <Link href={routes.adminApplications(event.id)} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-800 hover:bg-amber-100">
+          신청 관리{pending ? ` (${pending})` : ""}
+        </Link>
+        <Link href={routes.adminEditEvent(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">도면·쿼터</Link>
+        <Link href={routes.adminRecruit(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">공석 안내</Link>
+        <Link href={routes.adminPrint(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">배치표</Link>
+      </div>
+    </Card>
+  );
+}

@@ -1,0 +1,138 @@
+import type { Booth, Database, MarketEvent, PenaltyType } from "../domain/types";
+import { today } from "../util";
+import * as cmd from "./commands";
+import type { Repository, SubmitApplicationInput } from "./repository";
+import { createSeedDatabase, DB_VERSION } from "./seed";
+
+const STORAGE_KEY = "market-booth-db";
+
+/**
+ * localStorage 기반 저장소 (브라우저 전용, 설정 없이 바로 시연할 때).
+ * - 같은 브라우저의 다른 탭과도 storage 이벤트로 동기화됩니다.
+ * - 서버/테스트 환경에서는 메모리에만 보관합니다.
+ */
+export class LocalStorageRepository implements Repository {
+  readonly kind = "local" as const;
+  private cache: Database | null = null;
+  private listeners = new Set<() => void>();
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor() {
+    if (typeof window !== "undefined") {
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY) {
+          this.cache = null;
+          this.emit();
+        }
+      });
+    }
+  }
+
+  private read(): Database {
+    if (this.cache) return this.cache;
+    if (typeof window === "undefined") {
+      this.cache = createSeedDatabase();
+      return this.cache;
+    }
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Database;
+        if (parsed.version === DB_VERSION) {
+          this.cache = parsed;
+          return parsed;
+        }
+      }
+    } catch {
+      // 손상된 데이터면 샘플로 초기화
+    }
+    const seed = createSeedDatabase();
+    this.write(seed, false);
+    return seed;
+  }
+
+  private write(db: Database, notify = true) {
+    this.cache = db;
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (err) {
+        throw new Error("브라우저 저장 공간이 부족합니다. 도면 이미지 크기를 줄이거나 데이터를 초기화해 주세요.", {
+          cause: err,
+        });
+      }
+    }
+    if (notify) this.emit();
+  }
+
+  private emit() {
+    this.listeners.forEach((l) => l());
+  }
+
+  /** 검사와 쓰기를 순서대로 실행 (동시 클릭에 따른 경쟁 상태 방지). 실패하면 아무것도 저장하지 않음 */
+  private mutate<T>(fn: (db: Database) => T): Promise<T> {
+    const run = this.queue.then(() => {
+      const draft = structuredClone(this.read());
+      const result = fn(draft);
+      this.write(draft);
+      return result;
+    });
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  async getSnapshot() {
+    return this.read();
+  }
+
+  subscribe(listener: () => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  submitApplication(input: SubmitApplicationInput) {
+    return this.mutate((db) => cmd.submitApplication(db, input, today()));
+  }
+  cancelMyApplication(applicationId: string, sellerId: string) {
+    return this.mutate((db) => cmd.cancelMyApplication(db, applicationId, sellerId));
+  }
+  approveApplication(applicationId: string, adminMemo?: string) {
+    return this.mutate((db) => cmd.approveApplication(db, applicationId, adminMemo));
+  }
+  rejectApplication(applicationId: string, reason: string) {
+    return this.mutate((db) => cmd.rejectApplication(db, applicationId, reason));
+  }
+  cancelApplication(applicationId: string, reason: string) {
+    return this.mutate((db) => cmd.cancelApplication(db, applicationId, reason));
+  }
+  reassignBooth(applicationId: string, boothId: string) {
+    return this.mutate((db) => cmd.reassignBooth(db, applicationId, boothId));
+  }
+  saveEvent(event: MarketEvent, booths: Booth[]) {
+    return this.mutate((db) => cmd.saveEvent(db, event, booths));
+  }
+  deleteEvent(eventId: string) {
+    return this.mutate((db) => cmd.deleteEvent(db, eventId));
+  }
+  addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string) {
+    return this.mutate((db) => cmd.addPenalty(db, sellerId, type, memo, eventId, today()));
+  }
+
+  /** 로컬에서는 data URL로 보관 (localStorage 용량에 주의) */
+  uploadFloorPlan(_eventId: string, image: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("이미지를 읽을 수 없습니다."));
+      reader.readAsDataURL(image);
+    });
+  }
+
+  reset() {
+    return this.mutate((db) => {
+      Object.assign(db, createSeedDatabase());
+    });
+  }
+}

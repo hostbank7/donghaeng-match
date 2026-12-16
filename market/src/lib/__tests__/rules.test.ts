@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { LocalStorageRepository } from "../data/local-repository";
+import { createSeedDatabase } from "../data/seed";
+import { buildRecruitMessage, checkEligibility, getEvent, quotaUsage } from "../domain/rules";
+import { defineRepositoryScenarios } from "./scenarios";
+
+const TODAY = "2026-12-16";
+
+const codes = (db = createSeedDatabase(), input: Parameters<typeof checkEligibility>[1]) =>
+  checkEligibility(db, input).map((v) => v.code);
+
+describe("업종 쿼터(중복 방지)", () => {
+  it("월미도 분식(1/1)은 마감이라 신규 분식 셀러를 차단한다", () => {
+    expect(codes(undefined, { sellerId: "s6", eventId: "e1", categoryId: "c-bunsik", today: TODAY })).toContain(
+      "CATEGORY_SOLD_OUT",
+    );
+  });
+
+  it("점유(OCCUPIED) 기준이면 대기 건도 쿼터를 차지한다 — 월미도 커피 확정1+대기1 = 마감", () => {
+    const db = createSeedDatabase();
+    const coffee = quotaUsage(db, getEvent(db, "e1")!).find((q) => q.categoryId === "c-coffee")!;
+    expect(coffee).toMatchObject({ approved: 1, pending: 1, soldOut: true });
+  });
+
+  it("확정(APPROVED) 기준이면 대기 건은 쿼터를 차지하지 않는다 — 일산 커피", () => {
+    const db = createSeedDatabase();
+    const coffee = quotaUsage(db, getEvent(db, "e3")!).find((q) => q.categoryId === "c-coffee")!;
+    expect(coffee).toMatchObject({ approved: 0, pending: 1, soldOut: false });
+  });
+});
+
+describe("동일 날짜 중복 신청 차단", () => {
+  it("송도(12/26~27)에 대기 중인 셀러는 같은 날 월미도(12/26)에 신청할 수 없다", () => {
+    expect(codes(undefined, { sellerId: "s3", eventId: "e1", categoryId: "c-skewer", today: TODAY })).toContain(
+      "DATE_CONFLICT",
+    );
+  });
+
+  it("같은 사업자번호의 다른 계정도 중복으로 본다", () => {
+    const db = createSeedDatabase();
+    db.sellers.push({ ...db.sellers.find((s) => s.id === "s3")!, id: "s99" });
+    expect(codes(db, { sellerId: "s99", eventId: "e1", categoryId: "c-skewer", today: TODAY })).toContain(
+      "DATE_CONFLICT",
+    );
+  });
+
+  it("날짜가 다른 일산 행사는 신청할 수 있다", () => {
+    expect(codes(undefined, { sellerId: "s3", eventId: "e3", categoryId: "c-skewer", boothId: "e3-F3", today: TODAY })).toEqual(
+      [],
+    );
+  });
+});
+
+describe("기타 자격", () => {
+  it("입점 제한 셀러는 신청할 수 없다", () => {
+    expect(codes(undefined, { sellerId: "s7", eventId: "e3", categoryId: "c-coffee", today: TODAY })).toContain(
+      "SELLER_RESTRICTED",
+    );
+  });
+  it("푸드트럭 업종은 일반 부스를 신청할 수 없다", () => {
+    expect(
+      codes(undefined, { sellerId: "s5", eventId: "e1", categoryId: "c-dessert", boothId: "e1-G4", today: TODAY }),
+    ).toContain("ZONE_MISMATCH");
+  });
+  it("이용 불가 부스는 신청할 수 없다", () => {
+    expect(
+      codes(undefined, { sellerId: "s4", eventId: "e2", categoryId: "c-craft", boothId: "e2-G12", today: TODAY }),
+    ).toContain("BOOTH_NOT_AVAILABLE");
+  });
+});
+
+defineRepositoryScenarios("로컬(localStorage)", () => new LocalStorageRepository());
+
+describe("공석 모집 안내", () => {
+  it("마감된 업종은 빼고 잔여 부스를 안내한다", () => {
+    const db = createSeedDatabase();
+    const msg = buildRecruitMessage(db, getEvent(db, "e1")!, { tone: "kakao", includeBoothNumbers: true, contact: "010-0000-0000" });
+    expect(msg).toContain("F-03");
+    expect(msg).toContain("닭꼬치/튀김");
+    expect(msg).not.toContain("분식");
+  });
+});
