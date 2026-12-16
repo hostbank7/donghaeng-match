@@ -1006,6 +1006,7 @@ tbody tr:hover td{background:var(--soft)}
 #aPhone,#aCode,#uPhone,#uCode{font-family:var(--body)!important;font-weight:400;letter-spacing:.02em}
 
 #shareLink{font-family:var(--body)!important;font-weight:400}
+.filters .bfsel{width:auto;min-height:0;height:34px;padding:0 30px 0 12px;font-size:13px;border-radius:999px}
 </style>
 
 <header class="top">
@@ -1216,6 +1217,15 @@ const R=[
  {id:9,who:'배**',sido:'대전',gu:'유성구',timing:'plan',type:'general',place:'hall',religion:'christian',guests:'g2',burial:'grave',level:'standard',more:false,cars:['limo','bus'],extras:[],budget:380,memo:'선산에 모실 예정입니다. 발인예배를 함께 해 주실 곳 찾습니다.',ago:180},
  {id:10,who:'임**',sido:'광주',gu:'북구',timing:'plan',type:'family',place:'hospital',religion:'catholic',guests:'g1',burial:'charnel',level:'standard',more:false,cars:['limo'],extras:[],budget:220,memo:'성당 연도와 장례미사를 함께 준비해 주실 곳을 찾습니다.',ago:130},
  {id:11,who:'김**',sido:'강원',gu:'강릉시',timing:'soon',type:'oneday',place:'hall',religion:'none',guests:'g0',burial:'sea',level:'basic',more:false,cars:[],extras:[],budget:140,memo:'바다를 좋아하셨던 아버지를 해양장으로 모시려 합니다.',ago:75},
+ {id:12,who:'조**',sido:'대구',gu:'수성구',timing:'soon',type:'general',place:'hall',religion:'buddhist',guests:'g2',burial:'charnel',level:'standard',more:false,cars:['limo','bus'],extras:[],budget:400,memo:'조문객이 많을 것 같습니다. 스님 염불도 부탁드려요.',ago:55},
+ {id:13,who:'유**',sido:'울산',gu:'남구',timing:'urgent',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'charnel',level:'standard',more:false,cars:['limo'],extras:[],budget:210,memo:'새벽에 병원에서 임종하셨습니다. 빠르게 와 주실 곳 찾습니다.',ago:8},
+ {id:14,who:'강**',sido:'세종',gu:'세종시',timing:'plan',type:'nobinso',place:'hospital',religion:'none',guests:'g0',burial:'nature',level:'basic',more:false,cars:[],extras:['admin'],budget:120,memo:'빈소 없이 가족끼리 조용히 수목장으로 모시려 합니다.',ago:160},
+ {id:15,who:'신**',sido:'충북',gu:'청주시',timing:'soon',type:'family',place:'hall',religion:'christian',guests:'g1',burial:'grave',level:'standard',more:false,cars:['limo'],extras:[],budget:250,memo:'입관예배와 발인예배를 함께 해 주실 곳 원합니다.',ago:90},
+ {id:16,who:'오**',sido:'충남',gu:'천안시',timing:'plan',type:'oneday',place:'hall',religion:'none',guests:'g0',burial:'charnel',level:'basic',more:false,cars:[],extras:[],budget:150,memo:'하루 동안 간소하게 치르고 싶습니다.',ago:240},
+ {id:17,who:'서**',sido:'전북',gu:'전주시',timing:'soon',type:'general',place:'hall',religion:'catholic',guests:'g2',burial:'charnel',level:'standard',more:false,cars:['limo','bus'],extras:[],budget:390,memo:'성당 연도와 장례미사를 함께 준비해 주세요.',ago:70},
+ {id:18,who:'문**',sido:'전남',gu:'순천시',timing:'plan',type:'family',place:'hospital',religion:'buddhist',guests:'g1',burial:'nature',level:'standard',more:false,cars:['limo'],extras:[],budget:220,memo:'절에 다니신 아버지라 49재 안내도 받고 싶습니다.',ago:200},
+ {id:19,who:'황**',sido:'경북',gu:'포항시',timing:'urgent',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'sea',level:'basic',more:false,cars:[],extras:[],budget:170,memo:'요양병원에서 임종하셨어요. 해양장을 생각하고 있습니다.',ago:15},
+ {id:20,who:'안**',sido:'경남',gu:'창원시',timing:'soon',type:'general',place:'hall',religion:'none',guests:'g2',burial:'charnel',level:'standard',more:false,cars:['limo','bus'],extras:['video'],budget:410,memo:'회사 동료 조문이 많을 것 같아 넓은 빈소가 필요합니다.',ago:110},
  {id:7,who:'한**',sido:'인천',gu:'미추홀구',timing:'urgent',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'undecided',level:'standard',more:false,cars:[],extras:[],budget:150,budgetTBD:true,memo:'긴급 간편 접수 · 요양병원에서 임종하셨습니다.',ago:34},
 ];
 R.forEach(r=>{r.offers=[];r.status='open';r.at=Date.now()-r.ago*60000});
@@ -1320,7 +1330,7 @@ function reqCard(r,forPartner){
     <p class="condline">${condLine(r)}</p>${(r.extras||[]).length?`<div class="conds">${r.extras.map(e=>`<span class="chip">${F.extras.o[e]}</span>`).join('')}</div>`:''}
     <p class="memo">${esc(r.memo)}</p>
     <div class="foot"><span>${r.who}님 · 제안 <b class="num">${r.offers.length}</b>건 · ${ago(sinceMin(r))}${r.edited?' · 조건 수정됨':''}</span>
-    ${forPartner?(r.status!=='open'?`<span class="chip n">${{matched:'매칭 완료',closed:'마감',cancelled:'고객 취소'}[r.status]||'마감'}</span>`:mine?'<span class="chip">제안함</span>':r.timing==='urgent'&&!partner.avail?'<span class="chip n">출동 불가 상태</span>':`<button class="btn sm" type="button" data-propose="${r.id}">${r.timing==='urgent'?`제안하기 · 약 ${etaOf(partner,r.sido)}분`:'제안하기'}</button>`):''}</div>
+    ${forPartner?(r.status!=='open'?`<span class="chip n">${{matched:'매칭 완료',closed:'마감',cancelled:'고객 취소'}[r.status]||'마감'}</span>`:mine?'<span class="chip">제안함</span>':!covers(partner,r.sido)?'<span class="chip n">활동 지역 밖</span>':r.timing==='urgent'&&!partner.avail?'<span class="chip n">출동 불가 상태</span>':`<button class="btn sm" type="button" data-propose="${r.id}">${r.timing==='urgent'?`제안하기 · 약 ${etaOf(partner,r.sido)}분`:'제안하기'}</button>`):''}</div>
   </article>`;
 }
 const HCATS=[['nobinso','무빈소장','빈소 없이 간소하게'],['family','가족장 2일장','가까운 가족·지인과'],['general','일반 3일장','조문객을 맞는 장례'],['home','자택장','집에서 모시는 장례'],['oneday','1일장','하루에 마치는 장례'],['relig','종교 장례','기독교·천주교·불교'],['nature','수목장·해양장','자연으로 돌아가는 장법'],['memorial','추모 영상·공연','고인을 기억하는 시간']];
@@ -2116,12 +2126,13 @@ function happyCall(){
 
 /* ---------- 업체: 게시판 ---------- */
 function vBoard(){
-  const list=R.filter(r=>r.status!=='closed'&&r.status!=='cancelled'&&!((r.stage??0)>=7)&&covers(partner,r.sido)).filter(r=>boardFilter==='전체'||r.sido===boardFilter||(boardFilter==='긴급'&&r.timing==='urgent'));
+  const list=R.filter(r=>r.status!=='closed'&&r.status!=='cancelled'&&!((r.stage??0)>=7)).filter(r=>boardFilter==='전체'||r.sido===boardFilter||(boardFilter==='내 지역'&&covers(partner,r.sido))||(boardFilter==='긴급'&&r.timing==='urgent')).sort((a,b)=>covers(partner,b.sido)-covers(partner,a.sido));
   return `<section class="blk">
     <div class="pwelcome"><div><span class="eyebrow">파트너센터</span><h1>안녕하세요, ${partner.name}님</h1><p class="small mute">검증 파트너 ${partner.code} · 종합 ${score(partner)??'신규'}점 · 오픈 기념 12개월 수수료 0원</p></div>
-      <div class="pwk num"><div><b>${R.filter(r=>r.status==='open').length}</b><span>제안 가능한 요청</span></div><div><b>${allOffers().filter(o=>o.cid===partner.id&&o.status==='open').length}</b><span>협의 중</span></div><div><b>${allOffers().filter(o=>o.cid===partner.id&&o.status==='matched').length}</b><span>매칭 확정</span></div></div></div>
+      <div class="pwk num"><div><b>${R.filter(r=>r.status==='open'&&covers(partner,r.sido)).length}</b><span>제안 가능한 요청</span></div><div><b>${allOffers().filter(o=>o.cid===partner.id&&o.status==='open').length}</b><span>협의 중</span></div><div><b>${allOffers().filter(o=>o.cid===partner.id&&o.status==='matched').length}</b><span>매칭 확정</span></div></div></div>
     <div class="sechead"><div><h2>고객 요청 게시판</h2></div>
-      <div class="filters" role="group" aria-label="지역 필터">${['전체',...partner.cov,'긴급'].map(f=>`<button type="button" data-bf="${f}" aria-pressed="${boardFilter===f}">${f}</button>`).join('')}</div></div>
+      <div class="filters" role="group" aria-label="지역 필터">${['전체','내 지역','긴급'].map(f=>`<button type="button" data-bf="${f}" aria-pressed="${boardFilter===f}">${f}</button>`).join('')}<select class="txt bfsel" id="bfSido" aria-label="시·도 선택"><option value="">시·도 선택</option>${Object.keys(SIDO).map(k=>`<option ${boardFilter===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
+    <p class="mute small" style="margin:-4px 0 12px">전국 요청을 모두 볼 수 있어요. 제안은 내 활동 지역(${partner.cov.join('·')}) 요청에만 보낼 수 있어요.</p>
     <div class="availbox ${partner.avail?'on':''}"><div><b>${partner.avail?'지금 출동 가능':'지금 출동 불가'}</b><p class="small mute">출동 가능 상태일 때만 긴급 요청 알림을 받고 긴급 제안을 보낼 수 있어요. 예상 도착: ${Object.entries(partner.eta||{}).map(([k,v])=>`${k} ${v}분`).join(' · ')}</p></div>
       <button class="btn sm ${partner.avail?'ghost':''}" type="button" data-avail>${partner.avail?'출동 불가로 바꾸기':'출동 가능으로 바꾸기'}</button></div>
     <p class="mute small" style="margin-bottom:14px">제안은 무료예요. 요청 조건의 최소 금액보다 낮게는 보낼 수 없어요.</p>
@@ -2566,6 +2577,7 @@ document.addEventListener('click',e=>{
     o.price=v; o.adj=v-o.base; o.msgs.push({from:'sys',text:`업체가 제안 금액을 ${man(v)}으로 변경했어요.`}); route(); return}
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='bfSido'){boardFilter=e.target.value||'전체';route();return}
   if(e.target.closest&&e.target.closest('#urgentForm')){
     if(e.target.id==='uSido'){uDraft.sido=e.target.value; uDraft.gu=SIDO[uDraft.sido][0]; route(); return}
     if(e.target.id==='uGu') uDraft.gu=e.target.value;
