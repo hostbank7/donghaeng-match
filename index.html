@@ -1118,6 +1118,33 @@ tbody tr:hover td{background:var(--soft)}
 .disclose{margin:-4px 0 16px;line-height:1.65}
 .recnote{margin:0;padding:10px 12px;background:var(--sunk);border-radius:8px;line-height:1.6}
 .brandtag .bt2{display:block!important;color:var(--mute);font-weight:400;font-size:12px;letter-spacing:-.01em}
+.memtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.memtiles .tile{padding:14px 12px}
+.memtiles .tile b{font-size:clamp(20px,5vw,26px)}
+.memtiles .tile span{font-size:12px;line-height:1.4}
+.memsearch{display:flex;gap:8px;margin:4px 0 10px}
+.memsearch .txt{flex:1;min-width:0}
+.memlist{margin-top:12px}
+.memmodal{max-width:520px}
+.memmodal .mh{font-size:15px;margin:6px 0 0}
+.memact{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.memact p{margin:0}
+.appstat{display:grid;gap:14px}
+.appstat>.panel{display:grid;gap:6px}
+.appstat .panel p{margin:0}
+.appok{border-color:var(--gold-line);background:var(--gold-soft)}
+.appno{border-left:3px solid var(--sealred)}
+.vtrack{list-style:none;margin:0;padding:0;display:grid;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);counter-reset:vt;overflow:hidden}
+.vtrack li{display:grid;grid-template-columns:30px 1fr auto;gap:2px 12px;padding:14px 18px;border-top:1px solid var(--line);counter-increment:vt;align-items:center}
+.vtrack li:first-child{border-top:0}
+.vtrack li::before{content:counter(vt);grid-row:span 2;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute)}
+.vtrack li .small.mute{grid-column:2}
+.vtrack .vst{grid-column:3;grid-row:1/span 2;color:var(--mute)}
+.vtrack li.done::before{content:"✓";background:var(--gold);border-color:var(--gold);color:#1b130c}
+.vtrack li.done .vst{color:var(--gold-ink);font-weight:600}
+.vtrack li.cur{background:var(--gold-soft)}
+.vtrack li.cur::before{border-color:var(--gold);color:var(--gold-ink)}
+.vtrack li.cur .vst{color:var(--fg);font-weight:700}
 </style>
 
 <header class="top">
@@ -1749,7 +1776,12 @@ function social(k){const up=auth.mode==='signup', err=$('#aErr'), nm={kakao:'카
   if(k==='google'&&up){auth.social='구글'; setMethod('phone'); ['#aSocial','#aOr','#aMethod'].forEach(s=>$(s).hidden=true); $('#aGnote').hidden=false; if($('#aName')&&$('#aName').value==='김동행') $('#aName').value='구글 사용자'; return}
   finishAuth({name:up&&$('#aName')?($('#aName').value.trim()||nm+' 사용자'):'김동행',phone:'010-1234-5678',via:nm,since:up?'2026.11.21':'2026.08.14'});}
 function finishAuth(u){
-  u.links=new Set(['카카오','네이버','구글'].filter(k=>(u.via||'').startsWith(k))); user=u; $('#modal').hidden=true;
+  let m=null;
+  if(auth.mode==='login'){m=MEMBERS.find(x=>x.phone===u.phone&&x.status!=='탈퇴');
+    if(m&&m.status==='정지'){const e=$('#aErr'); if(e){e.hidden=false; e.textContent=`이용이 정지된 계정이에요. (사유: ${m.reason}) 고객센터 1600-0000으로 문의해 주세요.`} return}
+    if(m){if(u.email&&!m.email) m.email=u.email; if(!m.links) m.links=new Set(['카카오','네이버','구글'].filter(k=>(m.via||'').startsWith(k)));}}
+  if(!m) m=addMember(u,{mkt:!!($('#c3')&&$('#c3').checked)});
+  user=m; $('#modal').hidden=true;
   if(auth.mode==='login'){loadHistory(); myNotis().forEach(n=>NREAD.add(n.k));}
   toast(auth.mode==='login'?`${u.name}님, 다시 오셨네요. 문의 내역 ${myList().length}건을 불러왔어요.`:`${u.name}님, 가입을 환영합니다.`);
   const after=auth.after; auth.after=null; if(after) return after();
@@ -1874,6 +1906,7 @@ function reviewModal(id){
     r.review=t; r.stars=n; r.stage=7; m.hidden=true; toast(first?'리뷰를 남겼어요. 업체에 전달되고 순위에 반영됩니다.':'리뷰를 수정했어요.'); route();};
 }
 function submitRequest(){
+  if(user&&user.cons&&draft.religion!=='none'&&draft.relAgree&&!user.cons.sens) user.cons.sens=today();
   const r={id:++RID,who:user.name.slice(0,1)+'**',...JSON.parse(JSON.stringify(draft)),budget:+draft.budget,ago:0,at:Date.now(),offers:[],status:'open',mine:true,owner:user.phone,date:today()}; r.ref=instOf(r.ref)?r.ref:(instOf(refCode)?refCode:undefined);
   R.unshift(r); myReq=r; draft=newDraft(); svNote=''; svEditId=null; if(user){const l=savedList(), i=l.findIndex(y=>y.sentPending); if(i>=0) l.splice(i,1);}
   toast(`요청서를 올렸어요. ${DLNAME[r.timing]} 동안 지역 검증 파트너의 제안을 받습니다.`);
@@ -2417,13 +2450,13 @@ function vRanking(){
 function vJoin(){
   return `<div class="formgrid"><form class="panel" id="joinForm">
     <span class="eyebrow">상조회사 파트너</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:4px">입점신청</h1>
-    <p class="mute small" style="margin:6px 0 18px">검증을 통과한 상조회사만 고객 요청을 볼 수 있어요. 신청하면 담당자가 서류 심사·현장 실사·면접 일정을 잡습니다.</p>
+    <p class="mute small" style="margin:6px 0 18px">검증을 통과한 상조회사만 고객 요청을 볼 수 있어요. 신청하면 담당자가 서류 심사·현장 실사·면접 일정을 잡습니다. <a href="#appstatus">이미 신청했다면 신청 현황 조회 →</a></p>
     <div style="display:grid;gap:12px">
     <section class="fgroup" style="display:grid;gap:12px;margin-top:4px"><div class="fgh"><span class="fgn">1</span><div><b>업체 정보</b><span>기본 정보</span></div></div>
     <div class="row2"><div><label class="small" for="jName">상호</label><input class="txt" id="jName" placeholder="예) 행복후불상조"></div>
       <div><label class="small" for="jBiz">사업자등록번호</label><input class="txt" id="jBiz" placeholder="000-00-00000" inputmode="numeric"></div></div>
     <div class="row2"><div><label class="small" for="jCeo">대표자</label><input class="txt" id="jCeo"></div>
-      <div><label class="small" for="jTel">담당자 연락처</label><input class="txt" id="jTel" inputmode="tel" placeholder="010-0000-0000"></div></div>
+      <div><label class="small" for="jTel">담당자 연락처 (필수 · 신청 현황 조회에 쓰여요)</label><input class="txt" id="jTel" inputmode="tel" placeholder="010-0000-0000"></div></div>
     <div><label class="small" for="jAddr">사무실 주소 (현장 실사 장소)</label><input class="txt" id="jAddr"></div>
     <fieldset class="fs"><legend>활동 지역</legend><div class="opts">${Object.keys(SIDO).map(a=>`<label><input type="checkbox" name="area" value="${a}"><span>${a}</span></label>`).join('')}</div></fieldset>
     </section>
@@ -2459,7 +2492,7 @@ function approveApp(id){
   const code=String.fromCharCode(Math.min(90,67+C.length))+'-'+String(10+id*7).padStart(2,'0');
   C.push({id:C.length+1,code,ceo:'OOO',addr:a.area+' OO로 00',tel:'1588-00'+(C.length+1),biz:'000-00-000'+(C.length+1),name:a.name,area:a.area,happy:0,review:0,match:0,speed:85,warn:0,done:0,since:2020,dir:5,cars:2,ver:'2026.11.19',isNew:true});
   CID[C[C.length-1].id]=C[C.length-1]; C[C.length-1].avail=true; {const nc=C[C.length-1], cv=Object.keys(SIDO).filter(k=>a.area.includes(k)); nc.cov=cv.length?cv:[...CAP]; nc.eta=Object.fromEntries(nc.cov.map(k=>[k,60]));} PRICE[C[C.length-1].id]=a.price||mkPrice(1); APPS.splice(i,1);
-  const tp='ho'+(1000+id*37); PACC[code]={pw:tp,temp:true}; alog(`파트너 승인 · ${a.name} (${code}) 아이디 발급`);
+  const tp='ho'+(1000+id*37); PACC[code]={pw:tp,temp:true}; a.status='승인'; a.code=code; a.tp=tp; alog(`파트너 승인 · ${a.name} (${code}) 아이디 발급`);
   toast(`${a.name} 신청을 승인했어요. 아이디 ${code}, 임시 비밀번호 ${tp}를 대표 번호로 보냈어요. (시연)`); route();
 }
 function saveHC(id){
@@ -2476,7 +2509,7 @@ function vAdmin(){
   const hcWait=HC.filter(h=>h.status==='wait'), evOpen=EV.filter(e=>e.status==='open');
   const xs=R.flatMap(r=>r.offers.flatMap(o=>(o.extrasReq||[]).map(x=>({x,o,r}))));
   const xPend=xs.filter(v=>v.x.status==='pending');
-  const tabs=[['overview','현황',''],['urgent','긴급 관제',R.filter(r=>r.timing==='urgent'&&r.status==='open').length],['verify','파트너 검증',APPS.length],['happy','해피콜',hcWait.length],['suspect','직거래 의심',evOpen.length],['sanction','제재 관리',C.filter(c=>c.warn).length],['extra','추가 비용·정산',xPend.length+DSP.filter(x=>x.status==='open').length],['staff','표준 인력 기준',''],['prices','업체 단가표',''],['inst','제휴 기관',INST.length],['team','직원·권한','']].filter(([k])=>canTab(k));
+  const tabs=[['overview','현황',''],['urgent','긴급 관제',R.filter(r=>r.timing==='urgent'&&r.status==='open').length],['verify','파트너 검증',APPS.length],['happy','해피콜',hcWait.length],['suspect','직거래 의심',evOpen.length],['sanction','제재 관리',C.filter(c=>c.warn).length],['extra','추가 비용·정산',xPend.length+DSP.filter(x=>x.status==='open').length],['staff','표준 인력 기준',''],['prices','업체 단가표',''],['members','회원 관리',''],['inst','제휴 기관',INST.length],['team','직원·권한','']].filter(([k])=>canTab(k));
   let body='';
   if(adminTab==='urgent'){const us=R.filter(r=>r.timing==='urgent'&&(r.status==='open'||r.status==='matched')&&!((r.stage??0)>=7));
     body=`<h1 style="font-size:clamp(22px,3vw,28px)">긴급 관제</h1><p class="mute small">임종 직후 요청을 지켜봅니다. 30분이 지나도 제안이 없으면 상담사를 배정해 직접 전화로 연결합니다.</p>
@@ -2504,10 +2537,11 @@ function vAdmin(){
     ${[...C].sort((a,b)=>a.ver.localeCompare(b.ver)).map(c=>`<tr><td>${c.code}</td><td><b>${c.name}</b></td><td>${c.ver}</td><td>${recheck(c.ver)}</td><td>${c.warn?`<span class="chip u">${sanc(c)}</span>`:'<span class="chip">정상</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   if(adminTab==='verify') body=`<h1 style="font-size:clamp(22px,3vw,28px)">파트너 검증</h1><p class="mute small">단계를 눌러 완료 표시합니다. 다섯 단계를 모두 마쳐야 승인할 수 있습니다.</p>
     <div class="tblwrap"><table class="adm"><thead><tr><th>신청 업체</th><th>신청일</th><th>단가 (3일장 기본 · 도우미 8시간)</th><th>검증 단계</th><th class="r">처리</th></tr></thead><tbody>
-    ${APPS.map(a=>`<tr><td><b>${a.name}</b><br><span class="small mute">${a.area}</span></td><td class="num">${a.applied}</td><td class="num">${a.price?`${man(a.price.base.general)} · ${man(a.price.helper8)}`:'-'}</td>
+    ${APPS.map(a=>`<tr><td><b>${a.name}</b><br><span class="small mute">${a.area}</span><br><span class="small mute num">${a.no||''} · ${a.tel||''}</span></td><td class="num">${a.applied}</td><td class="num">${a.price?`${man(a.price.base.general)} · ${man(a.price.helper8)}`:'-'}</td>
       <td><div class="pipe">${VSTEPS.map((v,i)=>`<button type="button" data-step="${a.id}:${i}" aria-pressed="${a.steps[i]}">${v[0]}</button>`).join('')}</div></td>
       <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" type="button" data-approve="${a.id}" ${a.steps.every(Boolean)?'':'disabled'}>승인</button><button class="btn sm ghost" type="button" data-decline="${a.id}">반려</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="mute">검증 중인 신청이 없어요.</td></tr>'}
-    </tbody></table></div>`;
+    </tbody></table></div>
+    <h2>처리한 신청</h2>${(()=>{const h=APPREC.filter(a=>a.status!=='검토 중');return h.length?`<ul class="slist">${h.map(a=>`<li><div><b>${esc(a.name)}</b><span class="small mute num">${a.no} · 신청 ${a.applied}</span></div><div class="sr"><span class="chip${a.status==='승인'?'':' u'}">${a.status}${a.code?' · '+a.code:''}</span>${a.reason?`<span class="small mute">${esc(a.reason)}</span>`:''}</div></li>`).join('')}</ul>`:'<p class="small mute">아직 승인하거나 반려한 신청이 없어요.</p>'})()}`;
   if(adminTab==='happy') body=`<h1 style="font-size:clamp(22px,3vw,28px)">해피콜</h1><p class="mute small">발인 2~3일 뒤 유족에게 전화해 4개 항목을 1~5점으로 묻고, 사이트 밖 연락 제안이 있었는지 확인합니다.</p>
     <div class="tblwrap"><table class="adm num"><thead><tr><th>유족</th><th>업체</th><th>발인</th><th>친절·전문성 / 정산 일치 / 약속 이행 / 전반 만족</th><th class="r">저장</th></tr></thead><tbody>
     ${HC.map(h=>{const c=CID[h.cid];return `<tr><td><b>${h.who}님</b><br><span class="small mute">${h.region} · ${h.type}</span></td><td>${c.name}</td><td>${h.end}</td>
@@ -2547,6 +2581,7 @@ function vAdmin(){
       <div class="row2"><input class="txt" id="iRegion" placeholder="지역 (예: 서울 마포구)" aria-label="지역"><input class="txt" id="iContact" placeholder="담당자 (예: 원무과)" aria-label="담당자"></div>
       <button class="btn sm" type="submit" style="justify-self:start">코드 만들기</button></form>`;
   if(adminTab==='team') body=vTeam();
+  if(adminTab==='members') body=vMembers();
   if(adminTab==='staff') body=`<h1 style="font-size:clamp(22px,3vw,28px)">표준 인력 기준</h1><p class="mute small">고객이 고른 장례 형태와 조문객 수로 권장 구성을 정하는 기준입니다. 숫자는 장례지도사 · 입관 보조 · 의전도우미 순서이며, 바꾸면 고객 요청서와 예상 금액에 바로 적용됩니다.</p>
     <div class="tblwrap"><table class="adm num"><thead><tr><th>장례 형태</th><th>접객 일수</th>${GI.map(g=>`<th>${F.guests.o[g]}<br><span class="small mute" style="font-weight:400">지도사 · 보조 · 도우미</span></th>`).join('')}</tr></thead><tbody>
     ${Object.keys(STAFF).map(t=>`<tr><td><b>${F.type.o[t]}</b></td><td><input class="txt num sinp" data-sdays="${t}" value="${STAFF[t].days}" aria-label="${F.type.o[t]} 접객 일수"></td>
@@ -2614,8 +2649,8 @@ let pAuth=false, adminUser=null, pFail=0, aFail=0, aPending=null;
 const PROUTES=['pdash','board','ptalk','psettle','perf','prices','pinfo'];
 const PACC={}; C.forEach(c=>PACC[c.code]={pw:'hosang1234',temp:false});
 const PLOG={};
-const AROLE={super:{name:'총괄 관리자',tabs:null},cs:{name:'상담',tabs:['overview','urgent','happy','extra']},verify:{name:'검증',tabs:['overview','verify','suspect','sanction','inst']},settle:{name:'정산',tabs:['overview','extra','prices','staff']}};
-const TABNAME={overview:'현황',urgent:'긴급 관제',verify:'파트너 검증',happy:'해피콜',suspect:'직거래 의심',sanction:'제재 관리',extra:'추가 비용·정산',staff:'표준 인력 기준',prices:'업체 단가표',inst:'제휴 기관',team:'직원·권한'};
+const AROLE={super:{name:'총괄 관리자',tabs:null},cs:{name:'상담',tabs:['overview','urgent','happy','extra','members']},verify:{name:'검증',tabs:['overview','verify','suspect','sanction','inst']},settle:{name:'정산',tabs:['overview','extra','prices','staff']}};
+const TABNAME={overview:'현황',urgent:'긴급 관제',verify:'파트너 검증',happy:'해피콜',suspect:'직거래 의심',sanction:'제재 관리',extra:'추가 비용·정산',staff:'표준 인력 기준',prices:'업체 단가표',inst:'제휴 기관',members:'회원 관리',team:'직원·권한'};
 const STAFFACC=[{id:'admin',name:'김운영',role:'super',pw:'admin1234',last:'12.16 09:12'},{id:'cs01',name:'박상담',role:'cs',pw:'admin1234',last:'12.16 08:40'},{id:'vf01',name:'이검증',role:'verify',pw:'admin1234',last:'12.15 18:05'},{id:'st01',name:'최정산',role:'settle',pw:'admin1234',last:'12.14 17:30'}];
 const ALOG=[{when:'12.16 09:12',who:'김운영',text:'로그인 (2단계 인증)',ip:'211.***.**.14'},{when:'12.16 08:40',who:'박상담',text:'로그인 (2단계 인증)',ip:'211.***.**.22'},{when:'12.15 18:11',who:'이검증',text:'파트너 서류 확인 · 배상책임보험 증권',ip:'211.***.**.31'},{when:'12.15 18:05',who:'이검증',text:'로그인 (2단계 인증)',ip:'211.***.**.31'}];
 const canTab=k=>{if(!adminUser) return false; const t=AROLE[adminUser.role].tabs; return k==='team'?adminUser.role==='super':(!t||t.includes(k))};
@@ -2641,7 +2676,7 @@ function vPLogin(){
     <p class="small mute demohint">시연 계정: A-17 / hosang1234</p></form>
   <aside class="panel loginside"><h2>아직 파트너가 아니신가요?</h2>
     <ol class="lsteps small"><li><b>입점 신청</b><span>업체 정보와 단가표를 보내요.</span></li><li><b>호상 검증</b><span>서류 심사, 현장 실사, 대면 면접을 거쳐요.</span></li><li><b>아이디 발급</b><span>승인되면 파트너 코드와 임시 비밀번호를 대표 번호로 보내 드려요.</span></li><li><b>첫 로그인</b><span>비밀번호를 새로 정하면 바로 고객 요청을 볼 수 있어요.</span></li></ol>
-    <a class="btn ghost block" href="#join">입점 신청하기</a></aside></div>`;
+    <a class="btn ghost block" href="#join">입점 신청하기</a><a class="linkbtn small" href="#appstatus" style="text-align:center">이미 신청했다면 신청 현황 조회</a></aside></div>`;
 }
 function pLogin(){
   const id=$('#pId').value.trim().toUpperCase(), pw=$('#pPw').value, err=$('#pErr'), fail=m=>{err.hidden=false;err.textContent=m};
@@ -2874,6 +2909,85 @@ function addStaff(){
   toast(`${n}님 계정을 만들고 임시 비밀번호를 문자로 보냈어요. (시연)`); route();
 }
 
+/* ---------- 회원 관리 · 입점 신청 현황 ---------- */
+const MEMBERS=[]; let MID=0, memQ='', memF='all', appView=null, APPID=APPS.length;
+(function seedMembers(){
+  const given=['영희','민수','지은','성호','미경','재훈','은지','상철','혜진','도윤','현우','수빈','지훈','나영','태식','유진','경민','보람','준호','정숙'];
+  const vias=['카카오','네이버','휴대폰 인증','구글','이메일','카카오','카카오','네이버'];
+  MEMBERS.push({mid:++MID,name:'김동행',phone:'010-1234-5678',via:'카카오',since:'2026.08.14',status:'정상',cons:{terms:'2026.08.14',privacy:'2026.08.14',sens:'2026.08.14',mkt:true}});
+  R.filter(r=>!r.owner).forEach((r,i)=>{const ph=`010-${String(2100+r.id*37).slice(-4)}-${String(3000+r.id*91).slice(-4)}`, d=`2026.12.${String(1+(r.id*3)%15).padStart(2,'0')}`;
+    const via=r.timing==='urgent'&&/긴급/.test(r.memo||'')?'휴대폰 인증 (긴급 간편 접수)':vias[i%vias.length];
+    MEMBERS.push({mid:++MID,name:r.who.slice(0,1)+given[i%given.length],phone:ph,email:via==='이메일'?`member${r.id}@example.com`:undefined,via,since:d,status:'정상',cons:{terms:d,privacy:d,sens:r.religion!=='none'?d:null,mkt:i%3===0}}); r.owner=ph;});
+  MEMBERS.push({mid:++MID,name:'노지수',phone:'010-5521-0934',via:'네이버',since:'2026.12.09',status:'정상',cons:{terms:'2026.12.09',privacy:'2026.12.09',sens:null,mkt:false}});
+  MEMBERS.push({mid:++MID,name:'허태민',phone:'010-7310-2258',via:'휴대폰 인증',since:'2026.11.28',status:'정지',reason:'허위 요청서 반복 등록 (3회)',cons:{terms:'2026.11.28',privacy:'2026.11.28',sens:null,mkt:false}});
+  MEMBERS.push({mid:++MID,name:'탈퇴 회원',phone:'',via:'카카오',since:'2026.10.03',status:'탈퇴',out:'2026.11.30',cons:{terms:'2026.10.03',privacy:'2026.10.03',sens:null,mkt:false}});
+})();
+function addMember(u,cons){
+  const m=Object.assign({mid:++MID,status:'정상',cons:Object.assign({terms:today(),privacy:today(),sens:null,mkt:false},cons||{})},u);
+  m.links=m.links||new Set(['카카오','네이버','구글'].filter(k=>(m.via||'').startsWith(k))); MEMBERS.unshift(m); return m;
+}
+const mReqs=m=>m.phone?R.filter(r=>r.owner===m.phone):[];
+const mIng=m=>mReqs(m).some(r=>statusOf(r)[2]==='ing');
+function vMembers(){
+  const q=memQ.trim(), qd=q.replace(/[^0-9]/g,'');
+  const list=MEMBERS.filter(m=>(memF==='all'||(memF==='ing'?mIng(m)&&m.status==='정상':m.status===memF))&&(!q||m.name.includes(q)||(qd.length>=4&&m.phone.replace(/-/g,'').includes(qd))||(m.email||'').includes(q)));
+  const ym=today().slice(0,7), live=MEMBERS.filter(m=>m.status!=='탈퇴');
+  return `<h1 style="font-size:clamp(22px,3vw,28px)">회원 관리</h1><p class="mute small">가입한 고객을 찾아보고 문의 내역과 동의 기록을 확인해요. 전화번호는 가려서 보이고, 회원 정보를 열거나 전체 번호를 보면 접속 기록에 남아요.</p>
+    <div class="memtiles"><div class="tile"><b class="num">${live.length}</b><span>전체 회원</span></div><div class="tile"><b class="num">${MEMBERS.filter(m=>m.since.startsWith(ym)).length}</b><span>이번 달 가입</span></div><div class="tile"><b class="num">${live.filter(mIng).length}</b><span>진행 중인 장례가 있는 회원</span></div></div>
+    <form class="memsearch" id="memForm" role="search"><input class="txt" id="mq" value="${esc(memQ)}" placeholder="이름, 휴대폰 뒷자리 4개, 이메일로 찾기" aria-label="회원 검색"><button class="btn sm" type="submit">찾기</button>${q?'<button class="btn sm ghost" type="button" data-memclear>초기화</button>':''}</form>
+    <div class="filters" role="group" aria-label="회원 상태">${[['all','전체'],['ing','진행 중 장례'],['정지','이용 정지'],['탈퇴','탈퇴']].map(([k,l])=>`<button type="button" data-memf="${k}" aria-pressed="${memF===k}">${l} ${k==='all'?MEMBERS.length:k==='ing'?live.filter(mIng).length:MEMBERS.filter(m=>m.status===k).length}</button>`).join('')}</div>
+    <ul class="slist memlist">${list.map(m=>{const n=mReqs(m).length, ing=mIng(m);
+      return `<li><div><b>${esc(m.name)}${m.status!=='정상'?` <span class="chip${m.status==='정지'?' u':' n'}">${m.status==='정지'?'이용 정지':'탈퇴'}</span>`:''}</b><span class="small mute num">${m.phone?pmask(m.phone):'정보 파기됨'} · ${esc(m.via)} · 가입 ${m.since}</span></div>
+        <div class="sr"><span class="small">문의 <b class="num">${n}</b>건</span>${ing?'<span class="chip w">진행 중</span>':''}<button class="btn sm ghost" type="button" data-mem="${m.mid}">자세히</button></div></li>`}).join('')||'<li class="waiting">조건에 맞는 회원이 없어요.</li>'}</ul>`;
+}
+function memberModal(mid,reveal){
+  const m=MEMBERS.find(x=>x.mid===mid), rs=mReqs(m), ing=mIng(m), c=m.cons||{};
+  if(!reveal) alog(`회원 정보 열람 · ${m.name}`);
+  const md=$('#modal');
+  md.innerHTML=`<div class="box memmodal"><span class="label">회원 정보</span><h2>${esc(m.name)} ${m.status!=='정상'?`<span class="chip${m.status==='정지'?' u':' n'}">${m.status==='정지'?'이용 정지':'탈퇴'}</span>`:''}</h2>
+    <dl class="contract num"><dt>휴대폰</dt><dd>${m.phone?(reveal?m.phone:pmask(m.phone)+` <button type="button" class="linkbtn" data-memphone="${m.mid}">전체 번호 보기</button>`):'정보 파기됨'}</dd>${m.email?`<dt>이메일</dt><dd>${esc(m.email)}</dd>`:''}<dt>가입 방법</dt><dd>${esc(m.via)}</dd><dt>가입일</dt><dd>${m.since}</dd>${m.status==='정지'?`<dt>정지 사유</dt><dd>${esc(m.reason||'-')}</dd>`:''}${m.out?`<dt>탈퇴일</dt><dd>${m.out}</dd>`:''}</dl>
+    <h3 class="mh">동의 기록</h3><ul class="pnotice small"><li><span class="num">${c.terms||'-'}</span><span>만 14세 이상 · 이용약관 (필수)</span></li><li><span class="num">${c.privacy||'-'}</span><span>개인정보 수집·이용 (필수)</span></li><li><span class="num">${c.sens||'없음'}</span><span>민감정보(종교) 수집·이용 ${c.sens?'동의':'— 동의 안 함'}</span></li><li><span class="num">${c.mkt?'동의':'안 함'}</span><span>사후 행정 안내 알림 (선택)</span></li></ul>
+    <h3 class="mh">문의 내역 ${rs.length}건</h3>${rs.length?`<ul class="pnotice small">${rs.map(r=>`<li><span class="num">${r.date||m.since}</span><span>${F.type.o[r.type]} · ${r.sido} ${r.gu} · <b>${statusOf(r)[0]}</b></span></li>`).join('')}</ul>`:'<p class="small mute">문의 내역이 없어요.</p>'}
+    ${m.status==='탈퇴'?'<p class="small mute">탈퇴 회원의 개인정보는 파기했고, 법으로 보관해야 하는 거래 기록만 남아 있어요.</p>':`<div class="memact">${m.status==='정상'?`<label class="small" for="msReason">이용 정지 사유</label><input class="txt" id="msReason" placeholder="예) 허위 요청서 반복 등록"><p class="err small" id="msErr" hidden></p>`:''}
+      <div class="obtn">${m.status==='정상'?`<button class="btn sm" type="button" data-memstop="${m.mid}">이용 정지</button>`:`<button class="btn sm" type="button" data-memresume="${m.mid}">정지 해제</button>`}<button class="btn sm ghost" type="button" data-memout="${m.mid}" ${ing?'disabled':''}>탈퇴 처리</button></div>
+      ${ing?'<p class="small mute">진행 중인 장례가 있어 탈퇴 처리할 수 없어요.</p>':''}</div>`}
+    <div style="display:flex;justify-content:flex-end"><button class="btn ghost" type="button" data-close>닫기</button></div></div>`;
+  md.hidden=false;
+}
+function withdrawMember(m,by){
+  m.status='탈퇴'; m.out=today(); m.name=m.name.slice(0,1)+'** (탈퇴)'; R.forEach(r=>{if(r.owner===m.phone&&m.phone) r.owner='탈퇴회원'}); m.phone=''; m.email=undefined;
+  if(by) alog(`회원 탈퇴 처리 · ${m.name}`);
+}
+
+/* 입점 신청 현황 */
+const APPREC=[...APPS];
+APPS.forEach((a,i)=>{a.no=`HS-2026-${String(a.id).padStart(4,'0')}`; a.tel=['010-3301-1177','010-4412-2288','010-5523-3399'][i]||'010-0000-0000'; a.status='검토 중';});
+function vAppStatus(){
+  if(!appView) return `<div class="loginwrap one"><form class="panel loginbox" id="appLookForm" novalidate><span class="eyebrow">상조회사 파트너</span><h1>입점 신청 현황</h1>
+    <p class="small mute">신청할 때 받은 신청 번호와 담당자 연락처로 진행 상황을 확인할 수 있어요.</p>
+    <label class="small" for="alNo">신청 번호</label><input class="txt num" id="alNo" placeholder="HS-2026-0001">
+    <label class="small" for="alTel">담당자 연락처</label><input class="txt num" id="alTel" inputmode="tel" placeholder="010-0000-0000">
+    <p class="err" id="alkErr" hidden></p><button class="btn block" type="submit">조회하기</button>
+    <p class="small mute demohint">시연: HS-2026-0001 / 010-3301-1177</p>
+    <p class="small" style="margin:0">아직 신청하지 않았다면 <a href="#join">입점 신청하기</a></p></form></div>`;
+  const a=appView, cur=a.steps.findIndex(x=>!x), done=a.steps.filter(Boolean).length;
+  const msg=a.status==='승인'?`<div class="panel appok"><b>검증을 통과했어요. 호상 검증 파트너가 되신 걸 환영해요.</b><p class="small">아이디 <b class="num">${a.code}</b>와 임시 비밀번호를 대표 번호로 보냈어요. 첫 로그인 때 비밀번호를 새로 정해 주세요. <span class="mute">(시연: 임시 비밀번호 ${a.tp})</span></p><div><a class="btn sm" href="#plogin">파트너 로그인</a></div></div>`
+    :a.status==='반려'?`<div class="panel appno"><b>이번 신청은 반려됐어요.</b><p class="small">사유: ${esc(a.reason||'-')}</p><p class="small mute">사유를 보완해서 다시 신청할 수 있어요. 궁금한 점은 파트너 담당(1600-0000)으로 연락 주세요.</p><div><a class="btn sm ghost" href="#join">다시 신청하기</a></div></div>`
+    :`<div class="panel"><b>${cur<0?'모든 단계를 마쳤어요. 최종 승인을 기다리고 있어요.':`지금 <span style="color:var(--gold-ink)">${VSTEPS[cur][0]}</span> 단계예요.`}</b><p class="small mute">${cur<0?'승인되면 아이디와 임시 비밀번호를 대표 번호로 보내 드려요.':VSTEPS[cur][1]+' 담당자가 일정을 잡아 연락드려요.'}</p></div>`;
+  return `<section class="blk appstat"><div class="sechead"><div><span class="eyebrow">상조회사 파트너</span><h1 style="font-size:clamp(22px,3vw,28px)">입점 신청 현황</h1></div><button class="btn sm ghost" type="button" data-appreset>다른 신청 조회</button></div>
+    <div class="panel"><dl class="contract num"><dt>신청 번호</dt><dd><b>${a.no}</b></dd><dt>상호</dt><dd>${esc(a.name)}</dd><dt>활동 지역</dt><dd>${esc(a.area)}</dd><dt>신청일</dt><dd>${a.applied}</dd><dt>상태</dt><dd><span class="chip${a.status==='승인'?'':a.status==='반려'?' u':' w'}">${a.status}</span></dd></dl></div>
+    ${msg}
+    <h2>검증 단계 <span class="small mute num" style="font-family:var(--body);font-weight:400">${done}/5</span></h2>
+    <ol class="vtrack">${VSTEPS.map((v,i)=>`<li class="${a.steps[i]?'done':i===cur&&a.status==='검토 중'?'cur':''}"><b>${v[0]}</b><span class="small mute">${v[1]}</span><span class="small vst">${a.steps[i]?'완료':i===cur&&a.status==='검토 중'?'진행 중':'대기'}</span></li>`).join('')}</ol></section>`;
+}
+function declineModal(id){
+  const a=APPS.find(x=>x.id===id), m=$('#modal');
+  m.innerHTML=`<div class="box" style="max-width:440px"><span class="label">입점 신청 반려</span><h2>${esc(a.name)}</h2><p class="small mute">반려 사유는 업체의 신청 현황 화면에 그대로 보여요.</p>
+    <label class="small" for="decReason">반려 사유</label><input class="txt" id="decReason" placeholder="예) 배상책임보험 증권 미제출"><p class="err small" id="decErr" hidden></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="button" data-dodecline="${a.id}">반려하기</button></div></div>`;
+  m.hidden=false; $('#decReason').focus();
+}
+
 function route(){
   let h=location.hash.slice(1)||(role==='customer'?'home':role==='admin'?'admin':'pdash');
   if(h==='plogin'&&role==='partner'&&pAuth) h='pdash';
@@ -2894,7 +3008,7 @@ function route(){
   else if(h==='my') html=vMyList();
   else if(h==='mynoti') html=vMyNoti();
   else if(h==='myacct') html=vMyAcct();
-  else html=({admin:vAdmin,urgent:vUrgent,perf:vPerf,prices:vPrices,home:vHome,partners:vPartners,request:vRequest,my:vMy,board:vBoard,ptalk:vPtalk,ranking:vRanking,join:vJoin,plogin:vPLogin,alogin:vALogin,pdash:vPDash,psettle:vPSettle,pinfo:vPInfo}[h]||vHome)();
+  else html=({admin:vAdmin,urgent:vUrgent,perf:vPerf,prices:vPrices,home:vHome,partners:vPartners,request:vRequest,my:vMy,board:vBoard,ptalk:vPtalk,ranking:vRanking,join:vJoin,plogin:vPLogin,alogin:vALogin,appstatus:vAppStatus,pdash:vPDash,psettle:vPSettle,pinfo:vPInfo}[h]||vHome)();
   const keep=h===route.last; route.last=h;
   app.innerHTML=html; renderNav();
   if(h==='request'){updateFloor(); if(pendingAI){const q=pendingAI; pendingAI=null; $('#aiText').value=q; $('#aiBtn').click();}}
@@ -2925,7 +3039,7 @@ document.addEventListener('click',e=>{
   if(t.id==='phSend'){if($('#phNew').value.replace(/[^0-9]/g,'').length<10){acctMsg('새 휴대폰 번호를 확인해 주세요.',1);return} $('#phCodeBox').hidden=false; toast('인증번호를 보냈어요. (시연: 123456)'); return}
   if(t.id==='phSave'){if($('#phCode').value.trim()!=='123456'){acctMsg('인증번호가 맞지 않아요. 시연 화면에서는 123456입니다.',1);return} changePhone($('#phNew').value.trim()); return}
   if(t.hasAttribute('data-withdraw')){withdrawModal(); return}
-  if(t.hasAttribute('data-dowithdraw')){const n=user.name; R.forEach(r=>{if(r.owner===user.phone) r.owner='탈퇴회원'}); user=null; myReq=null; $('#modal').hidden=true; toast(`${n}님, 그동안 이용해 주셔서 감사합니다. 탈퇴가 완료됐어요.`); location.hash='home'; route(); return}
+  if(t.hasAttribute('data-dowithdraw')){const n=user.name; withdrawMember(user); user=null; myReq=null; $('#modal').hidden=true; toast(`${n}님, 그동안 이용해 주셔서 감사합니다. 탈퇴가 완료됐어요.`); location.hash='home'; route(); return}
   if(d.docup!==undefined){const x=pdocs(partner)[+d.docup]; DOCUP[partner.id+':'+d.docup]=true; toast(`${x.name} 새 파일을 올렸어요. 운영팀이 확인하면 상태가 바뀌어요. (시연)`); route(); return}
   if(t.hasAttribute('data-inforeq')){toast('정보 변경 요청을 보냈어요. 운영팀 확인 후 반영돼요.'); return}
   if(t.hasAttribute('data-covreq')){const v=[...document.querySelectorAll('input[name="covreq"]:checked')].map(i=>i.value); if(!v.length){toast('활동 지역을 하나 이상 골라 주세요.');return} COVREQ[partner.id]=v; toast('활동 지역 변경 요청을 보냈어요. 출동 거점 확인 후 반영돼요.'); route(); return}
@@ -3006,7 +3120,18 @@ document.addEventListener('click',e=>{
   if(d.atab){if(!canTab(d.atab)){toast('이 메뉴는 권한이 없어요. 총괄 관리자에게 요청해 주세요.');return} adminTab=d.atab; route(); return}
   if(d.step){const [aid,i]=d.step.split(':').map(Number); const a=APPS.find(x=>x.id===aid); a.steps[i]=!a.steps[i]; route(); return}
   if(d.approve){approveApp(+d.approve);return}
-  if(d.decline){const i=APPS.findIndex(x=>x.id===+d.decline); toast(`${APPS[i].name} 신청을 반려했어요.`); APPS.splice(i,1); route(); return}
+  if(d.decline){declineModal(+d.decline); return}
+  if(d.dodecline){const v=$('#decReason').value.trim(); if(!v){const er=$('#decErr'); er.hidden=false; er.textContent='반려 사유를 적어 주세요.'; return}
+    const i=APPS.findIndex(x=>x.id===+d.dodecline), a=APPS[i]; a.status='반려'; a.reason=v; APPS.splice(i,1); alog(`입점 신청 반려 · ${a.name} (${v})`); $('#modal').hidden=true; toast(`${a.name} 신청을 반려했어요. 사유가 업체 신청 현황에 표시돼요.`); route(); return}
+  if(t.hasAttribute('data-appreset')){appView=null; route(); return}
+  if(d.memf){memF=d.memf; route(); return}
+  if(t.hasAttribute('data-memclear')){memQ=''; route(); return}
+  if(d.mem){memberModal(+d.mem); return}
+  if(d.memphone){const m=MEMBERS.find(x=>x.mid===+d.memphone); alog(`회원 전체 번호 열람 · ${m.name}`); memberModal(m.mid,true); return}
+  if(d.memstop){const m=MEMBERS.find(x=>x.mid===+d.memstop), v=$('#msReason').value.trim(); if(!v){const er=$('#msErr'); er.hidden=false; er.textContent='정지 사유를 적어 주세요.'; return}
+    m.status='정지'; m.reason=v; alog(`회원 이용 정지 · ${m.name} (${v})`); if(user===m){user=null; myReq=null;} $('#modal').hidden=true; toast(`${m.name}님 계정을 이용 정지했어요.`); route(); return}
+  if(d.memresume){const m=MEMBERS.find(x=>x.mid===+d.memresume); m.status='정상'; m.reason=''; alog(`회원 정지 해제 · ${m.name}`); $('#modal').hidden=true; toast(`${m.name}님 계정의 이용 정지를 풀었어요.`); route(); return}
+  if(d.memout){const m=MEMBERS.find(x=>x.mid===+d.memout); if(user===m){user=null; myReq=null;} withdrawMember(m,true); $('#modal').hidden=true; toast('탈퇴 처리했어요. 개인정보는 파기하고 법정 보관 기록만 남겼어요.'); route(); return}
   if(d.evwarn){const e=EV.find(x=>x.id===+d.evwarn); e.status='warned'; addWarn(CID[e.cid],`직거래 의심 건 확인: ${e.text}`); route(); return}
   if(d.evclear){const e=EV.find(x=>x.id===+d.evclear); e.status='cleared'; toast('무혐의로 종결했어요.'); route(); return}
   if(d.warnup){addWarn(CID[+d.warnup],$('#sm-'+d.warnup).value.trim()||'운영자 경고'); route(); return}
@@ -3050,9 +3175,12 @@ document.addEventListener('submit',e=>{
     r.comments=r.comments||[]; r.comments.push({name:e.target.dataset.mode==='family'?famName:(user?user.name+' (요청자)':'요청자'),text:v,at:nowStr()}); route(); return}
   if(e.target.id==='urgentForm'){e.preventDefault(); const er=$('#uErr'), fail=m=>{er.hidden=false;er.textContent=m};
     if(!user){ if($('#uCodeBox').hidden) return fail('인증번호 받기를 먼저 눌러 주세요.'); if($('#uCode').value.trim()!=='123456') return fail('인증번호가 맞지 않아요. 시연 화면에서는 123456입니다.'); if(!$('#uAgree').checked) return fail('필수 항목에 동의해 주세요.');
-      user={name:'긴급 요청 고객',phone:$('#uPhone').value.trim(),via:'휴대폰 인증 (긴급 간편 접수)',since:today()}; }
+      user=addMember({name:'긴급 요청 고객',phone:$('#uPhone').value.trim(),via:'휴대폰 인증 (긴급 간편 접수)',since:today()}); }
     if(uDraft.religion!=='none'&&!$('#uRelAgree').checked) return fail('종교를 고르셨다면 민감정보 동의가 필요해요. 동의하지 않으려면 종교 의전 없음을 골라 주세요.');
     submitUrgent(); return}
+  if(e.target.id==='appLookForm'){e.preventDefault(); const no=$('#alNo').value.trim().toUpperCase(), tel=$('#alTel').value.replace(/[^0-9]/g,''), a=APPREC.find(x=>x.no===no&&x.tel.replace(/[^0-9]/g,'')===tel), er=$('#alkErr');
+    if(!a){er.hidden=false; er.textContent='신청 번호나 연락처가 맞지 않아요. 다시 확인해 주세요.'; return} appView=a; route(); return}
+  if(e.target.id==='memForm'){e.preventDefault(); memQ=$('#mq').value; route(); return}
   if(e.target.id==='ploginForm'){e.preventDefault(); pLogin(); return}
   if(e.target.id==='aloginForm'){e.preventDefault(); aLogin(); return}
   if(e.target.id==='pwForm'){e.preventDefault(); savePw(); return}
@@ -3077,8 +3205,9 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='sendForm'){e.preventDefault(); const v=$('#msgIn').value.trim(); if(!v) return; const o=allOffers().find(x=>x.id===+location.hash.slice(6)); sendMsg(o,v);}
   if(e.target.id==='myPriceForm'){e.preventDefault(); PRICE[partner.id]=readPriceForm('mp'); toast('단가표를 저장했어요. 다음 제안부터 새 단가로 견적이 작성됩니다.'); return}
   if(e.target.id==='joinForm'){e.preventDefault(); if(!$('#jAgree').checked){toast('검증 절차와 제재 규정에 동의해 주세요.');return} const area=[...document.querySelectorAll('#joinForm input[name="area"]:checked')].map(i=>i.value);
-    APPS.push({id:Math.max(0,...APPS.map(a=>a.id))+1,name:$('#jName').value.trim()||'신규 신청 업체',area:area.join('·')||'서울 전역',applied:'2026.11.19',steps:[false,false,false,false,false],price:readPriceForm('jp')});
-    toast('입점신청서와 단가표를 받았어요. 담당자가 3일 안에 연락해 실사 일정을 잡습니다. (시연)');}
+    const tel=$('#jTel').value.trim(); if(tel.replace(/[^0-9]/g,'').length<9){toast('담당자 연락처를 적어 주세요. 신청 현황 조회에 쓰여요.'); $('#jTel').focus(); return}
+    const id=++APPID, a={id,no:`HS-2026-${String(id).padStart(4,'0')}`,tel,status:'검토 중',name:$('#jName').value.trim()||'신규 신청 업체',area:area.join('·')||'서울 전역',applied:today(),steps:[false,false,false,false,false],price:readPriceForm('jp')};
+    APPS.push(a); APPREC.push(a); appView=a; toast(`신청서를 받았어요. 신청 번호 ${a.no}로 진행 상황을 볼 수 있어요.`); go('appstatus');}
 });
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!e.currentTarget.dataset.lock) e.currentTarget.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').dataset.lock) $('#modal').hidden=true});
