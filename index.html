@@ -1019,6 +1019,27 @@ tbody tr:hover td{background:var(--soft)}
 .authbox .termsum summary{color:var(--gold-ink)}
 @media (max-width:680px){.authbox{padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px))}}
 #aPhone,#aCode,#uPhone,#uCode{font-family:var(--body)!important;font-weight:400;letter-spacing:.02em}
+
+/* luxury polish: obituary */
+.obit{position:relative;background:var(--surface);border:1px solid var(--gold-line);border-radius:4px;padding:44px 34px 30px;gap:18px;box-shadow:0 24px 60px rgba(30,20,12,.08)}
+.obit::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:2px;pointer-events:none}
+.obit>*{position:relative}
+.obit .ohead{border-bottom:0;padding-bottom:0;gap:6px}
+.obit .ohead .small{font-family:var(--display);letter-spacing:.5em;padding-left:.5em;color:var(--mute)}
+.obit .ohead h1{font-weight:600;font-size:32px;letter-spacing:.4em;padding-left:.4em}
+.obit .ohead::after{content:"";width:44px;height:1px;background:var(--gold);margin-top:12px}
+.obit .ribbon{opacity:1;color:var(--fg)}
+.obit .olead{font-family:var(--display);font-size:17px;line-height:1.9;letter-spacing:-.005em}
+.obit .olead b{font-weight:600}
+.odl{border-block:1px solid var(--line);padding-block:18px;gap:12px 22px}
+.odl dt{font-family:var(--display);letter-spacing:.3em;font-size:13.5px;padding-top:1px}
+.odl dd{line-height:1.6}
+.oacc .label{text-align:center}
+.accrow{background:transparent;border:1px dashed var(--gold-line);border-radius:4px;padding:10px 12px}
+.omsg{font-family:var(--display);line-height:1.8;font-size:14.5px}
+.ofoot{border-top:0;padding-top:4px;letter-spacing:.04em}
+.ofoot a{color:var(--gold-ink)}
+@media (max-width:680px){.obit{padding:36px 22px 24px}.obit .ohead h1{font-size:28px}}
 </style>
 
 <header class="top">
