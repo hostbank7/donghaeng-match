@@ -1,6 +1,6 @@
 # 호상
 
-서울·경기·인천 상조 매칭 플랫폼의 시연용 웹사이트입니다.
+상조 매칭 플랫폼의 시연용 웹사이트입니다.
 
 사이트 주소: https://hostbank7.github.io/donghaeng-match/
 
