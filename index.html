@@ -1416,7 +1416,7 @@ function vHome(){
 function vPartners(){
   const list=[...C].sort((a,b)=>(score(b)??-1)-(score(a)??-1));
   return `<section class="blk">
-    <div class="sechead"><div><span class="label">서울 · 경기 · 인천</span><h1 style="font-size:clamp(22px,3vw,30px);margin-top:4px">호상 검증 파트너</h1>
+    <div class="sechead"><div><h1 style="font-size:clamp(22px,3vw,30px)">호상 검증 파트너</h1>
     <p class="mute" style="margin-top:6px;max-width:62ch">모두 호상이 직접 방문·면접해 검증한 후불제 상조회사예요. 상호는 매칭 확정 때 공개합니다.</p></div>
     <span class="mute small num">파트너 ${C.length}곳</span></div>
     <details class="ckd pall"><summary><span class="ckok">✓</span> 모든 파트너가 검증 ${CHECKS.length}개 항목을 통과했어요 <span class="mute">항목 보기</span></summary><ul class="checks">${CHECKS.map(x=>`<li>${x}</li>`).join('')}</ul></details>
@@ -2197,7 +2197,7 @@ function vPrices(){
 function vRanking(){
   const rows=[...C].sort((a,b)=>(score(b)??-1)-(score(a)??-1));
   return `<section class="blk">
-    <div class="sechead"><div><span class="label">서울 · 경기 · 인천</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:4px">업체 순위</h1></div><span class="mute small">매칭 완료 건만 반영됩니다</span></div>
+    <div class="sechead"><div><h1 style="font-size:clamp(22px,3vw,28px)">업체 순위</h1></div><span class="mute small">매칭 완료 건만 반영됩니다</span></div>
     <div class="weights num" style="margin-bottom:16px">
       <div><b>40%</b><span>해피콜 만족도 (상담사가 직접 전화로 조사)</span></div>
       <div><b>25%</b><span>고객 리뷰 점수 (정산 완료 고객만 작성, 글은 비공개)</span></div>
