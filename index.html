@@ -886,6 +886,23 @@ main input:not([type=checkbox]):not([type=radio]):focus,main textarea:focus,main
 .qlist>span.t{border-bottom:0;border-top:1px solid var(--gold);margin-top:6px;padding-top:12px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--fg)}
 .qlist>span.t:last-child{font-size:17px}
 @media (prefers-reduced-motion:reduce){.qd[open]>.qlist{animation:none}.qd>summary::after{transition:none}}
+
+/* luxury polish: chat */
+.chat{border-color:var(--gold-line);border-radius:12px;box-shadow:0 18px 48px rgba(30,20,12,.07)}
+.chat .ch{background:var(--soft);border-bottom:1px solid var(--gold-line);padding:14px 18px}
+.chat .chn>b{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.01em}
+.msgs{background:var(--bg);padding:22px 20px;gap:14px}
+.m{border-radius:16px 16px 16px 4px;padding:11px 15px;line-height:1.6;box-shadow:0 1px 2px rgba(30,20,12,.04)}
+.m.me{border-radius:16px 16px 4px 16px;box-shadow:0 6px 16px rgba(30,20,12,.12)}
+.m .who{color:var(--gold-ink);opacity:1;font-weight:600;letter-spacing:.04em;margin-bottom:4px}
+.m.me .who{color:var(--me-fg);opacity:.72}
+.m.sys{background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--mute);border-radius:8px;padding:9px 16px;line-height:1.6;box-shadow:none;font-size:12.5px}
+.mrow .av.xs{box-shadow:inset 0 0 0 1px var(--gold-line)}
+.send{background:var(--surface);border-top:1px solid var(--gold-line);padding:12px;gap:10px}
+.send input{border-radius:999px;padding-left:18px;background:var(--bg)}
+.send .btn{border-radius:999px;padding-left:20px;padding-right:20px}
+.contract dt{font-size:13px;letter-spacing:.02em}
+.contract{gap:8px 16px}
 </style>
 
 <header class="top">
