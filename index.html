@@ -976,6 +976,31 @@ tbody tr:hover td{background:var(--soft)}
 .rankbadge{background:transparent;border:1px solid var(--gold);color:var(--gold-ink);border-radius:10px}
 .rankbadge b{font-weight:600;font-size:28px}
 .prog i.on{background:var(--gold)}
+
+/* luxury polish: join */
+.side .panel h3{font-family:var(--display);font-weight:600;font-size:17px;display:flex;flex-direction:column;gap:10px}
+.side .panel:not(.founder) h3::before{content:"";width:24px;height:1px;background:var(--gold)}
+.checks li::before{color:var(--gold-ink)}
+.checks li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.checks li:last-child{border-bottom:0}
+.panel.founder{position:relative;overflow:hidden;background:var(--band);border:1px solid rgba(201,164,106,.4);color:#f6efe3}
+.panel.founder::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 100% 0%,rgba(201,164,106,.22),transparent 60%);pointer-events:none}
+.panel.founder>*{position:relative}
+.panel.founder .eyebrow{color:#c9a46a;letter-spacing:.14em;font-size:11px}
+.panel.founder h3{color:#f6efe3}
+.panel.founder p{color:rgba(246,239,227,.8)}
+.rules li{border-color:var(--line);border-radius:8px}
+.rules li::before{font-weight:600}
+#myPriceForm .fs,#joinForm .pgrid{background:var(--surface);border:1px solid var(--gold-line);border-radius:10px;padding:8px 20px}
+.pgrid{gap:0 28px}
+.pf{padding:10px 0;border-bottom:1px dashed var(--line)}
+.pf>span:first-child{color:var(--mute)}
+.pf .money b{font-weight:500;color:var(--mute);font-size:13px}
+.pf .money input{background:var(--bg);border-color:var(--line);font-family:var(--display)!important;font-weight:600}
+#joinForm .fs>legend,#myPriceForm .fs>legend{display:flex;align-items:center;gap:10px}
+#joinForm .fs>legend::before,#myPriceForm .fs>legend::before{content:"";width:18px;height:1px;background:var(--gold)}
+.pgrid .pf:last-child{border-bottom:0}
+@media (min-width:681px){.pgrid .pf:nth-last-child(2):nth-child(odd){border-bottom:0}}
 </style>
 
 <header class="top">
@@ -2272,7 +2297,7 @@ function vJoin(){
     <button class="btn block big" type="submit">입점신청서 제출</button></div></form>
     <aside class="side">
       <div class="panel" style="display:grid;gap:10px"><h3>검증 항목</h3><ul class="checks" style="grid-template-columns:1fr">${CHECKS.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-      <div class="panel" style="display:grid;gap:8px"><h3>창립 파트너 혜택</h3>
+      <div class="panel founder" style="display:grid;gap:8px"><span class="eyebrow">Founding Partner</span><h3>창립 파트너 혜택</h3>
       <p class="small">오픈 후 6개월 안에 검증을 통과한 업체는 12개월 무료 이용 후에도 수수료 할인과 창립 파트너 표시를 받습니다.</p></div>
       <div class="panel" style="display:grid;gap:10px"><h3>직거래 유도 제재 기준</h3>
       <ol class="rules" style="grid-template-columns:1fr 1fr"><li>경고와 점수 5점 감점</li><li>30일 노출 제한</li><li>90일 제안 정지</li><li>파트너 계약 해지</li></ol>
