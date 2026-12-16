@@ -1007,6 +1007,20 @@ tbody tr:hover td{background:var(--soft)}
 
 #shareLink{font-family:var(--body)!important;font-weight:400}
 .filters .bfsel{width:auto;min-height:0;height:34px;padding:0 30px 0 12px;font-size:13px;border-radius:999px}
+.authbox .social{display:grid;gap:8px}
+.authbox .social .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;font-weight:600;letter-spacing:.01em}
+.sico{display:inline-flex;font-style:normal}
+.authbox .naver,.authbox .naver:hover{background:#03c75a;border-color:#03c75a;color:#fff}
+.authbox .google,.authbox .google:hover{background:#fff;border-color:#dadce0;color:#1f1f1f}
+.authbox .kakao:hover{background:#fee500;border-color:#fee500;color:#191600}
+.authbox .naver:hover,.authbox .google:hover,.authbox .kakao:hover{filter:brightness(.96)}
+.authbox .seg.amethod{justify-self:stretch!important;display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--gold-line);border-radius:6px;padding:3px}
+.authbox .seg.amethod button{border:0;border-radius:4px;padding:8px 0;font-size:13px;letter-spacing:.02em}
+.authbox .seg.amethod button[aria-pressed="true"]{background:var(--gold-soft)!important;color:var(--fg)}
+.authbox .gnote{background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:6px;padding:12px 14px;line-height:1.6;margin:0}
+.linkbtn{background:none;border:0;padding:0;color:var(--gold-ink);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#aEmailBox,#aPhoneBox{display:grid;gap:8px}
+.authbox [hidden]{display:none!important}
 </style>
 
 <header class="top">
@@ -1594,12 +1608,25 @@ function auth(mode,after){
     <div class="seg" role="group" aria-label="로그인 또는 회원가입" style="justify-self:start"><button type="button" data-authmode="login" aria-pressed="${!isUp}">로그인</button><button type="button" data-authmode="signup" aria-pressed="${isUp}">회원가입</button></div>
     <h2>${isUp?'무료 회원가입':'로그인'}</h2>
     <p class="mute small">${isUp?'가입하면 장례 요청과 받은 제안, 채팅, 정산 내역을 문의 내역에서 언제든 다시 볼 수 있어요. 오픈 기념으로 모든 기능이 무료입니다.':'로그인하면 그동안의 문의 내역과 진행 중인 장례를 이어서 볼 수 있어요.'}</p>
-    <button class="btn block kakao" type="button" data-kakao="${mode}">카카오로 ${isUp?'3초 만에 시작하기':'로그인'}</button>
-    <div class="or"><span>또는 휴대폰 번호로</span></div>
+    <div class="social" id="aSocial">
+      <button class="btn block kakao" type="button" data-kakao="${mode}"><i class="sico" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M10 2.5C5.3 2.5 1.5 5.5 1.5 9.2c0 2.4 1.6 4.5 4 5.7l-.9 3.3c-.1.3.2.5.5.3l3.9-2.6c.3 0 .7.1 1 .1 4.7 0 8.5-3 8.5-6.8S14.7 2.5 10 2.5z"/></svg></i>카카오로 ${isUp?'3초 만에 시작하기':'로그인'}</button>
+      <button class="btn block naver" type="button" data-social="naver"><i class="sico" aria-hidden="true"><svg viewBox="0 0 20 20" width="15" height="15"><path fill="currentColor" d="M13.4 10.7 6.4 1H1v18h5.6V9.3l7 9.7H19V1h-5.6z"/></svg></i>네이버로 ${isUp?'시작하기':'로그인'}</button>
+      <button class="btn block google" type="button" data-social="google"><i class="sico" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17"><path fill="#4285F4" d="M19.6 10.2c0-.7-.1-1.4-.2-2H10v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M10 20c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H1.1v2.6A10 10 0 0 0 10 20z"/><path fill="#FBBC05" d="M4.4 12c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V5.4H1.1A10 10 0 0 0 0 10c0 1.6.4 3.1 1.1 4.6z"/><path fill="#EA4335" d="M10 4c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 1.1 5.4L4.4 8C5.2 5.7 7.4 4 10 4z"/></svg></i>구글로 ${isUp?'시작하기':'로그인'}</button>
+    </div>
+    <p class="gnote small" id="aGnote" hidden>구글 계정이 연결됐어요. 업체와는 050 안심번호로 연결되기 때문에 휴대폰 번호만 한 번 인증해 주세요.</p>
+    <div class="or" id="aOr"><span>또는 직접 ${isUp?'가입':'로그인'}</span></div>
+    <div class="seg amethod" role="group" aria-label="${isUp?'가입':'로그인'} 방법" id="aMethod"><button type="button" data-amethod="phone" aria-pressed="true">휴대폰 번호</button><button type="button" data-amethod="email" aria-pressed="false">이메일</button></div>
     ${isUp?`<label class="small" for="aName">이름</label><input class="txt" id="aName" value="김동행" autocomplete="name">`:''}
-    <label class="small" for="aPhone">휴대폰 번호 (업체에 공개되지 않음)</label>
+    <div id="aEmailBox" hidden>
+      <label class="small" for="aEmail">이메일${isUp?' (회사 이메일도 돼요)':''}</label><input class="txt" id="aEmail" type="email" placeholder="name@example.com" autocomplete="email">
+      <label class="small" for="aPw">비밀번호${isUp?' (영문·숫자 포함 8자 이상)':''}</label><input class="txt" id="aPw" type="password" autocomplete="${isUp?'new-password':'current-password'}">
+      ${isUp?`<label class="small" for="aPw2">비밀번호 확인</label><input class="txt" id="aPw2" type="password" autocomplete="new-password">`:`<p class="small" style="text-align:right;margin:-2px 0 0"><button type="button" class="linkbtn" id="aFind">비밀번호를 잊으셨나요?</button></p>`}
+    </div>
+    <div id="aPhoneBox">
+    <label class="small" for="aPhone" id="aPhoneLbl">휴대폰 번호 (업체에 공개되지 않음)</label>
     <div class="money"><input class="txt num" id="aPhone" value="010-1234-5678" inputmode="tel" autocomplete="tel"><button class="btn sm ghost" type="button" id="aSend">인증번호 받기</button></div>
     <div id="aCodeBox" hidden><label class="small" for="aCode">인증번호 6자리</label><input class="txt num" id="aCode" inputmode="numeric" maxlength="6" placeholder="123456"><p class="small mute">시연 화면에서는 123456을 입력하세요.</p></div>
+    </div>
     ${isUp?`<label class="check"><input type="checkbox" id="c0" checked> <span>[필수] 이용약관과 개인정보 처리방침에 동의합니다.</span></label>
     <details class="small termsum"><summary>약관 주요 내용 보기</summary><ul><li>호상은 중개 플랫폼이며, 장례 서비스 계약은 매칭을 확정한 검증 파트너와 맺습니다.</li><li>결제는 장례를 마친 뒤 확정 견적서 금액으로 하며, 승인하지 않은 추가 비용은 청구되지 않습니다.</li><li>이름과 연락처는 매칭 확정 전까지 업체에 공개되지 않고, 확정 시 해당 업체에만 제공됩니다.</li><li>전문은 사이트 하단의 이용약관과 개인정보 처리방침에서 볼 수 있습니다.</li></ul></details>
     <label class="check"><input type="checkbox" id="c1" checked> <span>[필수] 매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락하는 데 동의합니다.</span></label>
@@ -1607,8 +1634,18 @@ function auth(mode,after){
     <label class="check"><input type="checkbox" id="c3"> <span>[선택] 사후 행정 안내 알림을 받겠습니다.</span></label>`:''}
     <p class="err" id="aErr" hidden></p>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit">${isUp?'가입하고 계속하기':'로그인'}</button></div></form>`;
-  m.hidden=false; auth.after=after||null; auth.mode=mode;
+  m.hidden=false; auth.after=after||null; auth.mode=mode; auth.method='phone'; auth.social=null;
 }
+function setMethod(k){auth.method=k; const up=auth.mode==='signup';
+  document.querySelectorAll('[data-amethod]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.amethod===k));
+  $('#aEmailBox').hidden=k!=='email'; $('#aPhoneBox').hidden=k==='email'&&!up;
+  $('#aPhoneLbl').textContent=k==='email'?'휴대폰 인증 (050 안심번호 연결용, 업체에 공개되지 않음)':'휴대폰 번호 (업체에 공개되지 않음)'; $('#aErr').hidden=true;
+  const f=k==='email'?$('#aEmail'):$('#aPhone'); if(f) f.focus();}
+const consentOK=()=>auth.mode!=='signup'||($('#c0').checked&&$('#c1').checked&&$('#c2').checked);
+function social(k){const up=auth.mode==='signup', err=$('#aErr'), nm={kakao:'카카오',naver:'네이버',google:'구글'}[k];
+  if(!consentOK()){err.hidden=false; err.textContent='아래 필수 항목에 동의한 뒤 시작해 주세요.'; return}
+  if(k==='google'&&up){auth.social='구글'; setMethod('phone'); ['#aSocial','#aOr','#aMethod'].forEach(s=>$(s).hidden=true); $('#aGnote').hidden=false; if($('#aName')&&$('#aName').value==='김동행') $('#aName').value='구글 사용자'; return}
+  finishAuth({name:up&&$('#aName')?($('#aName').value.trim()||nm+' 사용자'):'김동행',phone:'010-1234-5678',via:nm,since:up?'2026.11.21':'2026.08.14'});}
 function finishAuth(u){
   user=u; $('#modal').hidden=true;
   if(auth.mode==='login') loadHistory();
@@ -1658,7 +1695,7 @@ function vMyList(){
         <div class="hside"><span class="chip${sc[st[1]]}">${st[0]}</span><a class="btn sm ghost" href="#myreq-${r.id}">자세히 보기</a></div></article>`}).join('')||'<div class="waiting">이 상태의 문의가 없어요.</div>'}
   </div>
   <aside class="side"><div class="panel" style="display:grid;gap:10px"><h3>회원 정보</h3>
-    <dl class="contract num"><dt>이름</dt><dd>${esc(user.name)}</dd><dt>휴대폰</dt><dd>${user.phone.replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3')}</dd><dt>가입 방법</dt><dd>${user.via}</dd><dt>가입일</dt><dd>${user.since}</dd></dl>
+    <dl class="contract num"><dt>이름</dt><dd>${esc(user.name)}</dd><dt>휴대폰</dt><dd>${user.phone.replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3')}</dd><dt>가입 방법</dt><dd>${user.via}</dd>${user.email?`<dt>이메일</dt><dd>${esc(user.email)}</dd>`:''}<dt>가입일</dt><dd>${user.since}</dd></dl>
     <label class="check"><input type="checkbox" id="notiOk" checked> <span>카카오 알림톡 받기 (제안 도착, 추가 비용 승인 요청)</span></label>
     <button class="btn sm ghost" type="button" data-logout>로그아웃</button></div>
 </aside></div>`;
@@ -2536,7 +2573,10 @@ document.addEventListener('click',e=>{
   if(d.cancelreq){cancelModal(+d.cancelreq); return}
   if(d.review){reviewModal(+d.review); return}
   if(d.requote){requote(allOffers().find(x=>x.id===+d.requote)); route(); return}
-  if(d.kakao){const up=d.kakao==='signup'; finishAuth({name:up&&$('#aName')?($('#aName').value.trim()||'카카오 사용자'):'김동행',phone:'010-1234-5678',via:'카카오',since:up?'2026.11.21':'2026.08.14'}); return}
+  if(d.kakao){social('kakao'); return}
+  if(d.social){social(d.social); return}
+  if(d.amethod){setMethod(d.amethod); return}
+  if(t.id==='aFind'){toast('비밀번호 재설정 링크를 이메일로 보냈어요. (시연)'); return}
   if(t.id==='aSend'){const ph=$('#aPhone').value.replace(/[^0-9]/g,''); if(ph.length<10){const e=$('#aErr');e.hidden=false;e.textContent='휴대폰 번호를 확인해 주세요.';return} $('#aCodeBox').hidden=false; $('#aErr').hidden=true; t.textContent='다시 받기'; toast('인증번호를 보냈어요. (시연: 123456)'); $('#aCode').focus(); return}
   if(t.id==='aiBtn'){readForm(); const txt=$('#aiText').value.trim(); if(!txt){toast('먼저 원하는 장례를 말로 적어 주세요.');return}
     const {d:nd,got,ask}=aiParse(txt); const memo=$('#memo').value||txt; draft={...nd,memo};
@@ -2608,11 +2648,17 @@ document.addEventListener('submit',e=>{
       user={name:'긴급 요청 고객',phone:$('#uPhone').value.trim(),via:'휴대폰 인증 (긴급 간편 접수)',since:today()}; }
     submitUrgent(); return}
   if(e.target.id==='authForm'){e.preventDefault(); const err=$('#aErr'), fail=msg=>{err.hidden=false;err.textContent=msg};
+    if(auth.method==='email'){const em=$('#aEmail').value.trim(), pw=$('#aPw').value;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return fail('이메일 주소를 확인해 주세요.');
+      if(auth.mode==='login'){ if(!pw) return fail('비밀번호를 입력해 주세요.'); finishAuth({name:'김동행',phone:'010-1234-5678',email:em,via:'이메일',since:'2026.08.14'}); return}
+      if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)) return fail('비밀번호는 영문과 숫자를 섞어 8자 이상으로 만들어 주세요.');
+      if(pw!==$('#aPw2').value) return fail('비밀번호 확인이 일치하지 않아요.');}
     if($('#aCodeBox').hidden) return fail('인증번호 받기를 먼저 눌러 주세요.');
     if($('#aCode').value.trim()!=='123456') return fail('인증번호가 맞지 않아요. 시연 화면에서는 123456입니다.');
     const up=auth.mode==='signup'; if(up&&(!$('#c0').checked||!$('#c1').checked||!$('#c2').checked)) return fail('필수 항목에 동의해 주세요.');
     const ph=$('#aPhone').value.trim();
-    finishAuth({name:up?($('#aName').value.trim()||'고객'):'김동행',phone:ph,via:'휴대폰 인증',since:up?'2026.11.21':'2026.08.14'}); return}
+    const em=auth.method==='email'?$('#aEmail').value.trim():undefined;
+    finishAuth({name:up?($('#aName').value.trim()||'고객'):'김동행',phone:ph,email:em,via:auth.social?auth.social+' (휴대폰 인증)':em?'이메일':'휴대폰 인증',since:up?'2026.11.21':'2026.08.14'}); return}
   if(e.target.id==='reqForm'){e.preventDefault(); readForm(); const fl=floorOf(draft); if(+draft.budget<fl.min){updateFloor();return}
     editId?saveEdit():user?submitRequest():auth('signup',submitRequest);}
   if(e.target.id==='sendForm'){e.preventDefault(); const v=$('#msgIn').value.trim(); if(!v) return; const o=allOffers().find(x=>x.id===+location.hash.slice(6)); sendMsg(o,v);}
