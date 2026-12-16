@@ -1001,6 +1001,24 @@ tbody tr:hover td{background:var(--soft)}
 #joinForm .fs>legend::before,#myPriceForm .fs>legend::before{content:"";width:18px;height:1px;background:var(--gold)}
 .pgrid .pf:last-child{border-bottom:0}
 @media (min-width:681px){.pgrid .pf:nth-last-child(2):nth-child(odd){border-bottom:0}}
+
+/* luxury polish: auth */
+.authbox{max-width:440px;padding:34px 34px 28px}
+.authbrand{display:flex;justify-content:center;align-items:center;gap:8px;padding-bottom:18px;margin-bottom:4px;border-bottom:1px solid var(--line);position:relative;color:var(--logo)}
+.authbrand::after{content:"";position:absolute;left:50%;bottom:-1px;width:44px;height:1px;margin-left:-22px;background:var(--gold)}
+.authbrand .lw{height:30px;width:auto;fill:currentColor;display:block}.authbrand .ls{height:30px;width:30px;display:block;flex:none}.authbrand>:not(svg){display:none}
+.authbox .seg{justify-self:center!important;background:none;border-radius:0;padding:0;gap:22px}
+.authbox .seg button{border-radius:0;padding:6px 2px;font-size:14px;letter-spacing:.04em;box-shadow:none!important;background:none!important;border-bottom:1px solid transparent}
+.authbox .seg button[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--gold)}
+.authbox h2{text-align:center}
+.authbox>p.mute.small{text-align:center;line-height:1.65}
+.kakao{border-radius:6px;font-weight:600;letter-spacing:.01em}
+.authbox .or{color:var(--gold-ink);letter-spacing:.06em}
+.authbox .or::before,.authbox .or::after{background:var(--gold-line)}
+.authbox .check{font-size:13px;line-height:1.55}
+.authbox .termsum summary{color:var(--gold-ink)}
+@media (max-width:680px){.authbox{padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px))}}
+#aPhone,#aCode,#uPhone,#uCode{font-family:var(--body)!important;font-weight:400;letter-spacing:.02em}
 </style>
 
 <header class="top">
@@ -1530,7 +1548,9 @@ let myFilter='all', histLoaded=false;
 const myList=()=>user?R.filter(r=>r.owner===user.phone).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id):[];
 function auth(mode,after){
   const m=$('#modal'), isUp=mode==='signup';
-  m.innerHTML=`<form class="box" id="authForm" novalidate>
+  const lg=document.querySelector('.logo');
+  m.innerHTML=`<form class="box authbox" id="authForm" novalidate>
+    ${lg?`<div class="authbrand" aria-hidden="true">${lg.innerHTML}</div>`:''}
     <div class="seg" role="group" aria-label="로그인 또는 회원가입" style="justify-self:start"><button type="button" data-authmode="login" aria-pressed="${!isUp}">로그인</button><button type="button" data-authmode="signup" aria-pressed="${isUp}">회원가입</button></div>
     <h2>${isUp?'무료 회원가입':'로그인'}</h2>
     <p class="mute small">${isUp?'가입하면 장례 요청과 받은 제안, 채팅, 정산 내역을 문의 내역에서 언제든 다시 볼 수 있어요. 오픈 기념으로 모든 기능이 무료입니다.':'로그인하면 그동안의 문의 내역과 진행 중인 장례를 이어서 볼 수 있어요.'}</p>
