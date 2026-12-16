@@ -1175,14 +1175,21 @@ const C=[
  {id:13,code:'N-26',ceo:'서OO',addr:'대전 유성구 OO로 00',tel:'1588-0013',biz:'000-00-00013',name:'늘해랑의전',area:'대전·세종·충남',happy:90,review:90,match:94,speed:87,warn:0,done:23,since:2013,dir:8,cars:4,ver:'2026.10.11',cov:['대전','세종','충남','충북']},
  {id:14,code:'P-11',ceo:'신OO',addr:'충북 청주시 OO로 00',tel:'1588-0014',biz:'000-00-00014',name:'소백장례',area:'충북·강원 남부',happy:87,review:88,match:92,speed:80,warn:0,done:16,since:2017,dir:5,cars:3,ver:'2026.11.02',cov:['충북','강원','대전','세종']},
  {id:15,code:'Q-08',ceo:'권OO',addr:'강원 원주시 OO로 00',tel:'1588-0015',biz:'000-00-00015',name:'솔빛상조',area:'강원 전역',happy:89,review:87,match:93,speed:79,warn:0,done:13,since:2014,dir:5,cars:3,ver:'2026.11.04',cov:['강원','충북']},
+ {id:16,code:'R-24',ceo:'문OO',addr:'부산 동래구 OO로 00',tel:'1588-0016',biz:'000-00-00016',name:'은빛상조',area:'부산 동부·울산·경남 동부',happy:89,review:88,match:93,speed:83,warn:0,done:18,since:2013,dir:7,cars:4,ver:'2026.10.18',cov:['부산','울산','경남']},
+ {id:17,code:'S-06',ceo:'양OO',addr:'경북 구미시 OO로 00',tel:'1588-0017',biz:'000-00-00017',name:'참나래의전',area:'경북 서부·대구',happy:88,review:89,match:92,speed:82,warn:0,done:15,since:2015,dir:6,cars:3,ver:'2026.10.23',cov:['경북','대구']},
+ {id:18,code:'T-13',ceo:'홍OO',addr:'전남 목포시 OO로 00',tel:'1588-0018',biz:'000-00-00018',name:'바다빛장례',area:'전남 서부·광주',happy:89,review:87,match:93,speed:80,warn:0,done:14,since:2014,dir:5,cars:3,ver:'2026.10.25',cov:['전남','광주']},
+ {id:19,code:'U-27',ceo:'유OO',addr:'전북 익산시 OO로 00',tel:'1588-0019',biz:'000-00-00019',name:'한울의전',area:'전북 북부·충남 남부',happy:87,review:86,match:91,speed:81,warn:1,done:12,since:2016,dir:5,cars:3,ver:'2026.11.01',cov:['전북','광주','충남']},
+ {id:20,code:'V-15',ceo:'남OO',addr:'충남 천안시 OO로 00',tel:'1588-0020',biz:'000-00-00020',name:'새길상조',area:'충남 북부·세종·대전',happy:90,review:89,match:94,speed:86,warn:0,done:20,since:2012,dir:7,cars:4,ver:'2026.10.19',cov:['충남','세종','대전']},
+ {id:21,code:'W-02',ceo:'구OO',addr:'충남 홍성군 OO로 00',tel:'1588-0021',biz:'000-00-00021',name:'정담가족장',area:'충남 서부',happy:0,review:0,match:0,speed:84,warn:0,done:0,since:2021,dir:3,cars:2,ver:'2026.11.12',isNew:true,cov:['충남']},
+ {id:22,code:'X-18',ceo:'심OO',addr:'강원 강릉시 OO로 00',tel:'1588-0022',biz:'000-00-00022',name:'동해빛의전',area:'강원 영동',happy:90,review:88,match:94,speed:78,warn:0,done:13,since:2012,dir:5,cars:3,ver:'2026.10.29',cov:['강원']},
 ];
 const CID=Object.fromEntries(C.map(c=>[c.id,c]));
-const ETA={1:{서울:35,경기:60,인천:55},2:{서울:55,경기:50,인천:30},3:{서울:60,경기:40,인천:65},4:{서울:45,경기:35,인천:70},5:{서울:40,경기:70,인천:75},6:{서울:60,경기:45,인천:60},7:{부산:35,울산:55,경남:60},8:{경남:40,부산:50,울산:65},9:{대구:35,경북:60},10:{경북:40,대구:55,울산:50},11:{광주:30,전남:55,전북:70},12:{전북:35,광주:55,전남:70},13:{대전:30,세종:35,충남:55,충북:60},14:{충북:35,강원:70,대전:50,세종:45},15:{강원:45,충북:70}};
+const ETA={1:{서울:35,경기:60,인천:55},2:{서울:55,경기:50,인천:30},3:{서울:60,경기:40,인천:65},4:{서울:45,경기:35,인천:70},5:{서울:40,경기:70,인천:75},6:{서울:60,경기:45,인천:60},7:{부산:35,울산:55,경남:60},8:{경남:40,부산:50,울산:65},9:{대구:35,경북:60},10:{경북:40,대구:55,울산:50},11:{광주:30,전남:55,전북:70},12:{전북:35,광주:55,전남:70},13:{대전:30,세종:35,충남:55,충북:60},14:{충북:35,강원:70,대전:50,세종:45},15:{강원:45,충북:70},16:{부산:30,울산:45,경남:55},17:{경북:40,대구:50},18:{전남:35,광주:60},19:{전북:35,광주:65,충남:60},20:{충남:35,세종:40,대전:45},21:{충남:40},22:{강원:40}};
 C.forEach(c=>{if(!c.cov) c.cov=[...CAP]});
 const covers=(c,sido)=>(c.cov||CAP).includes(sido);
 C.forEach(c=>{c.avail=c.id!==6; c.eta=ETA[c.id]});
 const etaOf=(c,sido)=>(c.eta&&c.eta[sido])||60;
-const PRICE=Object.fromEntries(C.map(c=>[c.id,mkPrice({1:1,2:1.05,3:0.95,4:0.92,5:0.9,6:0.97,7:0.94,8:0.9,9:0.92,10:0.88,11:0.88,12:0.86,13:0.9,14:0.86,15:0.87}[c.id])]));
+const PRICE=Object.fromEntries(C.map(c=>[c.id,mkPrice({1:1,2:1.05,3:0.95,4:0.92,5:0.9,6:0.97,7:0.94,8:0.9,9:0.92,10:0.88,11:0.88,12:0.86,13:0.9,14:0.86,15:0.87,16:0.93,17:0.89,18:0.87,19:0.86,20:0.9,21:0.85,22:0.88}[c.id])]));
 const CHECKS=['사업자·인허가 확인','장례지도사 자격 확인','배상책임보험 가입 확인','사무실·안치 장비 현장 실사','의전 차량 실사','대표·지도사 대면 면접','최근 이용 유족 레퍼런스 통화','추가금 0원·직거래 금지 서약'];
 const recheck=v=>(+v.slice(0,4)+1)+v.slice(4,7);
 const dn=(c,show)=>show?c.name:`검증 파트너 ${c.code}`;
@@ -1201,6 +1208,8 @@ const R=[
  {id:6,who:'윤**',sido:'인천',gu:'연수구',timing:'plan',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'undecided',level:'basic',more:false,cars:[],extras:['concert'],budget:260,memo:'음악을 좋아하셨던 분이라 작은 추모 공연을 넣고 싶어요.',ago:220},
  {id:8,who:'송**',sido:'부산',gu:'해운대구',timing:'soon',type:'family',place:'hospital',religion:'buddhist',guests:'g1',burial:'charnel',level:'standard',more:false,cars:['limo'],extras:[],budget:230,memo:'절에 다니셨던 어머니라 스님 염불을 모시고 싶습니다.',ago:65},
  {id:9,who:'배**',sido:'대전',gu:'유성구',timing:'plan',type:'general',place:'hall',religion:'christian',guests:'g2',burial:'grave',level:'standard',more:false,cars:['limo','bus'],extras:[],budget:380,memo:'선산에 모실 예정입니다. 발인예배를 함께 해 주실 곳 찾습니다.',ago:180},
+ {id:10,who:'임**',sido:'광주',gu:'북구',timing:'plan',type:'family',place:'hospital',religion:'catholic',guests:'g1',burial:'charnel',level:'standard',more:false,cars:['limo'],extras:[],budget:220,memo:'성당 연도와 장례미사를 함께 준비해 주실 곳을 찾습니다.',ago:130},
+ {id:11,who:'김**',sido:'강원',gu:'강릉시',timing:'soon',type:'oneday',place:'hall',religion:'none',guests:'g0',burial:'sea',level:'basic',more:false,cars:[],extras:[],budget:140,memo:'바다를 좋아하셨던 아버지를 해양장으로 모시려 합니다.',ago:75},
  {id:7,who:'한**',sido:'인천',gu:'미추홀구',timing:'urgent',type:'family',place:'hospital',religion:'none',guests:'g1',burial:'undecided',level:'standard',more:false,cars:[],extras:[],budget:150,budgetTBD:true,memo:'긴급 간편 접수 · 요양병원에서 임종하셨습니다.',ago:34},
 ];
 R.forEach(r=>{r.offers=[];r.status='open';r.at=Date.now()-r.ago*60000});
