@@ -1010,7 +1010,7 @@ tbody tr:hover td{background:var(--soft)}
 
 <header class="top">
   <div class="util"><div class="wrap utilin">
-    <span class="utilmsg">직접 검증한 후불제 상조회사만 · 오픈 기념 12개월 이용료 0원</span>
+    <span class="utilmsg">직접 검증한 상조회사만 · 오픈 기념 12개월 이용료 0원</span>
     <span class="roles" role="group" aria-label="화면 전환">
       <button type="button" data-role="customer" aria-pressed="true">고객 화면</button>
       <button type="button" data-role="partner" aria-pressed="false">상조회사 파트너센터</button>
@@ -1417,7 +1417,7 @@ function vPartners(){
   const list=[...C].sort((a,b)=>(score(b)??-1)-(score(a)??-1));
   return `<section class="blk">
     <div class="sechead"><div><h1 style="font-size:clamp(22px,3vw,30px)">호상 검증 파트너</h1>
-    <p class="mute" style="margin-top:6px;max-width:62ch">모두 호상이 직접 방문·면접해 검증한 후불제 상조회사예요. 상호는 매칭 확정 때 공개합니다.</p></div>
+    <p class="mute" style="margin-top:6px;max-width:62ch">모두 호상이 직접 방문·면접해 검증한 상조회사예요. 상호는 매칭 확정 때 공개합니다.</p></div>
     <span class="mute small num">파트너 ${C.length}곳</span></div>
     <details class="ckd pall"><summary><span class="ckok">✓</span> 모든 파트너가 검증 ${CHECKS.length}개 항목을 통과했어요 <span class="mute">항목 보기</span></summary><ul class="checks">${CHECKS.map(x=>`<li>${x}</li>`).join('')}</ul></details>
     <p class="small mute" style="margin:-4px 0 14px">해피콜 만족도는 장례 후 호상이 유가족께 직접 전화해 조사한 점수예요.</p>
@@ -2365,7 +2365,7 @@ function vAdmin(){
 const DOCS={
  terms:{t:'이용약관',s:[
   ['제1조 목적','이 약관은 (주)호상(이하 "회사")가 운영하는 호상 서비스에서 이용자와 회사, 검증 파트너 사이의 권리와 의무, 이용 절차를 정합니다.'],
-  ['제2조 용어',['"이용자"는 회원가입 후 장례 요청서를 올리는 고객을 말합니다.','"검증 파트너"는 회사가 서류 심사, 현장 실사, 대면 면접, 레퍼런스 확인을 거쳐 승인한 후불제 상조회사를 말합니다.','"요청서"는 이용자가 장례 조건과 희망 금액을 적어 올리는 문서를 말합니다.','"제안"은 검증 파트너가 요청서에 보내는 항목별 견적을 말합니다.','"확정 견적서"는 이용자가 매칭을 확정할 때 만들어지는 최종 견적과 계약 조건을 말합니다.']],
+  ['제2조 용어',['"이용자"는 회원가입 후 장례 요청서를 올리는 고객을 말합니다.','"검증 파트너"는 회사가 서류 심사, 현장 실사, 대면 면접, 레퍼런스 확인을 거쳐 승인한 상조회사를 말합니다.','"요청서"는 이용자가 장례 조건과 희망 금액을 적어 올리는 문서를 말합니다.','"제안"은 검증 파트너가 요청서에 보내는 항목별 견적을 말합니다.','"확정 견적서"는 이용자가 매칭을 확정할 때 만들어지는 최종 견적과 계약 조건을 말합니다.']],
   ['제3조 회사의 지위','회사는 이용자와 검증 파트너를 연결하는 통신판매중개자이며, 장례 서비스 계약의 당사자는 이용자와 매칭을 확정한 검증 파트너입니다. 회사는 매칭 확정 전에 해당 파트너의 상호, 대표자, 사업자등록번호, 주소, 연락처를 이용자에게 알립니다.'],
   ['제4조 회원가입','이용자는 카카오 계정 또는 휴대폰 본인인증으로 가입하며, 가입과 요청서 작성, 제안 받기는 무료입니다.'],
   ['제5조 요청서와 최소 금액','회사는 장례 형태와 조문객 수에 따른 표준 인력 기준과 검증 파트너 단가표로 예상 금액을 안내하고, 실제 제공이 어려운 금액의 요청은 받지 않습니다. 요청서는 시점에 따라 긴급 2시간, 임박 24시간, 사전 준비 7일 동안 제안을 받으며, 이용자는 한 번 연장할 수 있습니다.'],
@@ -2442,7 +2442,7 @@ document.addEventListener('click',e=>{
   if(d.hcat){startCat(d.hcat); return}
   if(d.q!==undefined&&t.closest('.qchips')){const i=$('#heroQ'); if(i){i.value=d.q; i.focus()} return}
   if(d.refcopy){copyText(`${SITE}#ref-${d.refcopy.toLowerCase()}`,'소개 링크를 복사했어요. 기관 담당자에게 전해 주세요.'); return}
-  if(d.reftext){const i=instOf(d.reftext); copyText(`[호상 후불제 장례 상담]\n${i.name}과 함께하는 호상은 직접 검증한 후불제 상조회사의 견적을 비교해 드립니다. 장례 후 결제, 승인 없는 추가 비용 0원.\n소개 코드: ${i.code}\n${SITE}#ref-${i.code.toLowerCase()}\n24시간 상담 1600-0000`,'안내 문구를 복사했어요. 기관 게시물이나 문자에 붙여 넣으세요.'); return}
+  if(d.reftext){const i=instOf(d.reftext); copyText(`[호상 장례 상담]\n${i.name}과 함께하는 호상은 직접 검증한 상조회사의 견적을 비교해 드립니다. 장례 후 결제, 승인 없는 추가 비용 0원.\n소개 코드: ${i.code}\n${SITE}#ref-${i.code.toLowerCase()}\n24시간 상담 1600-0000`,'안내 문구를 복사했어요. 기관 게시물이나 문자에 붙여 넣으세요.'); return}
   if(d.photook){const o=allOffers().find(x=>x.id===+d.photook); o.photoCheck='ok'; o.msgs.push({from:'sys',text:'고객이 용품이 약속한 등급과 같다고 확인했어요.'}); toast('용품 확인을 기록했어요.'); route(); return}
   if(d.photoissue){const o=allOffers().find(x=>x.id===+d.photoissue); o.photoCheck='issue'; addDispute(o,'용품 등급','고객이 사진 속 용품이 확정 견적서 등급과 다르다고 이의 신청'); o.msgs.push({from:'sys',text:'고객이 용품 등급에 이의를 신청했어요. 호상 운영자가 확인합니다.'}); toast('이의를 접수했어요. 운영자가 업체와 확인 후 연락드립니다.'); route(); return}
   if(d.settleok){const o=allOffers().find(x=>x.id===+d.settleok); o.settleOk=true; const c=CID[o.cid]; if(o.settle.lines.some(x=>x.src==='unapproved')) c.match=Math.max(0,c.match-3); o.msgs.push({from:'sys',text:`고객이 정산서를 확인했어요. 결제 금액 ${man(settleTotal(o))}`}); toast('정산서를 확인했어요. 이어서 해피콜이 진행됩니다.'); route(); return}
