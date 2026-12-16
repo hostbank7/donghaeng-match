@@ -1145,6 +1145,65 @@ tbody tr:hover td{background:var(--soft)}
 .vtrack li.cur{background:var(--gold-soft)}
 .vtrack li.cur::before{border-color:var(--gold);color:var(--gold-ink)}
 .vtrack li.cur .vst{color:var(--fg);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;gap:3px;min-width:0}
+.kpi>span:first-child{font-size:12px;color:var(--mute)}
+.kpi b{font-family:var(--display);font-size:clamp(19px,4.6vw,24px);line-height:1.2;overflow-wrap:anywhere}
+.kpi.alert{border-left:3px solid var(--sealred)}
+.kpi .up{color:var(--gold-ink)} .kpi .down{color:var(--sealred)}
+.chartbox{display:grid;gap:8px;margin:6px 0 18px}
+.chhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.chhead h2{margin:0;font-size:17px}
+.mchart{width:100%;height:auto;display:block;overflow:visible}
+.mchart .base{stroke:var(--line);stroke-width:1}
+.mchart .bar path{fill:var(--gold-line)}
+.mchart .bar.cur path{fill:var(--gold)}
+.mchart .bar .hit{fill:transparent}
+.mchart .bar:hover path,.mchart .bar:focus path{fill:var(--gold-ink)}
+.mchart .bar:focus{outline:none}
+.mchart text{font-size:12px;fill:var(--mute);font-family:var(--body)}
+.mchart .vl{fill:var(--fg);font-weight:700}
+.chartbox details summary{cursor:pointer;color:var(--gold-ink)}
+.rgl .sr{align-items:center}
+.chip.st-critical,.chip.st-serious{background:var(--sealred);color:var(--sealfg);border-color:var(--sealred)}
+.chip.st-warning{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-ink)}
+.chip.st-good{background:transparent;color:var(--mute)}
+.billset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin:12px 0}
+.billset>div{display:grid;gap:4px}
+.bsteps{list-style:none;padding:0;margin:8px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.bsteps li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pbill{display:grid;gap:8px;margin:12px 0}
+.pbill h2,.pbill p{margin:0}
+.payform{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.wdays{display:flex;flex-wrap:wrap;gap:6px}
+.wdays label{position:relative}
+.wdays input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.wdays span{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:14px}
+.wdays input:checked+span{background:var(--gold);border-color:var(--gold);color:#1b130c;font-weight:700}
+.wdays input:focus-visible+span{outline:2px solid var(--gold-ink);outline-offset:2px}
+.esc-u{color:var(--sealred);font-weight:700} .esc-w{color:var(--gold-ink);font-weight:600} .esc-ok{color:var(--fg)} .esc-n{color:var(--mute)}
+.duty{display:grid;gap:8px;margin-top:10px}
+.escbox{display:grid;gap:10px;border-left:3px solid var(--gold)}
+.esc{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.esc li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;opacity:.55}
+.esc li.on{opacity:1}
+.esc li>span{border:1px solid var(--line);border-radius:999px;text-align:center;padding:2px 0}
+.esc li.on>span{background:var(--gold);border-color:var(--gold);color:#1b130c;font-weight:700}
+.esc li div{display:grid;gap:1px}
+.aflink{display:grid;gap:4px;text-decoration:none;color:inherit;border-left:3px solid var(--gold)}
+.afterp{display:grid;gap:14px}
+.afterp>p{margin:0}
+.afhead{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.afhead>div{display:grid;gap:4px}
+.afprog{min-width:180px;flex:1;max-width:320px}
+.afbar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.afbar i{display:block;height:100%;background:var(--gold)}
+.aflist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.aflist li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 18px;border-top:1px solid var(--line);align-items:center}
+.aflist li:first-child{border-top:0}
+.aflist li p{grid-column:1/-1;margin:0 0 0 28px}
+.aflist li.done b{text-decoration:line-through;color:var(--mute)}
+.aflist .check{margin:0}
 </style>
 
 <header class="top">
@@ -1176,7 +1235,7 @@ tbody tr:hover td{background:var(--soft)}
   <div class="corp">
     <div><b>호상(護喪)</b><p style="margin-top:6px">호상은 통신판매중개자로서 장례 서비스의 당사자가 아니며, 확정 견적서와 다른 청구가 확인되면 운영 정책에 따라 보상을 지원합니다.</p></div>
     <div><b>회사 정보</b><ul><li>상호 (주)호상 · 대표 OOO</li><li>사업자등록번호 000-00-00000</li><li>통신판매중개업 신고 제0000-서울OO-0000호</li><li>서울특별시 OO구 OO로 00</li></ul></div>
-    <div><b>고객센터 (24시간)</b><ul><li class="num">1600-0000</li><li><a href="#terms">이용약관</a> · <a href="#privacy">개인정보 처리방침</a></li><li><a href="#policy">파트너 운영정책 · 검증 기준</a></li><li><a href="#plogin">파트너 로그인</a> · <a href="#alogin">운영자 로그인</a></li></ul></div>
+    <div><b>고객센터 (24시간)</b><ul><li class="num">1600-0000</li><li><a href="#terms">이용약관</a> · <a href="#privacy">개인정보 처리방침</a></li><li><a href="#after">장례 후 할 일 안내</a></li><li><a href="#policy">파트너 운영정책 · 검증 기준</a></li><li><a href="#plogin">파트너 로그인</a> · <a href="#alogin">운영자 로그인</a></li></ul></div>
   </div>
   <p style="margin-top:14px">이 화면은 시연용입니다. 회사 정보, 업체, 요청, 점수, 전화번호는 모두 예시이며 실제로 전송되지 않습니다.</p>
   </div>
@@ -1470,7 +1529,7 @@ function reqCard(r,forPartner){
     <p class="condline">${condLine(r)}</p>${(r.extras||[]).length?`<div class="conds">${r.extras.map(e=>`<span class="chip">${F.extras.o[e]}</span>`).join('')}</div>`:''}
     <p class="memo">${esc(r.memo)}</p>
     <div class="foot"><span>${r.who}님 · 제안 <b class="num">${r.offers.length}</b>건 · ${ago(sinceMin(r))}${r.edited?' · 조건 수정됨':''}</span>
-    ${forPartner?(r.status!=='open'?`<span class="chip n">${{matched:'매칭 완료',closed:'마감',cancelled:'고객 취소'}[r.status]||'마감'}</span>`:mine?'<span class="chip">제안함</span>':!covers(partner,r.sido)?'<span class="chip n">활동 지역 밖</span>':r.timing==='urgent'&&!partner.avail?'<span class="chip n">출동 불가 상태</span>':`<button class="btn sm" type="button" data-propose="${r.id}">${r.timing==='urgent'?`제안하기 · 약 ${etaOf(partner,r.sido)}분`:'제안하기'}</button>`):''}</div>
+    ${forPartner?(r.status!=='open'?`<span class="chip n">${{matched:'매칭 완료',closed:'마감',cancelled:'고객 취소'}[r.status]||'마감'}</span>`:mine?'<span class="chip">제안함</span>':partner.billHold?'<span class="chip u">미납으로 제안 제한</span>':!covers(partner,r.sido)?'<span class="chip n">활동 지역 밖</span>':r.timing==='urgent'&&!partner.avail?'<span class="chip n">출동 불가 상태</span>':`<button class="btn sm" type="button" data-propose="${r.id}">${r.timing==='urgent'?`제안하기 · 약 ${etaOf(partner,r.sido)}분`:'제안하기'}</button>`):''}</div>
   </article>`;
 }
 const HCATS=[['nobinso','무빈소장','빈소 없이 간소하게'],['family','가족장 2일장','가까운 가족·지인과'],['general','일반 3일장','조문객을 맞는 장례'],['home','자택장','집에서 모시는 장례'],['oneday','1일장','하루에 마치는 장례'],['relig','종교 장례','기독교·천주교·불교'],['nature','수목장·해양장','자연으로 돌아가는 장법'],['memorial','추모 영상·공연','고인을 기억하는 시간']];
@@ -1966,7 +2025,7 @@ function vUrgent(){
       ${needC?`<div class="panel" style="border-color:var(--urgent)"><b style="color:var(--urgent)">상담사가 직접 연결해 드립니다</b><p class="small" style="margin-top:4px">지금 바로 출동할 수 있는 파트너를 찾지 못했어요. 호상 상담사가 5분 안에 전화드려 가장 빠른 업체를 직접 연결합니다.</p></div>`:''}
       ${offers.map(o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="chip u">약 ${o.eta||etaOf(c,r.sido)}분 후 도착</span></div>
         <div class="small num">${s===null?'신규 파트너':`만족도 점수 ${s}`} · 권장 구성 견적 ${man(o.price)} (발인 후 결제)</div><p class="small">${esc(o.note)}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${o.status==='matched'?'<span class="chip">매칭 확정</span>':''}<a class="btn sm" href="#chat-${o.id}">채팅·050 통화로 바로 협의</a></div></div>`}).join('')||(needC?'':'<div class="waiting">가까운 파트너의 응답을 기다리는 중이에요. 보통 몇 분 안에 도착합니다.</div>')}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${o.status==='matched'?'<span class="chip">매칭 확정</span>':''}<a class="btn sm" href="#chat-${o.id}">채팅·050 통화로 바로 협의</a></div></div>`}).join('')||custEsc(r)}
       <a class="small" href="#myreq-${r.id}">요청 상세와 진행 상황 보기 →</a>
     </div>
     <aside class="side">
@@ -2095,6 +2154,7 @@ function vMy(){
     ${r.status==='open'?`<div class="panel actbar"><div><span class="label">제안 받는 기간 (${DLNAME[r.timing]}${r.ext?' + 연장':''})</span><div style="margin-top:4px">${dlChip(r)}</div></div>
       <div class="acts"><button class="btn sm ghost" type="button" data-edit="${r.id}">요청 수정</button>${r.ext?'':`<button class="btn sm ghost" type="button" data-extend="${r.id}">마감 ${DLNAME[r.timing]} 연장</button>`}<button class="btn sm ghost danger" type="button" data-cancelreq="${r.id}">요청 취소</button></div></div>`:''}
     ${r.review?`<div class="panel small"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>내가 남긴 리뷰 <span class="stars-t">${'★'.repeat(r.stars||5)}${'☆'.repeat(5-(r.stars||5))}</span></b>${r.stage>=7&&r.offers.some(o=>o.status==='matched')?`<button class="btn sm ghost" type="button" data-review="${r.id}">리뷰 수정</button>`:''}</div><p class="mute" style="margin-top:4px">${esc(r.review)}</p></div>`:''}
+    ${r.timing==='urgent'&&r.status==='open'&&!r.offers.length?custEsc(r):''}${(r.stage??0)>=7&&matched?'<a class="panel aflink" href="#after"><b>장례 후 할 일을 정리해 드려요</b><span class="small mute">사망신고, 안심상속, 상속 포기 기한까지 날짜로 계산해 드려요. →</span></a>':''}
     <div class="panel" style="display:grid;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${timingChip(r)} <b>${r.sido} ${r.gu}</b></span><span class="price num" style="font-family:var(--display);font-weight:700;font-size:20px">${r.budgetTBD?'금액 상담 후 결정':man(r.budget)+' 희망'}</span></div>
       <div class="conds" style="display:flex;flex-wrap:wrap;gap:4px">${condChips(r)}</div>${r.memo?`<p class="small mute">${esc(r.memo)}</p>`:''}
       ${r.ref&&instOf(r.ref)?`<p class="small"><span class="chip">소개 기관</span> ${instOf(r.ref).name}</p>`:''}
@@ -2516,19 +2576,20 @@ function vAdmin(){
   const hcWait=HC.filter(h=>h.status==='wait'), evOpen=EV.filter(e=>e.status==='open');
   const xs=R.flatMap(r=>r.offers.flatMap(o=>(o.extrasReq||[]).map(x=>({x,o,r}))));
   const xPend=xs.filter(v=>v.x.status==='pending');
-  const tabs=[['overview','현황',''],['urgent','긴급 관제',R.filter(r=>r.timing==='urgent'&&r.status==='open').length],['verify','파트너 검증',APPS.length],['happy','해피콜',hcWait.length],['suspect','직거래 의심',evOpen.length],['sanction','제재 관리',C.filter(c=>c.warn).length],['extra','추가 비용·정산',xPend.length+DSP.filter(x=>x.status==='open').length],['staff','표준 인력 기준',''],['prices','업체 단가표',''],['members','회원 관리',''],['inst','제휴 기관',INST.length],['team','직원·권한','']].filter(([k])=>canTab(k));
+  const tabs=[['overview','현황',''],['stats','운영 지표',''],['urgent','긴급 관제',R.filter(r=>r.timing==='urgent'&&r.status==='open').length],['verify','파트너 검증',APPS.length],['happy','해피콜',hcWait.length],['suspect','직거래 의심',evOpen.length],['sanction','제재 관리',C.filter(c=>c.warn).length],['extra','추가 비용·정산',xPend.length+DSP.filter(x=>x.status==='open').length],['billing','수수료 청구',INV.filter(i=>i.status==='미납').length],['staff','표준 인력 기준',''],['prices','업체 단가표',''],['members','회원 관리',''],['inst','제휴 기관',INST.length],['team','직원·권한','']].filter(([k])=>canTab(k));
   let body='';
   if(adminTab==='urgent'){const us=R.filter(r=>r.timing==='urgent'&&(r.status==='open'||r.status==='matched')&&!((r.stage??0)>=7));
     body=`<h1 style="font-size:clamp(22px,3vw,28px)">긴급 관제</h1><p class="mute small">임종 직후 요청을 지켜봅니다. 30분이 지나도 제안이 없으면 상담사를 배정해 직접 전화로 연결합니다.</p>
     <div class="tblwrap"><table class="adm num"><thead><tr><th>지역</th><th>접수 후</th><th>제안</th><th>가장 빠른 도착</th><th>상태</th><th class="r">처리</th></tr></thead><tbody>
     ${us.map(r=>{const el=Math.floor(sinceMin(r)),f=r.offers.filter(o=>o.eta).sort((a,b)=>a.eta-b.eta)[0],need=r.status==='open'&&!r.offers.length&&el>=30&&!r.assigned;
-      return `<tr><td><b>${r.sido} ${r.gu}</b><br><span class="small mute">${r.who}님 · ${F.place.o[r.place]}</span></td><td>${el}분</td><td>${r.offers.length}건</td><td>${f?`${CID[f.cid].code} · 약 ${f.eta}분`:'-'}</td>
+      return `<tr><td><b>${r.sido} ${r.gu}</b><br><span class="small mute">${r.who}님 · ${F.place.o[r.place]}</span>${r.status==='open'?`<br><span class="small esc-${escOf(r)[0]}">${escOf(r)[1]}</span>`:''}</td><td>${el}분</td><td>${r.offers.length}건</td><td>${f?`${CID[f.cid].code} · 약 ${f.eta}분`:'-'}</td>
       <td>${r.status==='matched'?'<span class="chip">매칭 확정</span>':r.assigned?`<span class="chip">${r.assigned} 배정</span>`:need?'<span class="chip u">상담사 연결 필요</span>':r.offers.length?'<span class="chip w">고객 선택 대기</span>':'<span class="chip n">제안 대기</span>'}</td>
       <td class="r">${r.status==='open'&&!r.assigned?`<button class="btn sm ${need?'':'ghost'}" type="button" data-assign="${r.id}">상담사 배정</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">진행 중인 긴급 요청이 없어요.</td></tr>'}
     </tbody></table></div>
+    ${dutyPanel()}
     <h2 style="margin-top:22px">파트너 출동 가능 현황</h2>
     <div class="tblwrap" style="margin-top:10px"><table class="adm num"><thead><tr><th>업체</th><th>상태</th><th>활동 지역</th><th class="r">가장 빠른 도착</th></tr></thead><tbody>
-    ${C.map(c=>`<tr><td><b>${c.name}</b> <span class="small mute">${c.code}</span></td><td>${c.avail?'<span class="chip">출동 가능</span>':'<span class="chip n">출동 불가</span>'}</td><td>${c.cov.join(' · ')}</td><td class="r">${Math.min(...c.cov.map(k=>etaOf(c,k)))}분</td></tr>`).join('')}
+    ${C.map(c=>`<tr><td><b>${c.name}</b> <span class="small mute">${c.code}</span></td><td>${c.avail?'<span class="chip">출동 가능</span>':'<span class="chip n">출동 불가</span>'}${nightOn(c)?' <span class="chip">오늘 야간 당번</span>':''}</td><td>${c.cov.join(' · ')}</td><td class="r">${Math.min(...c.cov.map(k=>etaOf(c,k)))}분</td></tr>`).join('')}
     </tbody></table></div>`;}
   if(adminTab==='overview') body=`<h1 style="font-size:clamp(22px,3vw,28px)">운영 현황</h1>
     <div class="tiles num">
@@ -2538,6 +2599,7 @@ function vAdmin(){
       <button class="tile ${xPend.length?'alert':'ok'}" type="button" data-atab="extra"><b>${xPend.length}</b><span>고객 승인 대기 추가 비용</span></button>
       <button class="tile" type="button" data-atab="urgent"><b>${C.filter(c=>c.avail).length} / ${C.length}</b><span>지금 출동 가능한 검증 파트너</span></button>
       <button class="tile" type="button" data-atab="extra"><b>${R.filter(r=>r.status==='open').length}</b><span>제안을 기다리는 고객 요청</span></button>
+      ${canTab('billing')?`<button class="tile ${INV.some(i=>i.status==='미납')?'alert':'ok'}" type="button" data-atab="billing"><b>${INV.filter(i=>i.status==='미납').length}</b><span>수수료 미납 업체 (유료 전환 후 시연)</span></button>`:''}
     </div>
     <h2 style="margin-top:24px">재검증 예정</h2>
     <div class="tblwrap" style="margin-top:10px"><table class="adm num"><thead><tr><th>파트너</th><th>업체</th><th>검증일</th><th>재검증 예정</th><th>제재 단계</th></tr></thead><tbody>
@@ -2589,6 +2651,8 @@ function vAdmin(){
       <button class="btn sm" type="submit" style="justify-self:start">코드 만들기</button></form>`;
   if(adminTab==='team') body=vTeam();
   if(adminTab==='members') body=vMembers();
+  if(adminTab==='stats') body=vStats();
+  if(adminTab==='billing') body=vBilling();
   if(adminTab==='staff') body=`<h1 style="font-size:clamp(22px,3vw,28px)">표준 인력 기준</h1><p class="mute small">고객이 고른 장례 형태와 조문객 수로 권장 구성을 정하는 기준입니다. 숫자는 장례지도사 · 입관 보조 · 의전도우미 순서이며, 바꾸면 고객 요청서와 예상 금액에 바로 적용됩니다.</p>
     <div class="tblwrap"><table class="adm num"><thead><tr><th>장례 형태</th><th>접객 일수</th>${GI.map(g=>`<th>${F.guests.o[g]}<br><span class="small mute" style="font-weight:400">지도사 · 보조 · 도우미</span></th>`).join('')}</tr></thead><tbody>
     ${Object.keys(STAFF).map(t=>`<tr><td><b>${F.type.o[t]}</b></td><td><input class="txt num sinp" data-sdays="${t}" value="${STAFF[t].days}" aria-label="${F.type.o[t]} 접객 일수"></td>
@@ -2656,8 +2720,8 @@ let pAuth=false, adminUser=null, pFail=0, aFail=0, aPending=null;
 const PROUTES=['pdash','board','ptalk','psettle','perf','prices','pinfo'];
 const PACC={}; C.forEach(c=>PACC[c.code]={pw:'hosang1234',temp:false});
 const PLOG={};
-const AROLE={super:{name:'총괄 관리자',tabs:null},cs:{name:'상담',tabs:['overview','urgent','happy','extra','members']},verify:{name:'검증',tabs:['overview','verify','suspect','sanction','inst']},settle:{name:'정산',tabs:['overview','extra','prices','staff']}};
-const TABNAME={overview:'현황',urgent:'긴급 관제',verify:'파트너 검증',happy:'해피콜',suspect:'직거래 의심',sanction:'제재 관리',extra:'추가 비용·정산',staff:'표준 인력 기준',prices:'업체 단가표',inst:'제휴 기관',members:'회원 관리',team:'직원·권한'};
+const AROLE={super:{name:'총괄 관리자',tabs:null},cs:{name:'상담',tabs:['overview','urgent','happy','extra','members']},verify:{name:'검증',tabs:['overview','verify','suspect','sanction','inst']},settle:{name:'정산',tabs:['overview','stats','billing','extra','prices','staff']}};
+const TABNAME={overview:'현황',stats:'운영 지표',billing:'수수료 청구',urgent:'긴급 관제',verify:'파트너 검증',happy:'해피콜',suspect:'직거래 의심',sanction:'제재 관리',extra:'추가 비용·정산',staff:'표준 인력 기준',prices:'업체 단가표',inst:'제휴 기관',members:'회원 관리',team:'직원·권한'};
 const STAFFACC=[{id:'admin',name:'김운영',role:'super',pw:'admin1234',last:'12.16 09:12'},{id:'cs01',name:'박상담',role:'cs',pw:'admin1234',last:'12.16 08:40'},{id:'vf01',name:'이검증',role:'verify',pw:'admin1234',last:'12.15 18:05'},{id:'st01',name:'최정산',role:'settle',pw:'admin1234',last:'12.14 17:30'}];
 const ALOG=[{when:'12.16 09:12',who:'김운영',text:'로그인 (2단계 인증)',ip:'211.***.**.14'},{when:'12.16 08:40',who:'박상담',text:'로그인 (2단계 인증)',ip:'211.***.**.22'},{when:'12.15 18:11',who:'이검증',text:'파트너 서류 확인 · 배상책임보험 증권',ip:'211.***.**.31'},{when:'12.15 18:05',who:'이검증',text:'로그인 (2단계 인증)',ip:'211.***.**.31'}];
 const canTab=k=>{if(!adminUser) return false; const t=AROLE[adminUser.role].tabs; return k==='team'?adminUser.role==='super':(!t||t.includes(k))};
@@ -2734,6 +2798,7 @@ function vPDash(){
   if(!c.avail) todo.push(['n','지금 출동 불가 상태예요','출동 가능으로 바꿔야 긴급 요청 알림을 받을 수 있어요.','#board','상태 바꾸기']);
   if(xp.length) todo.push(['w',`고객 승인을 기다리는 추가 비용 ${xp.length}건`,'고객이 승인해야 정산서에 넣을 수 있어요.','#ptalk','채팅 보기']);
   pdocs(c).filter(d=>d.state==='갱신 필요'||d.state==='만료').forEach(d=>todo.push(['w',`${d.name} ${d.left<0?'만료됨':'만료 D-'+d.left}`,'만료 전에 새 서류를 올려야 검증 상태가 유지돼요.','#pinfo','서류 올리기']));
+  if(c.billHold) todo.unshift(['u','미납 수수료로 새 요청 제안이 제한됐어요','납부가 확인되면 바로 풀려요. 진행 중인 장례는 그대로 하시면 돼요.','#psettle','청구 확인']);
   if(c.warn) todo.push(['u',`직거래 유도 경고 ${c.warn}회 (${sanc(c)})`,'매칭 확정 전에는 채팅과 050으로만 연락해 주세요.','#perf','내 실적 보기']);
   return `<section class="blk">
     <div class="pwelcome"><div><span class="eyebrow">파트너센터</span><h1>안녕하세요, ${c.name}님</h1><p class="small mute">검증 파트너 ${c.code} · 종합 ${score(c)??'신규'}점 · ${c.avail?'지금 출동 가능':'지금 출동 불가'} · 오픈 기념 수수료 0원</p></div>
@@ -2759,6 +2824,7 @@ function vPSettle(){
   return `<section class="blk"><div class="sechead"><div><span class="eyebrow">파트너센터</span><h1 style="font-size:clamp(22px,3vw,28px)">정산·수수료</h1></div></div>
     <div class="tiles stile"><div class="tile"><b class="num">${man(sum(mon))}</b><span>이번 달 매칭 금액 (${mon.length}건)</span></div><div class="tile"><b class="num">0원</b><span>이번 달 수수료</span></div><div class="tile"><b class="num">D-${left}</b><span>무료 기간 (${fmtD(FREE_END)}까지)</span></div></div>
     <div class="panel freebox"><b>오픈 기념 12개월 동안 매칭 수수료는 0원이에요.</b><p class="small mute">유료로 바뀌기 30일 전에 수수료율과 청구 방식을 먼저 알려 드려요. 유료 전환 뒤에도 매칭이 성사된 건에만 수수료가 붙고, 매달 세금계산서를 발행해요.</p></div>
+    ${pBillBox(c)}
     <h2>매칭 내역</h2>
     <ul class="slist num">${rows.map(r=>`<li><div><span class="small mute">${r.date}</span><b>${r.place}</b><span class="small mute">${r.type}</span></div><div class="sr"><b>${man(r.amt)}</b><span class="small mute">수수료 0원</span><span class="chip${r.state==='정산 완료'?'':r.state==='정산서 검토'?' w':' n'}">${r.state}</span></div></li>`).join('')||'<li class="waiting">아직 매칭 내역이 없어요.</li>'}</ul>
     <p class="small mute">확정 금액은 고객이 승인한 추가 비용까지 더한 최종 금액이에요. 장례비는 고객이 파트너에게 직접 결제해요.</p></section>`;
@@ -2772,7 +2838,7 @@ function vPInfo(){
       <dl class="contract num"><dt>상호</dt><dd>${c.name}</dd><dt>파트너 코드</dt><dd>${c.code}</dd><dt>대표</dt><dd>${c.ceo}</dd><dt>주소</dt><dd>${c.addr}</dd><dt>사업자번호</dt><dd>${c.biz}</dd><dt>대표 번호</dt><dd>${c.tel}</dd><dt>업력</dt><dd>${yrs(c)}</dd><dt>장례지도사</dt><dd>${c.dir}명</dd><dt>의전 차량</dt><dd>${c.cars}대</dd><dt>검증일</dt><dd>${c.ver}</dd></dl>
       <p class="small mute">상호와 연락처는 매칭이 확정된 고객에게만 공개돼요. 정보를 바꾸려면 운영팀 확인이 필요해요.</p>
       <div><button class="btn sm ghost" type="button" data-inforeq>정보 변경 요청</button></div></div>
-    <div class="panel"><h2>활동 지역</h2><div class="cchips">${c.cov.map(k=>`<span class="chip">${k} · 약 ${etaOf(c,k)}분</span>`).join('')}</div>
+    ${nightPanel(c)}<div class="panel"><h2>활동 지역</h2><div class="cchips">${c.cov.map(k=>`<span class="chip">${k} · 약 ${etaOf(c,k)}분</span>`).join('')}</div>
       ${cr?`<p class="small okm">변경 요청 검토 중: ${cr.join(' · ')}</p>`:''}
       <details class="covreq"><summary class="small">활동 지역 변경 요청</summary><div class="covgrid">${Object.keys(SIDO).map(k=>`<label class="check small"><input type="checkbox" name="covreq" value="${k}" ${(cr||c.cov).includes(k)?'checked':''}> <span>${k}</span></label>`).join('')}</div>
       <p class="small mute">새 지역은 출동 거점과 도착 시간을 확인한 뒤 열려요.</p><div><button class="btn sm" type="button" data-covreq>변경 요청 보내기</button></div></details></div></div>
@@ -2791,7 +2857,7 @@ function vPInfo(){
 function myHead(tab){
   const un=myNotis().filter(n=>!NREAD.has(n.k)).length;
   return `<div class="sechead" style="margin:0"><div><span class="eyebrow">마이페이지</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:4px">${esc(user.name)}님의 문의 내역</h1></div><a class="btn sm" href="#request">새 장례 요청하기</a></div>
-  <nav class="mytabs" aria-label="마이페이지 메뉴">${[['my','문의 내역'],['mynoti',`알림${un?` <b class="num">${un}</b>`:''}`],['myacct','계정 설정']].map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>`;
+  <nav class="mytabs" aria-label="마이페이지 메뉴">${[['my','문의 내역'],['mynoti',`알림${un?` <b class="num">${un}</b>`:''}`],['after','장례 후 할 일'],['myacct','계정 설정']].map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>`;
 }
 function ongoingCard(){
   const r=myList().find(x=>statusOf(x)[2]==='ing'); if(!r) return '';
@@ -3001,6 +3067,141 @@ function declineModal(id){
   m.hidden=false; $('#decReason').focus();
 }
 
+/* ---------- 운영 지표 · 수수료 청구 · 야간 긴급 · 장례 후 할 일 ---------- */
+const POPW={'서울':18,'경기':26,'인천':6,'부산':7,'대구':5,'광주':3,'대전':3,'울산':2,'세종':1,'강원':3,'충북':3,'충남':4,'전북':4,'전남':4,'경북':5,'경남':6};
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+function opsMonths(){
+  const now=new Date(), live=R.length, lm=allOffers().filter(o=>o.status==='matched').length;
+  const base=[[212,118],[236,139],[251,151],[268,166],[289,183]];
+  return base.map(([q,m],i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1); return {ym:`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}`,req:q,match:m,gmv:m*296}})
+    .concat([{ym:today().slice(0,7),req:180+live,match:104+lm,gmv:(104+lm)*301,cur:true}]);
+}
+function opsRegions(){
+  return Object.keys(SIDO).map(sd=>{const ps=C.filter(c=>covers(c,sd)), live=R.filter(r=>r.sido===sd).length, req=Math.round(POPW[sd]*3.1)+live, ratio=ps.length?req/ps.length:Infinity;
+    const st=!ps.length?['critical','파트너 없음']:ratio>=12?['serious','파트너 부족']:ratio>=7?['warning','주의']:['good','여유'];
+    return {sd,req,ps:ps.length,av:ps.filter(c=>c.avail).length,night:ps.filter(nightOn).length,ratio,st}}).sort((a,b)=>b.ratio-a.ratio);
+}
+function vStats(){
+  const ms=opsMonths(), cur=ms[ms.length-1], prev=ms[ms.length-2], rg=opsRegions(), mx=Math.max(...ms.map(m=>m.match));
+  const nd=new Date(), day=nd.getDate(), dim=new Date(nd.getFullYear(),nd.getMonth()+1,0).getDate(), pace=v=>Math.round(v*day/dim);
+  const pct=(a,b)=>b?Math.round(a/b*100):0, dlt=(a,b)=>{const d=pct(a,pace(b))-100; return `<span class="small ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} 지난달 같은 기간보다 ${Math.abs(d)}%</span>`};
+  const W=560,H=190,pl=8,bw=Math.floor((W-pl*2)/ms.length);
+  const bars=ms.map((m,i)=>{const h=Math.max(4,Math.round(m.match/mx*(H-46))), x=pl+i*bw+bw*0.2, w=bw*0.6, y=H-24-h;
+    return `<g class="bar${m.cur?' cur':''}" tabindex="0" aria-label="${m.ym} 매칭 ${m.match}건, 요청 ${m.req}건"><title>${m.ym} · 매칭 ${m.match}건 · 요청 ${m.req}건 · 매칭률 ${pct(m.match,m.req)}%</title>
+      <rect class="hit" x="${pl+i*bw}" y="0" width="${bw}" height="${H-24}"/><path d="M${x},${H-24} V${y+4} Q${x},${y} ${x+4},${y} H${x+w-4} Q${x+w},${y} ${x+w},${y+4} V${H-24} Z"/>
+      ${i===ms.length-1||i===0?`<text x="${x+w/2}" y="${y-6}" text-anchor="middle" class="vl">${m.match}</text>`:''}<text x="${x+w/2}" y="${H-6}" text-anchor="middle" class="xl">${+m.ym.slice(5)}월${m.cur?' (진행 중)':''}</text></g>`}).join('');
+  const short=rg.filter(r=>r.st[0]!=='good');
+  return `<h1 style="font-size:clamp(22px,3vw,28px)">운영 지표</h1><p class="mute small">이번 달 성과와 지역별 수요·공급을 봅니다. 지난 달 수치와 지역별 요청 수는 시연용 예시 데이터예요.</p>
+    <div class="kpis num">
+      <div class="kpi"><span>이번 달 요청 (${day}일까지)</span><b>${cur.req}건</b>${dlt(cur.req,prev.req)}</div>
+      <div class="kpi"><span>매칭 확정</span><b>${cur.match}건</b>${dlt(cur.match,prev.match)}</div>
+      <div class="kpi"><span>매칭률</span><b>${pct(cur.match,cur.req)}%</b><span class="small mute">지난달 ${pct(prev.match,prev.req)}%</span></div>
+      <div class="kpi"><span>장례 거래액</span><b>${(cur.gmv/10000).toFixed(1)}억원</b><span class="small mute">매칭 확정 금액 합계</span></div>
+      <div class="kpi"><span>유료 전환 후 예상 수수료</span><b>${won(cur.gmv*10000*BILL.rate/100)}</b><span class="small mute">거래액 × ${BILL.rate}% (가정) · 지금은 무료</span></div>
+      <div class="kpi"><span>지금 출동 가능</span><b>${C.filter(c=>c.avail).length} / ${C.length}곳</b><span class="small mute">야간 당번 ${C.filter(nightOn).length}곳</span></div>
+    </div>
+    <div class="panel chartbox"><div class="chhead"><h2>월별 매칭 확정</h2><span class="small mute">최근 6개월 · 이번 달은 ${day}일까지 · 시연 데이터</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 매칭 확정 건수 막대 그래프" class="mchart"><line x1="0" x2="${W}" y1="${H-24}" y2="${H-24}" class="base"/>${bars}</svg>
+      <details class="small"><summary>표로 보기</summary><div class="tblwrap"><table class="adm num"><thead><tr><th>월</th><th>요청</th><th>매칭</th><th>매칭률</th><th class="r">거래액</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${m.ym}</td><td>${m.req}</td><td>${m.match}</td><td>${pct(m.match,m.req)}%</td><td class="r">${man(m.gmv)}</td></tr>`).join('')}</tbody></table></div></details></div>
+    <h2>지역별 수요와 공급</h2><p class="small mute">이번 달 요청 수를 그 지역에서 활동하는 검증 파트너 수로 나눈 값이에요. 파트너 1곳당 요청이 12건을 넘으면 '부족', 7건을 넘으면 '주의'로 표시해요.${short.length?` 지금 <b>${short.map(r=>r.sd).join(', ')}</b> 지역은 파트너 모집이 필요해요.`:''}</p>
+    <ul class="slist rgl num">${rg.map(r=>`<li><div><b>${r.sd}</b><span class="small mute">요청 ${r.req}건 · 파트너 ${r.ps}곳 (출동 가능 ${r.av} · 야간 당번 ${r.night})</span></div><div class="sr"><span class="small">파트너당 <b>${r.ps?r.ratio.toFixed(1):'-'}</b>건</span><span class="chip st-${r.st[0]}">${r.st[0]==='good'?'●':r.st[0]==='warning'?'▲':'■'} ${r.st[1]}</span></div></li>`).join('')}</ul>`;
+}
+
+/* 수수료 청구 · 미납 */
+const BILL={rate:5,day:5,due:14,month:'2027.11'};
+const BSTEP=[[1,'1단계 · 납부 안내','알림톡·이메일로 청구서를 다시 보내요.'],[7,'2단계 · 독촉','담당자가 전화하고 독촉 알림을 보내요.'],[15,'3단계 · 신규 제안 제한','미납이 풀릴 때까지 새 요청에 제안할 수 없어요. 진행 중인 장례는 그대로 해요.'],[30,'4단계 · 계약 해지 검토','운영정책에 따라 소명 기회를 준 뒤 해지를 검토해요.']];
+const bstep=d=>[...BSTEP].reverse().find(s=>d>=s[0]);
+const INV=C.filter(c=>!c.isNew).map(c=>{const n=3+(c.id*7)%9, amt=n*(180+(c.id*13%10)*20), od=c.id===9?17:c.id===13?9:c.id===16?33:c.id===24?2:0;
+  return {cid:c.id,n,amt,status:od?'미납':c.id%3===0?'자동이체 예정':'납부 완료',od,sent:od?1:0}});
+C.forEach(c=>{c.pay=c.id%3===0?{m:'계좌 자동이체',v:'국민 ****-12'}:c.id%3===1?{m:'카드 자동결제',v:'신한 ****-4410'}:null; c.taxMail=`tax${c.id}@example.com`});
+CID[9].billHold=true;
+const invFee=i=>Math.round(i.amt*10000*BILL.rate/100);
+function vBilling(){
+  const sum=a=>a.reduce((s,i)=>s+invFee(i),0), un=INV.filter(i=>i.status==='미납');
+  return `<h1 style="font-size:clamp(22px,3vw,28px)">수수료 청구</h1>
+    <div class="panel freebox"><b>지금은 무료 기간(${fmtD(FREE_END)}까지)이라 실제 청구액은 0원이에요.</b><p class="small mute">아래는 유료 전환 첫 달(${BILL.month.replace('.','년 ')}월) 운영 모습을 미리 보여 주는 시연 데이터예요. 수수료율은 정해지지 않은 가정값이고, 바꾸면 바로 다시 계산돼요.</p></div>
+    <form class="panel billset" id="billForm"><div><label class="small" for="billRate">수수료율 (%)</label><input class="txt num" id="billRate" type="number" min="0" max="30" step="0.5" value="${BILL.rate}"></div>
+      <div><span class="small">청구일</span><b class="num">매월 ${BILL.day}일 (세금계산서 함께 발행)</b></div><div><span class="small">납부 기한</span><b class="num">청구 후 ${BILL.due}일</b></div><div><button class="btn sm" type="submit">적용</button></div></form>
+    <div class="kpis num"><div class="kpi"><span>청구 합계 (${INV.length}곳)</span><b>${won(sum(INV))}</b></div><div class="kpi"><span>납부 완료</span><b>${won(sum(INV.filter(i=>i.status==='납부 완료')))}</b></div><div class="kpi"><span>자동이체 예정</span><b>${won(sum(INV.filter(i=>i.status==='자동이체 예정')))}</b></div><div class="kpi alert"><span>미납 (${un.length}곳)</span><b>${won(sum(un))}</b></div></div>
+    <h2>미납 관리</h2><ol class="bsteps small">${BSTEP.map(s=>`<li><b>${s[1]}</b><span class="mute">기한 ${s[0]}일 경과 · ${s[2]}</span></li>`).join('')}</ol>
+    <ul class="slist">${un.sort((a,b)=>b.od-a.od).map(i=>{const c=CID[i.cid], s=bstep(i.od);
+      return `<li><div><b>${c.name} <span class="small mute">${c.code}</span></b><span class="small mute num">${won(invFee(i))} · 기한 ${i.od}일 경과 · 독촉 ${i.sent}회${c.pay?'':' · 자동이체 미등록'}</span></div>
+      <div class="sr"><span class="chip ${i.od>=15?'u':'w'}">${s[1]}</span>${c.billHold?'<span class="chip u">제안 제한 중</span>':''}<button class="btn sm ghost" type="button" data-billnag="${c.id}">독촉 알림</button>${i.od>=15?`<button class="btn sm ghost" type="button" data-billhold="${c.id}">${c.billHold?'제한 해제':'제안 제한'}</button>`:''}<button class="btn sm" type="button" data-billpaid="${c.id}">납부 확인</button></div></li>`}).join('')||'<li class="waiting">미납 업체가 없어요.</li>'}</ul>
+    <h2>업체별 청구 내역</h2><ul class="slist num">${INV.filter(i=>i.status!=='미납').map(i=>{const c=CID[i.cid];return `<li><div><b>${c.name}</b><span class="small mute">매칭 ${i.n}건 · 거래액 ${man(i.amt)} · ${c.pay?c.pay.m:'자동이체 미등록'}</span></div><div class="sr"><b>${won(invFee(i))}</b><span class="chip${i.status==='납부 완료'?'':' n'}">${i.status}</span></div></li>`}).join('')}</ul>`;
+}
+function pBillBox(c){
+  const i=INV.find(x=>x.cid===c.id);
+  return `<div class="panel pbill"><h2>청구·납부 설정</h2><p class="small mute">무료 기간이 끝나면 매월 ${BILL.day}일에 지난달 매칭 수수료를 청구하고 세금계산서를 함께 보내요. 자동이체를 등록해 두면 납부를 놓치지 않아요.</p>
+    ${c.billHold?`<p class="small err" style="margin:0">미납 수수료가 있어 새 요청 제안이 제한됐어요. 납부가 확인되면 바로 풀려요. (파트너 담당 1600-0000)</p>`:''}
+    <dl class="contract num"><dt>자동이체</dt><dd>${c.pay?`${c.pay.m} · ${c.pay.v}`:'등록 안 됨'}</dd><dt>세금계산서 메일</dt><dd>${esc(c.taxMail)}</dd>${i?`<dt>유료 전환 후 예상</dt><dd>${won(invFee(i))} <span class="small mute">(매칭 ${i.n}건 기준 · 수수료율 ${BILL.rate}% 가정)</span></dd>`:''}</dl>
+    <form id="payForm" class="payform"><select class="txt" id="payM" aria-label="결제 수단"><option>카드 자동결제</option><option>계좌 자동이체</option></select><input class="txt num" id="payV" placeholder="카드·계좌 뒤 4자리" inputmode="numeric" maxlength="4" aria-label="카드·계좌 뒤 4자리"><input class="txt" id="payMail" value="${esc(c.taxMail)}" aria-label="세금계산서 받을 이메일"><button class="btn sm" type="submit">${c.pay?'변경하기':'등록하기'}</button></form></div>`;
+}
+
+/* 야간 긴급 */
+const WD='일월화수목금토';
+C.forEach(c=>{c.night={on:c.id%4!==0,days:c.id%3===0?[1,3,5]:c.id%3===1?[0,1,2,3,4,5,6]:[0,2,4,6]}});
+const nightOn=c=>c.avail&&c.night&&c.night.on&&c.night.days.includes(new Date().getDay());
+const DUTY={name:'박상담',tel:'내선 201',hours:'22:00 ~ 다음 날 06:00'};
+function escOf(r){
+  const el=Math.floor(sinceMin(r)), ns=C.filter(c=>covers(c,r.sido)&&c.avail).length, ars=C.filter(c=>covers(c,r.sido)&&nightOn(c)).length;
+  if(r.offers.length) return ['ok',`제안 ${r.offers.length}건 도착`];
+  if(r.assigned) return ['ok',`${r.assigned} 상담사가 업체를 직접 찾는 중`];
+  if(el>=30) return ['u','당직 상담사 연결 필요'];
+  if(el>=10) return ['w',`자동 전화(ARS) 발신 · 야간 당번 ${ars}곳`];
+  return ['n',`지역 파트너 ${ns}곳에 알림 보냄`];
+}
+function custEsc(r){
+  const el=Math.floor(sinceMin(r)), ns=C.filter(c=>covers(c,r.sido)&&c.avail).length;
+  const st=[[0,`근처 검증 파트너 ${ns}곳에 알림을 보냈어요`,'요청을 올리자마자 보내요.'],[10,'응답이 없는 업체에 자동으로 전화하고 있어요','야간 당번 업체에 먼저 연결해요.'],[30,'24시간 당직 상담사가 직접 업체를 찾고 있어요','찾는 대로 고객님께 전화로 알려 드려요.']];
+  return `<div class="panel escbox"><b>지금 이렇게 업체를 찾고 있어요</b><ol class="esc">${st.map(([m,t,d])=>`<li class="${el>=m||(m===30&&r.assigned)?'on':''}"><span class="small num">${m?m+'분':'접수'}</span><div><b class="small">${t}</b><span class="small mute">${d}</span></div></li>`).join('')}</ol>
+    <p class="small mute" style="margin:0">급하시면 24시간 고객센터 <b class="num">1600-0000</b>으로 바로 전화 주세요.</p></div>`;
+}
+function nightPanel(c){
+  return `<div class="panel"><h2>야간 출동 설정</h2><p class="small mute">밤 10시부터 다음 날 아침 6시까지 긴급 요청에 응답할 수 있는 날을 정해 주세요. 당번인 날에는 10분 안에 제안이 없을 때 자동 전화(ARS)가 먼저 가요.</p>
+    <label class="check"><input type="checkbox" id="nOn"${c.night.on?' checked':''}> <span>야간 긴급 출동 가능</span></label>
+    <div class="wdays" role="group" aria-label="야간 당번 요일">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="nd" value="${d}"${c.night.days.includes(d)?' checked':''}><span>${WD[d]}</span></label>`).join('')}</div>
+    <div><button class="btn sm" type="button" data-nightsave>저장</button></div></div>`;
+}
+function dutyPanel(){
+  const rg=Object.keys(SIDO).map(sd=>[sd,C.filter(c=>covers(c,sd)&&nightOn(c)).length]);
+  return `<h2 style="margin-top:22px">오늘 밤 당직</h2><div class="panel duty"><p class="small" style="margin:0"><b>당직 상담사 ${DUTY.name}</b> <span class="mute">(${DUTY.tel} · ${DUTY.hours})</span></p>
+    <p class="small mute" style="margin:0">긴급 요청 대응 순서: 접수 즉시 지역 파트너 알림 → 10분 무응답 시 야간 당번 업체에 자동 전화(ARS) → 30분 무응답 시 당직 상담사가 직접 업체를 찾고 고객에게 전화</p>
+    <div class="cchips">${rg.map(([sd,n])=>`<span class="chip${n?'':' u'}">${sd} ${n?`당번 ${n}곳`:'당번 없음'}</span>`).join('')}</div></div>`;
+}
+
+/* 장례 후 할 일 */
+const AFTER={date:null,done:new Set()};
+const addM=(d,m)=>new Date(d.getFullYear(),d.getMonth()+m,d.getDate()), eom=(d,m)=>new Date(d.getFullYear(),d.getMonth()+1+m,0);
+const AITEMS=[
+ ['cert','사망진단서(시체검안서) 여러 부 받기',null,'병원','사망신고·보험·은행 등에 원본이 필요해요. 5~10부 받아 두면 편해요.'],
+ ['report','사망신고',d=>addM(d,1),'가까운 시·구·읍·면·동 주민센터','사망 사실을 안 날부터 1개월 안에 해야 해요. 늦으면 과태료가 나올 수 있어요.'],
+ ['safe','안심상속 원스톱 서비스 신청',d=>eom(d,12),'주민센터(사망신고 때 함께) 또는 정부24','고인의 금융·토지·자동차·세금·연금 내역을 한 번에 조회해요.'],
+ ['renounce','상속 포기·한정승인 결정',d=>addM(d,3),'가정법원','빚이 재산보다 많을 수 있다면 조회 결과를 보고 기한 안에 결정해야 해요.'],
+ ['phone','휴대폰·공과금·구독 해지 또는 명의 변경',null,'각 통신사·기관','자동이체가 계속 빠져나가지 않게 확인해 주세요.'],
+ ['insurance','생명보험금 청구',d=>addM(d,36),'각 보험사','청구 기한이 지나면 받을 수 없어요.'],
+ ['tax','상속세 신고·납부',d=>eom(d,6),'관할 세무서 또는 홈택스','신고할 재산이 없더라도 세무서나 세무사에게 확인해 두면 좋아요.'],
+ ['house','상속 부동산 등기·취득세 신고',d=>eom(d,6),'관할 시·군·구청, 등기소','부동산이 있는 경우에만 해당돼요.'],
+ ['car','자동차 상속 이전등록',d=>eom(d,6),'차량등록사업소','기한이 지나면 과태료가 붙을 수 있어요.'],
+ ['pension','유족연금·사망일시금 청구',d=>addM(d,60),'국민연금공단 (1355)','고인이 국민연금 가입자였다면 해당돼요.'],
+];
+function afterBase(){
+  if(AFTER.date) return AFTER.date;
+  const r=user&&myList().find(x=>x.offers.some(o=>o.status==='matched')); if(r&&r.date){const [y,m,d]=r.date.split('.').map(Number); return new Date(y,m-1,d)}
+  const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate());
+}
+function vAfter(){
+  const b=afterBase(), now=new Date(), iso=`${b.getFullYear()}-${String(b.getMonth()+1).padStart(2,'0')}-${String(b.getDate()).padStart(2,'0')}`, n=AITEMS.filter(a=>AFTER.done.has(a[0])).length;
+  return `${user?myHead('after'):''}<section class="blk afterp"><div class="sechead"><div><span class="eyebrow">장례 후 안내</span><h1 style="font-size:clamp(22px,3vw,28px)">장례 후 할 일</h1></div></div>
+    <p class="small mute">장례를 마친 뒤 유족이 챙겨야 할 행정 절차와 기한이에요. 돌아가신 날을 넣으면 기한을 날짜로 계산해 드려요.</p>
+    <div class="panel afhead"><div><label class="small" for="afDate">돌아가신 날</label><input class="txt num" type="date" id="afDate" value="${iso}"></div>
+      <div class="afprog"><span class="small">진행 <b class="num">${n} / ${AITEMS.length}</b></span><div class="afbar"><i style="width:${Math.round(n/AITEMS.length*100)}%"></i></div></div></div>
+    <ul class="aflist">${AITEMS.map(([k,t,f,w,d])=>{const due=f?f(b):null, left=due?Math.ceil((due-now)/864e5):null, ok=AFTER.done.has(k);
+      const chip=ok?'<span class="chip">완료</span>':due?(left<0?'<span class="chip u">기한 지남</span>':left<=14?`<span class="chip w">D-${left}</span>`:`<span class="chip n">${fmtD(due)}까지</span>`):'<span class="chip n">가능한 빨리</span>';
+      return `<li class="${ok?'done':''}"><label class="check"><input type="checkbox" data-afdone="${k}"${ok?' checked':''}> <span><b>${t}</b></span></label>${chip}<p class="small mute">${d} <span>· ${w}</span></p></li>`}).join('')}</ul>
+    ${user?`<label class="check panel"><input type="checkbox" id="afNoti"${user.cons&&user.cons.mkt?' checked':''}> <span><b>기한 7일 전에 알림톡으로 알려 주세요</b> <span class="small mute">(사후 행정 안내 알림 동의 · 언제든 끌 수 있어요)</span></span></label>`:'<p class="small"><button type="button" class="linkbtn" data-login>로그인</button>하면 체크한 내용이 저장되고 기한 알림을 받을 수 있어요.</p>'}
+    <p class="small mute">기한은 일반적인 기준이에요. 상황에 따라 달라질 수 있으니 정확한 내용은 각 기관이나 전문가에게 확인해 주세요.</p></section>`;
+}
+
 function route(){
   let h=location.hash.slice(1)||(role==='customer'?'home':role==='admin'?'admin':'pdash');
   if(h==='plogin'&&role==='partner'&&pAuth) h='pdash';
@@ -3021,7 +3222,7 @@ function route(){
   else if(h==='my') html=vMyList();
   else if(h==='mynoti') html=vMyNoti();
   else if(h==='myacct') html=vMyAcct();
-  else html=({admin:vAdmin,urgent:vUrgent,perf:vPerf,prices:vPrices,home:vHome,partners:vPartners,request:vRequest,my:vMy,board:vBoard,ptalk:vPtalk,ranking:vRanking,join:vJoin,plogin:vPLogin,alogin:vALogin,appstatus:vAppStatus,pdash:vPDash,psettle:vPSettle,pinfo:vPInfo}[h]||vHome)();
+  else html=({admin:vAdmin,urgent:vUrgent,perf:vPerf,prices:vPrices,home:vHome,partners:vPartners,request:vRequest,my:vMy,board:vBoard,ptalk:vPtalk,ranking:vRanking,join:vJoin,plogin:vPLogin,alogin:vALogin,appstatus:vAppStatus,after:vAfter,pdash:vPDash,psettle:vPSettle,pinfo:vPInfo}[h]||vHome)();
   const keep=h===route.last; route.last=h;
   app.innerHTML=html; renderNav();
   if(h==='request'){updateFloor(); if(pendingAI){const q=pendingAI; pendingAI=null; $('#aiText').value=q; $('#aiBtn').click();}}
@@ -3110,7 +3311,11 @@ document.addEventListener('click',e=>{
     const {d:nd,got,ask}=aiParse(txt); const memo=$('#memo').value||txt; draft={...nd,memo};
     route(); $('#aiText').value=txt; const out=$('#aiOut'); out.hidden=false;
     out.innerHTML=`<b>이렇게 정리했어요.</b> ${got.map(esc).join(', ')||'인식한 조건이 없어요'}${ask.length?`<br><span class="mute">아래에서 직접 골라 주세요: ${ask.join(', ')}</span>`:''}`; return}
-  if(d.propose){proposeModal(+d.propose);return}
+  if(d.propose){if(partner.billHold){toast('미납 수수료가 있어 새 요청 제안이 제한됐어요. 정산·수수료에서 확인해 주세요.');return} proposeModal(+d.propose);return}
+  if(d.billnag){const i=INV.find(x=>x.cid===+d.billnag), c=CID[i.cid]; i.sent++; alog(`수수료 독촉 알림 · ${c.name}`); toast(`${c.name}에 독촉 알림톡과 이메일을 보냈어요. (${i.sent}회째)`); route(); return}
+  if(d.billhold){const c=CID[+d.billhold]; c.billHold=!c.billHold; alog(`${c.billHold?'제안 제한':'제안 제한 해제'} · ${c.name} (수수료 미납)`); toast(c.billHold?`${c.name}의 신규 제안을 제한했어요. 진행 중인 장례는 그대로예요.`:`${c.name}의 제안 제한을 풀었어요.`); route(); return}
+  if(d.billpaid){const i=INV.find(x=>x.cid===+d.billpaid), c=CID[i.cid]; i.status='납부 완료'; i.od=0; c.billHold=false; alog(`수수료 납부 확인 · ${c.name}`); toast(`${c.name} 납부를 확인했어요. 제안 제한도 풀렸어요.`); route(); return}
+  if(t.hasAttribute('data-nightsave')){const c=partner; c.night={on:$('#nOn').checked,days:[...document.querySelectorAll('input[name="nd"]:checked')].map(x=>+x.value)}; toast(c.night.on?`야간 출동을 저장했어요. 당번 요일: ${[1,2,3,4,5,6,0].filter(x=>c.night.days.includes(x)).map(x=>WD[x]).join('·')||'없음'}`:'야간 출동을 껐어요.'); route(); return}
   if(d.bf){boardFilter=d.bf;route();return}
   if(d.call){call050(allOffers().find(o=>o.id===+d.call));return}
   if(d.match){confirmMatch(allOffers().find(o=>o.id===+d.match));return}
@@ -3157,6 +3362,9 @@ document.addEventListener('click',e=>{
     o.price=v; o.adj=v-o.base; o.msgs.push({from:'sys',text:`업체가 제안 금액을 ${man(v)}으로 변경했어요.`}); route(); return}
 });
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.afdone){const k=e.target.dataset.afdone; e.target.checked?AFTER.done.add(k):AFTER.done.delete(k); route(); return}
+  if(e.target.id==='afDate'){const v=e.target.value; if(v){const [y,m,d]=v.split('-').map(Number); AFTER.date=new Date(y,m-1,d)} route(); return}
+  if(e.target.id==='afNoti'&&user){user.cons=user.cons||{}; user.cons.mkt=e.target.checked; toast(e.target.checked?'기한 7일 전에 알림톡으로 알려 드릴게요.':'기한 알림을 껐어요.'); return}
   if(e.target.dataset&&e.target.dataset.srole){const a=STAFFACC.find(x=>x.id===e.target.dataset.srole); a.role=e.target.value; alog(`직원 ${a.name} 권한 → ${AROLE[a.role].name}`); toast(`${a.name}님의 권한을 ${AROLE[a.role].name}(으)로 바꿨어요.`); route(); return}
   if(e.target.dataset&&e.target.dataset.nset){NSET[e.target.dataset.nset]=e.target.checked; toast('알림 설정을 저장했어요.'); return}
   if(e.target.id==='bfSido'){boardFilter=e.target.value||'전체';route();return}
@@ -3194,6 +3402,8 @@ document.addEventListener('submit',e=>{
     submitUrgent(); return}
   if(e.target.id==='appLookForm'){e.preventDefault(); const no=$('#alNo').value.trim().toUpperCase(), tel=$('#alTel').value.replace(/[^0-9]/g,''), a=APPREC.find(x=>x.no===no&&x.tel.replace(/[^0-9]/g,'')===tel), er=$('#alkErr');
     if(!a){er.hidden=false; er.textContent='신청 번호나 연락처가 맞지 않아요. 다시 확인해 주세요.'; return} appView=a; route(); return}
+  if(e.target.id==='billForm'){e.preventDefault(); const v=Math.min(30,Math.max(0,+$('#billRate').value||0)); BILL.rate=v; alog(`수수료율(가정) 변경 → ${v}%`); toast(`수수료율 ${v}%로 다시 계산했어요.`); route(); return}
+  if(e.target.id==='payForm'){e.preventDefault(); const v=$('#payV').value.replace(/[^0-9]/g,''); if(v.length!==4){toast('카드·계좌 뒤 4자리를 적어 주세요.');return} const m=$('#payM').value; partner.pay={m,v:`****-${v}`}; partner.taxMail=$('#payMail').value.trim()||partner.taxMail; toast(`${m}을 등록했어요. 무료 기간이 끝난 뒤 첫 청구부터 자동으로 납부돼요.`); route(); return}
   if(e.target.id==='memForm'){e.preventDefault(); memQ=$('#mq').value; route(); return}
   if(e.target.id==='ploginForm'){e.preventDefault(); pLogin(); return}
   if(e.target.id==='aloginForm'){e.preventDefault(); aLogin(); return}
