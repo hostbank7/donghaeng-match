@@ -5,6 +5,7 @@ import { Badge, Card, Loading, PageHeader } from "@/components/ui";
 import { boothSummary, formatEventPeriod, quotaUsage } from "@/lib/domain/rules";
 import type { Database, MarketEvent } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
+import { routes } from "@/lib/routes";
 
 export default function AdminDashboard() {
   const db = useDb();
@@ -43,7 +44,7 @@ export default function AdminDashboard() {
         <Stat label="진행 행사" value={events.filter((e) => e.status === "OPEN").length} unit="곳" />
         <Stat label="전체 부스" value={totals.total} unit="개" />
         <Stat label="입점 확정" value={totals.confirmed} tone="text-indigo-600" />
-        <Stat label="승인 대기" value={pendingTotal} tone="text-amber-600" href="/admin/applications?status=PENDING" />
+        <Stat label="승인 대기" value={pendingTotal} tone="text-amber-600" href={routes.adminApplications(undefined, "PENDING")} />
         <Stat label="잔여 부스" value={totals.available} tone="text-emerald-600" />
       </div>
 
@@ -156,12 +157,12 @@ function EventSummaryCard({ db, event }: { db: Database; event: MarketEvent }) {
         </div>
       )}
       <div className="mt-4 flex flex-wrap gap-2 border-t pt-3 text-xs font-semibold">
-        <Link href={`/admin/applications?event=${event.id}`} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-800 hover:bg-amber-100">
+        <Link href={routes.adminApplications(event.id)} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-800 hover:bg-amber-100">
           신청 관리{pending ? ` (${pending})` : ""}
         </Link>
-        <Link href={`/admin/events/${event.id}`} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">도면·쿼터</Link>
-        <Link href={`/admin/recruit?event=${event.id}`} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">공석 안내</Link>
-        <Link href={`/admin/events/${event.id}/print`} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">배치표</Link>
+        <Link href={routes.adminEditEvent(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">도면·쿼터</Link>
+        <Link href={routes.adminRecruit(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">공석 안내</Link>
+        <Link href={routes.adminPrint(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">배치표</Link>
       </div>
     </Card>
   );

@@ -7,7 +7,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "마켓메이트 — 프리마켓·푸드트럭 입점 신청",
   description: "여러 지역 프리마켓·푸드트럭 행사의 입점 신청과 부스 배정을 한 곳에서",
-  manifest: "/manifest.webmanifest",
+  // 하위 경로(GitHub Pages 등)에 올려도 매니페스트를 찾도록 basePath를 붙임
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
   appleWebApp: { capable: true, title: "마켓메이트", statusBarStyle: "default" },
 };
 

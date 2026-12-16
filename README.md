@@ -27,3 +27,6 @@
 ## 마켓메이트 (별도 프로젝트)
 
 [`market/`](market/README.md) 폴더에는 프리마켓·푸드트럭 입점 신청과 부스 배정 플랫폼의 Next.js MVP가 있습니다. 위 시연 사이트와는 별개입니다.
+
+- 시연 주소: https://hostbank7.github.io/donghaeng-match/marketmate/
+- `marketmate/` 폴더는 `market/`에서 `npm run build:pages`로 만든 빌드 결과입니다. 직접 고치지 마세요.

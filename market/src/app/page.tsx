@@ -17,6 +17,7 @@ import type { Database, MarketEvent } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { today } from "@/lib/services";
+import { routes } from "@/lib/routes";
 
 const dday = (date: string) => {
   const diff = Math.round((new Date(`${date}T00:00:00`).getTime() - new Date(`${today()}T00:00:00`).getTime()) / 86400000);
@@ -123,7 +124,7 @@ function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; 
 
   return (
     <Link
-      href={`/events/${event.id}`}
+      href={routes.event(event.id)}
       className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2">

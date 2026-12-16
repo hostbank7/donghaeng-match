@@ -12,7 +12,11 @@ npm run dev        # http://localhost:3000
 npm test           # 규칙 + 로컬 저장소 시나리오 테스트 (vitest)
 npm run test:db    # Supabase 저장소 통합 테스트 (로컬 PostgreSQL 필요, 아래 참고)
 npm run build && npm start
+npm run build:pages  # GitHub Pages용 정적 사이트 → 저장소 루트 marketmate/
 ```
+
+- 시연 사이트: https://hostbank7.github.io/donghaeng-match/marketmate/ (`main`에 `marketmate/`가 반영되면 열림)
+- 정적 호스팅에서도 새로 만든 행사가 열리도록 행사 화면은 `?id=`로 행사를 고릅니다 (`/event?id=e1`, `/admin/events/edit?id=e1`, `/admin/events/print?id=e1`). 주소는 `src/lib/routes.ts`에 모여 있습니다.
 
 - 로그인 대신 상단 **시연 계정 선택**으로 셀러/운영자를 바꿉니다. `↺ 초기화`는 샘플 데이터로 되돌립니다.
 - 저장소는 환경변수로 고릅니다.
@@ -92,12 +96,12 @@ src/
 | 경로 | 화면 |
 |---|---|
 | `/` | 셀러: 통합 행사 공지 보드 |
-| `/events/[id]` | 셀러: 부스 배치도 + 신청서 |
+| `/event?id=` | 셀러: 부스 배치도 + 신청서 |
 | `/my` | 셀러: 내 신청 현황 · 패널티 안내 |
 | `/admin` | 관리자: 다지점 통합 관제 |
 | `/admin/applications` | 관리자: 승인/반려 · 부스 재배정 · 확정 취소 · 노쇼 기록 |
-| `/admin/events`, `/new`, `/[id]` | 관리자: 행사 등록 · 도면 부스 에디터 · 업종 쿼터 |
-| `/admin/events/[id]/print` | 관리자: 현장 배치표 (인쇄) |
+| `/admin/events`, `/new`, `/edit?id=` | 관리자: 행사 등록 · 도면 부스 에디터 · 업종 쿼터 |
+| `/admin/events/print?id=` | 관리자: 현장 배치표 (인쇄) |
 | `/admin/recruit` | 관리자: 공석 모집 안내 생성기 |
 | `/admin/sellers` | 관리자: 경고/노쇼/입점 제한 |
 

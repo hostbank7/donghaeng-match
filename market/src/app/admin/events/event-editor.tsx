@@ -9,6 +9,7 @@ import { Badge, Button, Card, ErrorList, Field, inputCls, PageHeader, errorText,
 import { activeApplicationForBooth, quotaUsage, ZONE_LABEL } from "@/lib/domain/rules";
 import type { Booth, Database, MarketEvent, SampleFloorPlan, ZoneType } from "@/lib/domain/types";
 import { deleteEvent, newId, saveEvent, today, uploadFloorPlan, validateEventDraft } from "@/lib/services";
+import { routes } from "@/lib/routes";
 
 const SIZE: Record<ZoneType, { w: number; h: number }> = {
   FOOD_TRUCK: { w: 12, h: 14 },
@@ -123,7 +124,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
       await saveEvent(draft, booths);
       toast(isNew ? "새 행사를 등록했습니다." : "저장했습니다.");
       setErrors([]);
-      if (isNew) router.replace(`/admin/events/${draft.id}`);
+      if (isNew) router.replace(routes.adminEditEvent(draft.id));
     } catch (err) {
       setErrors(errorText(err).split("\n"));
     } finally {
@@ -143,7 +144,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
           <>
             {!isNew && (
               <>
-                <Link href={`/events/${ev.id}`} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700">
+                <Link href={routes.event(ev.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700">
                   셀러 화면 보기
                 </Link>
                 <Button

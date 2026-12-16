@@ -12,6 +12,7 @@ import {
   today,
   WARNING_RESTRICT_THRESHOLD,
 } from "@/lib/services";
+import { routes } from "@/lib/routes";
 
 export default function MyPage() {
   const db = useDb();
@@ -76,7 +77,7 @@ export default function MyPage() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={a.status} />
-                      <Link href={`/events/${a.eventId}`} className="font-bold hover:text-orange-700">
+                      <Link href={routes.event(a.eventId)} className="font-bold hover:text-orange-700">
                         {e?.name ?? "삭제된 행사"}
                       </Link>
                     </div>
