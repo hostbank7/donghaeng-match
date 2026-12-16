@@ -1,0 +1,165 @@
+/**
+ * 메모리 스냅샷(Database)에 직접 적용하는 명령들 — 로컬 저장소 구현용.
+ * Supabase 구현에서는 같은 규칙을 DB 함수(supabase/migrations)가 수행합니다.
+ */
+import { DomainError, fail } from "../domain/errors";
+import { NO_SHOW_RESTRICT_THRESHOLD, PENALTY_LABEL, RESTRICT_DAYS, WARNING_RESTRICT_THRESHOLD } from "../domain/policy";
+import {
+  checkApprove,
+  checkEligibility,
+  checkReassign,
+  getCategory,
+  getSeller,
+  isActive,
+  validateForm,
+} from "../domain/rules";
+import type { Application, Booth, Database, MarketEvent, PenaltyType, Seller } from "../domain/types";
+import { addDays, newId, nowIso } from "../util";
+import type { SubmitApplicationInput } from "./repository";
+
+function findApp(db: Database, id: string) {
+  const app = db.applications.find((a) => a.id === id);
+  if (!app) throw new DomainError(["신청 내역을 찾을 수 없습니다."]);
+  return app;
+}
+
+export function submitApplication(db: Database, input: SubmitApplicationInput, today: string): Application {
+  fail(validateForm(input.form, getCategory(db, input.categoryId)));
+  fail(
+    checkEligibility(db, {
+      sellerId: input.sellerId,
+      eventId: input.eventId,
+      categoryId: input.categoryId,
+      boothId: input.boothId,
+      today,
+    }).map((v) => v.message),
+  );
+  const app: Application = {
+    id: newId("a"),
+    eventId: input.eventId,
+    boothId: input.boothId,
+    sellerId: input.sellerId,
+    categoryId: input.categoryId,
+    businessName: input.form.businessName.trim(),
+    menus: input.form.menus.map((m) => m.trim()).filter(Boolean),
+    vehicleMemo: input.form.vehicleMemo?.trim() || undefined,
+    docs: input.form.docs,
+    status: "PENDING",
+    createdAt: nowIso(),
+  };
+  db.applications.push(app);
+  return app;
+}
+
+export function cancelMyApplication(db: Database, appId: string, sellerId: string) {
+  const app = findApp(db, appId);
+  fail(app.sellerId !== sellerId ? ["본인 신청만 취소할 수 있습니다."] : []);
+  fail(app.status !== "PENDING" ? ["대기 중인 신청만 직접 취소할 수 있습니다. 확정 건은 운영팀에 문의해 주세요."] : []);
+  Object.assign(app, { status: "CANCELLED", decidedAt: nowIso() } satisfies Partial<Application>);
+}
+
+export function approveApplication(db: Database, appId: string, adminMemo?: string) {
+  const app = findApp(db, appId);
+  fail(checkApprove(db, app));
+  Object.assign(app, { status: "APPROVED", decidedAt: nowIso(), adminMemo: adminMemo || app.adminMemo });
+}
+
+export function rejectApplication(db: Database, appId: string, reason: string) {
+  const app = findApp(db, appId);
+  fail(app.status !== "PENDING" ? ["대기 중인 신청만 반려할 수 있습니다."] : []);
+  fail(!reason.trim() ? ["반려 사유를 입력해 주세요."] : []);
+  Object.assign(app, { status: "REJECTED", rejectReason: reason.trim(), decidedAt: nowIso() });
+}
+
+export function cancelApplication(db: Database, appId: string, reason: string) {
+  const app = findApp(db, appId);
+  fail(!isActive(app) ? ["대기/확정 상태의 신청만 취소할 수 있습니다."] : []);
+  Object.assign(app, { status: "CANCELLED", rejectReason: reason.trim() || "운영팀 취소", decidedAt: nowIso() });
+}
+
+export function reassignBooth(db: Database, appId: string, boothId: string) {
+  const app = findApp(db, appId);
+  fail(checkReassign(db, app, boothId));
+  app.boothId = boothId;
+}
+
+export function validateEventDraft(db: Database, event: MarketEvent, booths: Booth[]): string[] {
+  const errors: string[] = [];
+  if (!event.name.trim()) errors.push("행사명을 입력해 주세요.");
+  if (!event.venue.trim()) errors.push("장소를 입력해 주세요.");
+  if (!event.startDate || !event.endDate) errors.push("행사 날짜를 입력해 주세요.");
+  else if (event.endDate < event.startDate) errors.push("종료일이 시작일보다 빠릅니다.");
+  if (event.applyDeadline && event.startDate && event.applyDeadline > event.startDate)
+    errors.push("신청 마감일은 행사 시작일 이전이어야 합니다.");
+  if (event.quotas.length === 0) errors.push("업종 쿼터를 1개 이상 설정해 주세요.");
+  if (event.quotas.some((q) => q.maxTeams < 1)) errors.push("업종별 최대 팀 수는 1 이상이어야 합니다.");
+
+  const nums = booths.map((b) => b.number.trim());
+  const dup = nums.filter((n, i) => n && nums.indexOf(n) !== i);
+  if (nums.some((n) => !n)) errors.push("부스 번호가 비어 있는 부스가 있습니다.");
+  if (dup.length) errors.push(`부스 번호가 중복됩니다: ${[...new Set(dup)].sort().join(", ")}`);
+
+  // 신청이 걸려 있는 부스 삭제/구역 변경 방지
+  const active = db.applications.filter((a) => a.eventId === event.id && isActive(a));
+  for (const a of active) {
+    const b = booths.find((x) => x.id === a.boothId);
+    if (!b) {
+      const old = db.booths.find((x) => x.id === a.boothId);
+      errors.push(`${old?.number ?? a.boothId} 부스에는 '${a.businessName}' 신청이 있어 삭제할 수 없습니다.`);
+    } else if (getCategory(db, a.categoryId)?.zone !== b.zone) {
+      errors.push(`${b.number} 부스는 '${a.businessName}' 신청이 있어 구역을 바꿀 수 없습니다.`);
+    }
+  }
+  return errors;
+}
+
+export function saveEvent(db: Database, event: MarketEvent, booths: Booth[]) {
+  fail(validateEventDraft(db, event, booths));
+  const i = db.events.findIndex((e) => e.id === event.id);
+  if (i >= 0) db.events[i] = event;
+  else db.events.push(event);
+  db.booths = [
+    ...db.booths.filter((b) => b.eventId !== event.id),
+    ...booths.map((b) => ({ ...b, number: b.number.trim(), eventId: event.id })),
+  ];
+}
+
+export function deleteEvent(db: Database, eventId: string) {
+  db.events = db.events.filter((e) => e.id !== eventId);
+  db.booths = db.booths.filter((b) => b.eventId !== eventId);
+  db.applications = db.applications.filter((a) => a.eventId !== eventId);
+}
+
+export function addPenalty(
+  db: Database,
+  sellerId: string,
+  type: PenaltyType,
+  memo: string,
+  eventId: string | undefined,
+  today: string,
+): Seller {
+  const s = getSeller(db, sellerId);
+  if (!s) throw new DomainError(["셀러를 찾을 수 없습니다."]);
+  const p = s.penalty;
+  const push = (t: PenaltyType, m: string) => p.history.unshift({ id: newId("p"), type: t, date: today, eventId, memo: m });
+
+  push(type, memo.trim() || `${PENALTY_LABEL[type]} 처리`);
+  if (type === "WARNING" || type === "LATE_CANCEL") p.warningCount++;
+  if (type === "NO_SHOW") p.noShowCount++;
+  if (type === "RESTRICT") {
+    p.restricted = true;
+    p.restrictedUntil = addDays(today, RESTRICT_DAYS);
+  }
+  if (type === "UNRESTRICT") {
+    p.restricted = false;
+    p.restrictedUntil = undefined;
+  }
+  // 자동 제한은 경고/노쇼를 기록할 때만 판단 (운영자의 수동 제한·해제는 그대로 존중)
+  const counts = type === "WARNING" || type === "LATE_CANCEL" || type === "NO_SHOW";
+  if (counts && !p.restricted && (p.noShowCount >= NO_SHOW_RESTRICT_THRESHOLD || p.warningCount >= WARNING_RESTRICT_THRESHOLD)) {
+    p.restricted = true;
+    p.restrictedUntil = addDays(today, RESTRICT_DAYS);
+    push("RESTRICT", `자동 제한: 노쇼 ${p.noShowCount}회 / 경고 ${p.warningCount}회 누적 (${RESTRICT_DAYS}일)`);
+  }
+  return s;
+}

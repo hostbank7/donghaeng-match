@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useDb } from "@/lib/hooks/use-db";
+import { useDb, useDbError } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
-import { resetDemoData, today } from "@/lib/services";
+import { dataSource, resetDemoData, today } from "@/lib/services";
 import { useToast } from "./ui";
 
 const SELLER_NAV = [
@@ -22,6 +22,7 @@ const ADMIN_NAV = [
 
 export function AppHeader() {
   const db = useDb();
+  const dbError = useDbError();
   const [session, setSession] = useSession();
   const pathname = usePathname();
   const router = useRouter();
@@ -102,8 +103,20 @@ export function AppHeader() {
           ))}
         </nav>
       </div>
+      {dbError && (
+        <div role="alert" className="flex flex-wrap items-center justify-center gap-2 bg-rose-600 px-4 py-2 text-center text-sm text-white">
+          데이터를 불러오지 못했습니다{dataSource === "supabase" ? " (Supabase 연결 확인)" : ""}: {dbError}
+          <button
+            className="rounded bg-white/20 px-2 py-0.5 text-xs font-semibold hover:bg-white/30"
+            onClick={() => window.dispatchEvent(new Event("market-db-retry"))}
+          >
+            다시 시도
+          </button>
+        </div>
+      )}
       <div className="bg-slate-900 px-4 py-1 text-center text-[11px] text-slate-300">
-        시연 모드 · 기준일 {today()} · 데이터는 이 브라우저(localStorage)에만 저장됩니다
+        시연 모드 · 기준일 {today()} ·{" "}
+        {dataSource === "supabase" ? "Supabase에 저장되며 다른 기기와 실시간으로 공유됩니다" : "데이터는 이 브라우저(localStorage)에만 저장됩니다"}
       </div>
     </header>
   );

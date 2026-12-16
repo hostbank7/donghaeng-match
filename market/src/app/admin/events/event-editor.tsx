@@ -8,7 +8,7 @@ import { SAMPLE_PLAN_LABEL } from "@/components/sample-plans";
 import { Badge, Button, Card, ErrorList, Field, inputCls, PageHeader, errorText, useToast } from "@/components/ui";
 import { activeApplicationForBooth, quotaUsage, ZONE_LABEL } from "@/lib/domain/rules";
 import type { Booth, Database, MarketEvent, SampleFloorPlan, ZoneType } from "@/lib/domain/types";
-import { deleteEvent, newId, saveEvent, today, validateEventDraft } from "@/lib/services";
+import { deleteEvent, newId, saveEvent, today, uploadFloorPlan, validateEventDraft } from "@/lib/services";
 
 const SIZE: Record<ZoneType, { w: number; h: number }> = {
   FOOD_TRUCK: { w: 12, h: 14 },
@@ -42,8 +42,8 @@ export function newEventDraft(): MarketEvent {
   };
 }
 
-/** 업로드 이미지를 최대 1600px JPEG로 줄여 data URL로 변환 (localStorage 용량 절약) */
-async function fileToDataUrl(file: File, max = 1600): Promise<string> {
+/** 업로드 이미지를 최대 1600px JPEG로 줄임 (저장 용량 절약) */
+async function resizeImage(file: File, max = 1600): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -60,7 +60,9 @@ async function fileToDataUrl(file: File, max = 1600): Promise<string> {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.8);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("이미지를 변환할 수 없습니다."))), "image/jpeg", 0.8),
+    );
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -242,7 +244,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
                   const f = e.target.files?.[0];
                   if (!f) return;
                   try {
-                    const url = await fileToDataUrl(f);
+                    const url = await uploadFloorPlan(ev.id, await resizeImage(f));
                     set("floorPlan", { ...ev.floorPlan, imageUrl: url });
                     toast("도면을 불러왔습니다. 저장해야 반영됩니다.");
                   } catch (err) {

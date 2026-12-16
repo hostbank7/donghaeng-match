@@ -1,34 +1,52 @@
 /**
  * 데이터 저장소 인터페이스
  * - 화면/서비스는 이 인터페이스에만 의존합니다.
- * - 지금은 LocalStorageRepository를 쓰고, 나중에 SupabaseRepository 등으로 교체하면 됩니다.
- *   (src/lib/data/index.ts 의 `repository` 한 줄만 바꾸면 됨)
+ * - 구현: LocalStorageRepository(브라우저 저장), SupabaseRepository(Postgres + RPC)
+ *   어느 쪽을 쓸지는 src/lib/data/index.ts 에서 환경변수로 정합니다.
+ * - 쓰기는 모두 "도메인 명령"입니다. 규칙 검사와 저장이 한 번에(원자적으로) 일어나야 하므로
+ *   구현체가 직접 책임집니다 (로컬: 메모리 큐 / Supabase: DB 함수 + 행 잠금).
+ * - 규칙 위반은 DomainError(messages[])로 던집니다.
  */
-import type { Application, Booth, Database, MarketEvent, Seller } from "../domain/types";
+import type { ApplicationFormInput } from "../domain/rules";
+import type { Application, Booth, Database, MarketEvent, PenaltyType, Seller } from "../domain/types";
+
+export interface SubmitApplicationInput {
+  sellerId: string;
+  eventId: string;
+  boothId: string;
+  categoryId: string;
+  form: ApplicationFormInput;
+}
 
 export interface Repository {
+  readonly kind: "local" | "supabase";
+
   /** 전체 스냅샷 (MVP 규모에서는 한 번에 읽어 규칙 함수에 넘김) */
   getSnapshot(): Promise<Database>;
   /** 데이터 변경 구독 — 반환값은 구독 해제 함수 */
   subscribe(listener: () => void): () => void;
 
-  upsertEvent(event: MarketEvent): Promise<void>;
+  // 셀러
+  submitApplication(input: SubmitApplicationInput): Promise<Application>;
+  cancelMyApplication(applicationId: string, sellerId: string): Promise<void>;
+
+  // 운영자: 신청 처리
+  approveApplication(applicationId: string, adminMemo?: string): Promise<void>;
+  rejectApplication(applicationId: string, reason: string): Promise<void>;
+  /** 대기/확정 건 취소 → 공석 */
+  cancelApplication(applicationId: string, reason: string): Promise<void>;
+  reassignBooth(applicationId: string, boothId: string): Promise<void>;
+
+  // 운영자: 행사
+  /** 행사 정보·쿼터와 부스 목록을 통째로 저장 */
+  saveEvent(event: MarketEvent, booths: Booth[]): Promise<void>;
   deleteEvent(eventId: string): Promise<void>;
-  /** 행사의 부스 목록을 통째로 교체 */
-  replaceBooths(eventId: string, booths: Booth[]): Promise<void>;
+  /** 도면 이미지를 저장하고 표시용 URL을 돌려줌 */
+  uploadFloorPlan(eventId: string, image: Blob): Promise<string>;
 
-  insertApplication(app: Application): Promise<void>;
-  updateApplication(id: string, patch: Partial<Application>): Promise<void>;
+  // 운영자: 패널티
+  addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string): Promise<Seller>;
 
-  updateSeller(id: string, patch: Partial<Seller>): Promise<void>;
-
-  /** 샘플 데이터로 초기화 */
+  /** 샘플 데이터로 초기화 (시연용) */
   reset(): Promise<void>;
-
-  /**
-   * 원자적 처리를 위한 트랜잭션.
-   * fn 안에서 최신 스냅샷을 보고 규칙 검사 → 쓰기를 수행합니다.
-   * (Supabase로 옮길 때는 RPC/DB 함수 + 유니크 제약으로 대체)
-   */
-  transaction<T>(fn: (db: Database) => T | Promise<T>): Promise<T>;
 }

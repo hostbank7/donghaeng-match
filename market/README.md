@@ -9,44 +9,97 @@
 cd market
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 핵심 규칙 테스트 (vitest)
+npm test           # 규칙 + 로컬 저장소 시나리오 테스트 (vitest)
+npm run test:db    # Supabase 저장소 통합 테스트 (로컬 PostgreSQL 필요, 아래 참고)
 npm run build && npm start
 ```
 
-- 데이터는 브라우저 **localStorage**에 저장됩니다. 상단 `↺ 초기화`를 누르면 샘플 데이터로 돌아갑니다.
-- 로그인 대신 상단 **시연 계정 선택**으로 셀러/운영자를 바꿉니다.
-- 시연 기준일은 `.env.development`의 `NEXT_PUBLIC_DEMO_TODAY=2026-12-16`로 고정되어 있습니다. 비우면 실제 오늘 날짜를 씁니다.
+- 로그인 대신 상단 **시연 계정 선택**으로 셀러/운영자를 바꿉니다. `↺ 초기화`는 샘플 데이터로 되돌립니다.
+- 저장소는 환경변수로 고릅니다.
+  - Supabase 값이 없으면 **브라우저 localStorage** (설정 없이 바로 시연)
+  - `NEXT_PUBLIC_SUPABASE_URL` + 키가 있으면 **Supabase** (여러 기기에서 같은 데이터, 실시간 반영)
+  - 화면 맨 위 검은 띠에 지금 어느 쪽을 쓰는지 표시됩니다.
+- 시연 기준일은 `.env.development`의 `NEXT_PUBLIC_DEMO_TODAY=2026-12-16`(화면)과 DB의 `app_config.demo_today`(Supabase)로 고정되어 있습니다.
+
+## Supabase 연결
+
+1. [Supabase](https://supabase.com)에서 프로젝트를 만듭니다.
+2. 스키마를 적용합니다. 둘 중 하나:
+   - **대시보드**: SQL Editor에 아래 파일을 순서대로 붙여 넣고 실행
+     1. `supabase/migrations/20261216000001_init.sql` (테이블·RPC 함수·RLS·실시간)
+     2. `supabase/migrations/20261216000002_storage.sql` (도면 이미지 버킷)
+     3. `supabase/seed.sql` (샘플 데이터)
+   - **CLI**: `npx supabase init`(기존 `supabase/` 폴더는 그대로 둠) → `npx supabase link --project-ref <프로젝트 ref>` → `npx supabase db push` → SQL Editor에서 `supabase/seed.sql` 실행
+3. `market/.env.local`을 만듭니다 (`.env.example` 참고, git에 올라가지 않음):
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<프로젝트 ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...   # 또는 NEXT_PUBLIC_SUPABASE_ANON_KEY
+   ```
+4. `npm run dev` → 화면 위 띠에 "Supabase에 저장되며…"가 보이면 연결된 것입니다.
+
+샘플 데이터(`src/lib/data/seed.ts`)를 고쳤다면 `npm run db:seed-sql`로 `supabase/seed.sql`을 다시 만드세요.
+
+### 어떻게 동작하나
+
+- **읽기**: 테이블을 SELECT 해서 앱의 `Database` 스냅샷으로 바꿉니다 (`supabase-repository.ts`, 1000행 단위 페이지 처리).
+- **쓰기**: 테이블에 직접 쓰지 않고 **DB 함수(RPC)만** 호출합니다. RLS로 테이블은 읽기만 열려 있습니다.
+  `submit_application`, `approve_application`, `reject_application`, `cancel_application`, `cancel_my_application`,
+  `reassign_booth`, `save_event`, `delete_event`, `add_penalty`, `reset_demo_data`
+- **규칙을 DB가 최종 판단**: 업종 쿼터, 1인 1일 1행사(같은 사업자번호 포함), 부스 점유, 입점 제한, 필수 서류를
+  함수 안에서 **행 잠금**과 함께 검사합니다. 여러 셀러가 동시에 신청해도 정원을 넘지 않고, 부분 유니크 인덱스가 한 번 더 막습니다.
+  화면의 TS 규칙(`domain/rules.ts`)은 미리 보여 주는 안내용입니다.
+- 규칙 위반은 `P0001` 오류로 오고, 화면에는 `DomainError` 메시지로 그대로 표시됩니다.
+- **실시간**: Realtime 구독으로 다른 브라우저(관리자/셀러)의 변경이 바로 반영됩니다.
+- **도면 이미지**: Storage `floor-plans` 공개 버킷에 올리고 URL만 저장합니다.
+
+### 운영 전 꼭 바꿀 것 (지금은 시연 설정)
+
+- `public.app_config.demo_mode = true`라서 **로그인 없이 누구나 셀러·운영자 기능을 호출할 수 있습니다.**
+  운영 전에는 Supabase Auth를 붙이고 `demo_mode`를 `false`로 바꾸세요. 그러면
+  - 운영자 함수는 JWT `app_metadata.role = 'admin'`인 사용자만,
+  - 셀러 함수는 `sellers.user_id = auth.uid()`인 본인만 호출할 수 있습니다. (`npm run test:db`가 이 동작을 검증)
+- 시연 화면은 전체 스냅샷을 읽으므로 셀러 연락처·패널티 이력도 공개 읽기입니다. 운영 시 RLS를 본인/운영자로 좁히세요.
+- `app_config.demo_today`를 `null`로 두면 한국 시간 오늘 날짜를 씁니다.
+
+### Supabase 통합 테스트 (`npm run test:db`)
+
+로컬 PostgreSQL(15 이상)에 마이그레이션을 적용하고, `anon` 역할로 RPC를 호출해 같은 시나리오를 돌립니다.
+동시 신청(같은 업종·같은 부스), 테이블 직접 쓰기 차단, 시연 모드 해제 시 권한 검사도 확인합니다.
+접속 주소는 `PG_ADMIN_URL`(기본 `postgres://postgres@127.0.0.1:54322/postgres`)로 바꿉니다.
+`scripts/local-supabase-stub.sql`은 Supabase가 기본 제공하는 역할·`auth.jwt()`만 흉내 내는 테스트용이니 실제 프로젝트에는 적용하지 마세요.
 
 ## 구조
 
 ```
+supabase/
+  migrations/…0001_init.sql     테이블 · RPC 함수(규칙 검사) · RLS · 실시간
+  migrations/…0002_storage.sql  도면 이미지 버킷
+  seed.sql                      샘플 데이터 (자동 생성)
 src/
   lib/
     domain/types.ts     데이터 모델 (MarketEvent, Booth, Application, Seller, CategoryQuota …)
-    domain/rules.ts     순수 비즈니스 규칙: 업종 쿼터, 날짜 중복, 부스 상태, 승인/재배정 검사, 공석 안내 문구
-    data/repository.ts  저장소 인터페이스 (교체 지점)
-    data/local-repository.ts  localStorage 구현
+    domain/rules.ts     순수 규칙: 업종 쿼터, 날짜 중복, 부스 상태, 승인/재배정 검사, 공석 안내 문구
+    domain/policy.ts    패널티 기준값
+    data/repository.ts  저장소 인터페이스 (도메인 명령 단위)
+    data/local-repository.ts     localStorage 구현 (+ data/commands.ts)
+    data/supabase-repository.ts  Supabase 구현 (SELECT + RPC + Realtime + Storage)
+    data/index.ts       환경변수로 구현 선택
     data/seed.ts        샘플 데이터 (행사 3곳, 부스 45개, 셀러 15명, 신청 16건)
-    services.ts         유스케이스: 신청·취소·승인·반려·재배정·행사 저장·패널티 (규칙 검사 + 저장을 한 트랜잭션으로)
-    hooks/              useDb(스냅샷 구독), useSession(시연 계정)
-  components/           도면(FloorPlan, 샘플 SVG 도면), 공통 UI, 헤더
-  app/
-    page.tsx                    셀러: 통합 행사 공지 보드
-    events/[id]                 셀러: 부스 배치도 + 신청서
-    my                          셀러: 내 신청 현황 · 패널티 안내
-    admin                       관리자: 다지점 통합 관제
-    admin/applications          관리자: 승인/반려 · 부스 재배정 · 확정 취소 · 노쇼 기록
-    admin/events, [id], new     관리자: 행사 등록 · 도면 부스 에디터 · 업종 쿼터
-    admin/events/[id]/print     관리자: 현장 배치표 (인쇄)
-    admin/recruit               관리자: 공석 모집 안내 생성기 (원클릭 복사)
-    admin/sellers               관리자: 경고/노쇼/입점 제한
+    services.ts         화면이 호출하는 진입점
+  components/, app/     화면 (아래 표)
 ```
 
-### 실제 DB로 바꾸려면
-
-`Repository` 인터페이스를 구현한 `SupabaseRepository`를 만들고 `src/lib/data/index.ts`의 한 줄만 바꿉니다.
-규칙(`domain/rules.ts`)은 저장소와 무관한 순수 함수라 서버(API Route/DB 함수)에서도 그대로 씁니다.
-동시 신청 경쟁은 DB에서 막아야 합니다. 예: `applications(booth_id) where status in ('PENDING','APPROVED')` 부분 유니크 인덱스, 쿼터 확인과 삽입을 한 트랜잭션(RPC)으로 처리.
+| 경로 | 화면 |
+|---|---|
+| `/` | 셀러: 통합 행사 공지 보드 |
+| `/events/[id]` | 셀러: 부스 배치도 + 신청서 |
+| `/my` | 셀러: 내 신청 현황 · 패널티 안내 |
+| `/admin` | 관리자: 다지점 통합 관제 |
+| `/admin/applications` | 관리자: 승인/반려 · 부스 재배정 · 확정 취소 · 노쇼 기록 |
+| `/admin/events`, `/new`, `/[id]` | 관리자: 행사 등록 · 도면 부스 에디터 · 업종 쿼터 |
+| `/admin/events/[id]/print` | 관리자: 현장 배치표 (인쇄) |
+| `/admin/recruit` | 관리자: 공석 모집 안내 생성기 |
+| `/admin/sellers` | 관리자: 경고/노쇼/입점 제한 |
 
 ## 핵심 규칙
 
@@ -56,7 +109,7 @@ src/
 | 1인 1일 1행사 | 날짜(기간)가 겹치는 다른 행사에 대기/확정 신청이 있으면 차단. **같은 사업자번호의 다른 계정**도 같은 셀러로 봄 |
 | 구역 | 푸드트럭 업종은 푸드트럭 존, 일반 업종은 일반 존 부스만 신청 가능 |
 | 흐름 | 부스 선택 → `신청 대기`(부스·쿼터 점유) → 관리자 `승인`=입점 확정 / `반려`(사유 필수)=부스·쿼터 다시 열림 |
-| 패널티 | 경고·노쇼 횟수, 입점 제한(기한). 노쇼 2회 또는 경고 3회면 자동 90일 제한 |
+| 패널티 | 경고·노쇼 횟수, 입점 제한(기한). 노쇼 2회 또는 경고 3회면 자동 90일 제한 (운영자가 해제하면 다음 경고/노쇼 전까지 유지) |
 
 ## 테스트 시나리오 (샘플 데이터 기준)
 
@@ -68,4 +121,4 @@ src/
 6. **도면 에디터**: 행사·도면 → 행사 선택 → 빈 곳 클릭으로 부스 추가, 드래그로 이동, 저장 → 셀러 화면에 바로 반영. 신청이 있는 부스는 삭제할 수 없습니다.
 7. **공석 안내/배치표**: 공석 안내에서 행사를 고르면 마감 업종을 뺀 문구가 생성되고 복사됩니다. 배치표에서 `인쇄 / PDF 저장`.
 
-자동 테스트(`npm test`)가 1~5번과 공석 문구 규칙을 검증합니다.
+`npm test`(로컬 저장소)와 `npm run test:db`(Supabase 저장소)가 같은 시나리오로 1~6번을 검증합니다.

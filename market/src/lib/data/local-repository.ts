@@ -1,15 +1,18 @@
-import type { Application, Booth, Database, MarketEvent, Seller } from "../domain/types";
-import type { Repository } from "./repository";
+import type { Booth, Database, MarketEvent, PenaltyType } from "../domain/types";
+import { today } from "../util";
+import * as cmd from "./commands";
+import type { Repository, SubmitApplicationInput } from "./repository";
 import { createSeedDatabase, DB_VERSION } from "./seed";
 
 const STORAGE_KEY = "market-booth-db";
 
 /**
- * localStorage 기반 저장소 (브라우저 전용).
+ * localStorage 기반 저장소 (브라우저 전용, 설정 없이 바로 시연할 때).
  * - 같은 브라우저의 다른 탭과도 storage 이벤트로 동기화됩니다.
- * - 서버 렌더링 중에는 메모리상의 샘플 데이터를 돌려줍니다.
+ * - 서버/테스트 환경에서는 메모리에만 보관합니다.
  */
 export class LocalStorageRepository implements Repository {
+  readonly kind = "local" as const;
   private cache: Database | null = null;
   private listeners = new Set<() => void>();
   private queue: Promise<unknown> = Promise.resolve();
@@ -28,7 +31,6 @@ export class LocalStorageRepository implements Repository {
   private read(): Database {
     if (this.cache) return this.cache;
     if (typeof window === "undefined") {
-      // 서버/테스트 환경: 메모리에만 보관
       this.cache = createSeedDatabase();
       return this.cache;
     }
@@ -55,10 +57,9 @@ export class LocalStorageRepository implements Repository {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (err) {
-        throw new Error(
-          "브라우저 저장 공간이 부족합니다. 도면 이미지 크기를 줄이거나 데이터를 초기화해 주세요.",
-          { cause: err },
-        );
+        throw new Error("브라우저 저장 공간이 부족합니다. 도면 이미지 크기를 줄이거나 데이터를 초기화해 주세요.", {
+          cause: err,
+        });
       }
     }
     if (notify) this.emit();
@@ -68,7 +69,7 @@ export class LocalStorageRepository implements Repository {
     this.listeners.forEach((l) => l());
   }
 
-  /** 수정 작업을 순서대로 실행 (동시 클릭에 따른 경쟁 상태 방지) */
+  /** 검사와 쓰기를 순서대로 실행 (동시 클릭에 따른 경쟁 상태 방지). 실패하면 아무것도 저장하지 않음 */
   private mutate<T>(fn: (db: Database) => T): Promise<T> {
     const run = this.queue.then(() => {
       const draft = structuredClone(this.read());
@@ -91,47 +92,41 @@ export class LocalStorageRepository implements Repository {
     };
   }
 
-  upsertEvent(event: MarketEvent) {
-    return this.mutate((db) => {
-      const i = db.events.findIndex((e) => e.id === event.id);
-      if (i >= 0) db.events[i] = event;
-      else db.events.push(event);
-    });
+  submitApplication(input: SubmitApplicationInput) {
+    return this.mutate((db) => cmd.submitApplication(db, input, today()));
   }
-
+  cancelMyApplication(applicationId: string, sellerId: string) {
+    return this.mutate((db) => cmd.cancelMyApplication(db, applicationId, sellerId));
+  }
+  approveApplication(applicationId: string, adminMemo?: string) {
+    return this.mutate((db) => cmd.approveApplication(db, applicationId, adminMemo));
+  }
+  rejectApplication(applicationId: string, reason: string) {
+    return this.mutate((db) => cmd.rejectApplication(db, applicationId, reason));
+  }
+  cancelApplication(applicationId: string, reason: string) {
+    return this.mutate((db) => cmd.cancelApplication(db, applicationId, reason));
+  }
+  reassignBooth(applicationId: string, boothId: string) {
+    return this.mutate((db) => cmd.reassignBooth(db, applicationId, boothId));
+  }
+  saveEvent(event: MarketEvent, booths: Booth[]) {
+    return this.mutate((db) => cmd.saveEvent(db, event, booths));
+  }
   deleteEvent(eventId: string) {
-    return this.mutate((db) => {
-      db.events = db.events.filter((e) => e.id !== eventId);
-      db.booths = db.booths.filter((b) => b.eventId !== eventId);
-      db.applications = db.applications.filter((a) => a.eventId !== eventId);
-    });
+    return this.mutate((db) => cmd.deleteEvent(db, eventId));
+  }
+  addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string) {
+    return this.mutate((db) => cmd.addPenalty(db, sellerId, type, memo, eventId, today()));
   }
 
-  replaceBooths(eventId: string, booths: Booth[]) {
-    return this.mutate((db) => {
-      db.booths = [...db.booths.filter((b) => b.eventId !== eventId), ...booths];
-    });
-  }
-
-  insertApplication(app: Application) {
-    return this.mutate((db) => {
-      db.applications.push(app);
-    });
-  }
-
-  updateApplication(id: string, patch: Partial<Application>) {
-    return this.mutate((db) => {
-      const a = db.applications.find((x) => x.id === id);
-      if (!a) throw new Error("신청 내역을 찾을 수 없습니다.");
-      Object.assign(a, patch);
-    });
-  }
-
-  updateSeller(id: string, patch: Partial<Seller>) {
-    return this.mutate((db) => {
-      const s = db.sellers.find((x) => x.id === id);
-      if (!s) throw new Error("셀러를 찾을 수 없습니다.");
-      Object.assign(s, patch);
+  /** 로컬에서는 data URL로 보관 (localStorage 용량에 주의) */
+  uploadFloorPlan(_eventId: string, image: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("이미지를 읽을 수 없습니다."));
+      reader.readAsDataURL(image);
     });
   }
 
@@ -139,17 +134,5 @@ export class LocalStorageRepository implements Repository {
     return this.mutate((db) => {
       Object.assign(db, createSeedDatabase());
     });
-  }
-
-  transaction<T>(fn: (db: Database) => T | Promise<T>): Promise<T> {
-    // 검사와 쓰기가 같은 큐 안에서 실행되도록 묶음
-    const run = this.queue.then(async () => {
-      const draft = structuredClone(this.read());
-      const result = await fn(draft);
-      this.write(draft);
-      return result;
-    });
-    this.queue = run.catch(() => undefined);
-    return run;
   }
 }

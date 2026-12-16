@@ -221,11 +221,12 @@ const sellers: Seller[] = [
       noShowCount: 2,
       restricted: true,
       restrictedUntil: "2027-02-28",
+      // 최신순
       history: [
-        { id: "p2", type: "NO_SHOW", date: "2026-10-18", memo: "부평 가을장터 무단 불참" },
-        { id: "p3", type: "WARNING", date: "2026-11-01", memo: "당일 오전 취소 통보" },
-        { id: "p4", type: "NO_SHOW", date: "2026-11-22", memo: "청라 호수공원 마켓 무단 불참" },
         { id: "p5", type: "RESTRICT", date: "2026-11-23", memo: "노쇼 2회 — 3개월 입점 제한" },
+        { id: "p4", type: "NO_SHOW", date: "2026-11-22", memo: "청라 호수공원 마켓 무단 불참" },
+        { id: "p3", type: "WARNING", date: "2026-11-01", memo: "당일 오전 취소 통보" },
+        { id: "p2", type: "NO_SHOW", date: "2026-10-18", memo: "부평 가을장터 무단 불참" },
       ],
     },
   }),
