@@ -1040,6 +1040,18 @@ tbody tr:hover td{background:var(--soft)}
 .ofoot{border-top:0;padding-top:4px;letter-spacing:.04em}
 .ofoot a{color:var(--gold-ink)}
 @media (max-width:680px){.obit{padding:36px 22px 24px}.obit .ohead h1{font-size:28px}}
+
+/* luxury polish: obituary editor */
+.obtitle{display:grid;gap:4px}
+.obhanja{font-family:var(--display)!important;letter-spacing:.5em!important;font-size:13px}
+.obsec{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:600;font-size:16px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line);position:relative}
+.obsec::before{content:"";position:absolute;left:0;top:-1px;width:44px;height:1px;background:var(--gold)}
+#obitForm .field label{letter-spacing:.02em}
+#obitForm textarea{line-height:1.7}
+.obshare{background:var(--gold-soft);border:1px solid var(--gold-line)}
+.obshare b{font-family:var(--display);font-weight:600;font-size:16px}
+#obPrev{margin-top:10px}
+#obLink,#shareLink{font-family:var(--body)!important;font-weight:400}
 </style>
 
 <header class="top">
@@ -2014,14 +2026,19 @@ function vObitEdit(r){
     return `<div class="field" style="display:grid;gap:4px"><label class="small" for="ob-${k}">${l}</label>${ta?`<textarea class="txt" id="ob-${k}" data-ob="${k}">${v}</textarea>`:`<input class="txt" id="ob-${k}" data-ob="${k}" type="${type}" value="${v}">`}</div>`};
   return `<div class="formgrid"><form class="panel" id="obitForm" style="display:grid;gap:12px">
     <a class="small" href="#myreq-${r.id}" style="text-decoration:none">← 요청 상세로</a>
-    <h1 style="font-size:clamp(22px,3vw,28px)">모바일 부고장</h1>
+    <div class="obtitle"><span class="eyebrow obhanja">訃告</span><h1 style="font-size:clamp(22px,3vw,28px)">모바일 부고장</h1></div>
     <p class="small mute">입력하는 대로 오른쪽 미리 보기에 바로 반영돼요. 저장하면 공유 링크가 만들어집니다. 개인정보가 담기니 보낼 분에게만 링크를 전해 주세요.</p>
+    <h3 class="obsec">고인과 상주</h3>
     <div class="row2">${OBF.slice(0,3).map(field).join('')}</div>
     ${field(OBF[3])}
+    <h3 class="obsec">빈소</h3>
     <div class="row2">${OBF.slice(4,6).map(field).join('')}</div>${field(OBF[6])}
-    <div class="row2">${OBF.slice(7,9).map(field).join('')}</div>${field(OBF[9])}${field(OBF[10])}${field(OBF[11])}
+    <h3 class="obsec">일정과 장지</h3>
+    <div class="row2">${OBF.slice(7,9).map(field).join('')}</div>${field(OBF[9])}
+    <h3 class="obsec">마음 전하실 곳과 인사말</h3>
+    ${field(OBF[10])}${field(OBF[11])}
     <button class="btn block" type="submit">${r.obit?'수정 내용 저장':'부고장 저장하고 링크 만들기'}</button>
-    ${r.obit?`<div class="panel" style="display:grid;gap:8px;background:var(--sunk)"><b>공유하기</b>
+    ${r.obit?`<div class="panel obshare" style="display:grid;gap:8px"><b>공유하기</b>
       <div class="money"><input class="txt" id="obLink" value="${SITE}#${obitLink(r)}" readonly aria-label="부고장 링크" style="font-size:13px;font-weight:400;text-align:left;max-width:none"><button class="btn sm" type="button" data-obcopy="link">링크 복사</button></div>
       <button class="btn sm ghost" type="button" data-obcopy="text" style="justify-self:start">문자·카톡용 문구 복사</button>
       <p class="small mute">시연 화면은 저장 서버가 없어 같은 브라우저에서만 열려요.</p></div>`:''}
