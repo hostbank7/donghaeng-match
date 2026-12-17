@@ -1,0 +1,36 @@
+# 운영체제
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 의존성 · 빌드 캐시 (market/ 하위 폴더 포함)
+node_modules/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# 로그
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# 비밀 정보 (예시 파일은 커밋)
+.env
+.env.local
+.env.*.local
+*.pem
+
+# 배포 도구
+.vercel
+
+# 주의: marketmate/_next/ 와 fonts/ 는 GitHub Pages 배포 파일이므로 무시하지 않습니다.
