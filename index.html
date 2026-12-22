@@ -1247,6 +1247,12 @@ tbody tr:hover td{background:var(--soft)}
 .whychips input:checked+span{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
 .whychips input:focus-visible+span{outline:2px solid var(--gold-ink);outline-offset:2px}
 .brokerbox{border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px}.brokerbox b{color:var(--gold-ink)}.brokerbox p{margin:0}
+.cancelline{color:var(--mute);margin:2px 0 0}.tplpick{display:grid;gap:4px}
+.tpllist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.tpllist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.tpllist .tr{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.phonehelp{margin:10px 0 0;color:var(--mute)}.phonehelp b{color:var(--gold-ink)}
+.tqform{display:grid;gap:12px}.tqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tqgrid label{display:grid;gap:4px}
+.pcbox{max-width:620px;margin:24px auto;display:grid;gap:14px}.pcsum{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;background:var(--sunk);border-radius:10px;padding:12px 14px}.pcsum dt{color:var(--mute)}.pcsum dd{margin:0}
+.pretag{display:inline-block;margin-top:4px}
 </style>
 
 <header class="top">
@@ -1426,12 +1432,12 @@ const covers=(c,sido)=>(c.cov||CAP).includes(sido);
 C.forEach(c=>{c.avail=c.id!==6; c.eta=ETA[c.id]});
 const etaOf=(c,sido)=>(c.eta&&c.eta[sido])||60;
 const PRICE=Object.fromEntries(C.map(c=>[c.id,mkPrice({1:1,2:1.05,3:0.95,4:0.92,5:0.9,6:0.97,7:0.94,8:0.9,9:0.92,10:0.88,11:0.88,12:0.86,13:0.9,14:0.86,15:0.87,16:0.93,17:0.89,18:0.87,19:0.86,20:0.9,21:0.85,22:0.88,23:0.98,24:0.93,25:0.94,26:0.96,27:1.02,28:0.92}[c.id])]));
-const CHECKS=['사업자·인허가 확인','장례지도사 자격 확인','배상책임보험 가입 확인','사무실·안치 장비 현장 실사','의전 차량 실사','대표·지도사 대면 면접','최근 이용 유족 레퍼런스 통화','추가금 0원·직거래 금지 서약'];
+const CHECKS=['사업자·인허가 확인','선불식 할부거래업 등록·선수금 보전 확인 (선불식 상조 운영 업체)','장례지도사 자격 확인','배상책임보험 가입 확인','사무실·안치 장비 현장 실사','의전 차량 실사','대표·지도사 대면 면접','최근 이용 유족 레퍼런스 통화','추가금 0원·직거래 금지 서약'];
 const recheck=v=>(+v.slice(0,4)+1)+v.slice(4,7);
 const dn=(c,show)=>show?c.name:`검증 파트너 ${c.code}`;
 const yrs=c=>{const y=2026-c.since;return y>=15?'15년 이상':y>=10?'10년 이상':y>=5?'5년 이상':'5년 미만'};
 const dirR=c=>c.dir>=10?'10명 이상':c.dir>=5?'5명 이상':'5명 미만';
-const seal=c=>`<span class="seal">호상 검증 완료</span>`;
+const seal=c=>`<span class="seal" title="입점할 때 서류·현장·면접·레퍼런스를 확인했다는 뜻이에요. 서비스 품질이나 계약 이행을 보증하지 않아요.">입점 심사 통과</span>`;
 function score(c){ if(c.isNew) return null; return Math.max(0,Math.round(c.happy*.4+c.review*.25+c.match*.15+c.speed*.1+ (c.done>=20?10:c.done/2) - c.warn*5)); }
 
 let RID=100, OID=500;
@@ -1462,7 +1468,7 @@ R[0].ref='SEOULCARE'; R[4].ref='HANULHOS'; R[3].ref='SEOULCARE';
 function addOffer(r,cid,adj,note,opts={}){
   const cp={...comp(r)}; if(opts.helpers!=null){cp.helpers=opts.helpers; cp.days=cp.helpers?Math.max(1,STAFF[r.type].days):0}
   const q=quote(cid,cp,r);
-  const o={id:++OID,rid:r.id,cid,base:q.total,adj:adj||0,price:Math.round(q.total+(adj||0)),items:q.lines,staffNote:opts.why||'',eta:opts.eta||null,note,status:'open',ago:0,msgs:[{from:'p',text:note}]};
+  const o={id:++OID,rid:r.id,cid,base:q.total,adj:adj||0,price:Math.round(q.total+(adj||0)),items:q.lines,staffNote:opts.why||'',eta:opts.eta||null,cancel:opts.cancel!=null?opts.cancel:defCancel(cid),note,status:'open',ago:0,msgs:[{from:'p',text:note}]};
   r.offers.push(o); return o;
 }
 addOffer(R[0],1,0,'자택 안치와 입관, 화장장 운구까지 단가표 그대로 진행합니다. 본당 연도 시간에 맞춰 입관 일정을 잡겠습니다.');
@@ -1477,9 +1483,9 @@ addOffer(R[3],1,0,'무빈소 해양장 진행 가능합니다. 해양장 업체 
  o.extrasReq=[{id:1,item:'해양장 선박 대기 시간 연장',amount:10,reason:'기상 악화로 출항이 2시간 늦어졌습니다.',status:'approved',at:'11.18 09:40'}];}
 let XID=10, EVID=10, HCID=10;
 const APPS=[
- {id:1,name:'새벽후불상조',area:'서울 서부',applied:'2026.11.10',steps:[true,true,false,false,false],price:mkPrice(1.02)},
- {id:2,name:'다온의전',area:'인천',applied:'2026.11.14',steps:[true,false,false,false,false],price:mkPrice(0.98)},
- {id:3,name:'정성장례',area:'경기 남부',applied:'2026.11.17',steps:[false,false,false,false,false],price:mkPrice(1.1)},
+ {id:1,name:'새벽후불상조',area:'서울 서부',applied:'2026.11.10',prepaid:{on:true,no:'서울-2019-0012',bond:'공제조합'},steps:[true,true,false,false,false],price:mkPrice(1.02)},
+ {id:2,name:'다온의전',area:'인천',applied:'2026.11.14',prepaid:{on:false},steps:[true,false,false,false,false],price:mkPrice(0.98)},
+ {id:3,name:'정성장례',area:'경기 남부',applied:'2026.11.17',prepaid:{on:true,no:'',bond:''},steps:[false,false,false,false,false],price:mkPrice(1.1)},
 ];
 const EV=[
  {id:1,type:'mask',cid:6,actor:'업체',text:'제안 채팅에 휴대폰 번호 입력 (자동 가림)',when:'11.17 22:10',status:'open'},
@@ -1595,7 +1601,7 @@ function renderNav(){
 }
 
 /* ---------- 고객: 홈 ---------- */
-const VSTEPS=[['서류 심사','사업자·인허가, 장례지도사 자격, 배상책임보험 증권을 확인합니다.'],['현장 실사','사무실, 안치·의전 장비, 의전 차량을 직접 방문해 확인합니다.'],['대면 면접','대표와 소속 장례지도사를 만나 의전 역량과 종교 의전 경험을 봅니다.'],['레퍼런스 확인','최근 장례를 맡긴 유족에게 직접 전화해 이용 경험을 묻습니다.'],['파트너 계약','추가금 0원, 직거래 금지 서약을 포함한 계약을 맺습니다.']];
+const VSTEPS=[['서류 심사','사업자·인허가, 장례지도사 자격, 배상책임보험 증권을 확인합니다. 선불식 상조(회비 적립형)도 운영하면 공정위 선불식 할부거래업 등록과 선수금 보전 계약도 확인합니다.'],['현장 실사','사무실, 안치·의전 장비, 의전 차량을 직접 방문해 확인합니다.'],['대면 면접','대표와 소속 장례지도사를 만나 의전 역량과 종교 의전 경험을 봅니다.'],['레퍼런스 확인','최근 장례를 맡긴 유족에게 직접 전화해 이용 경험을 묻습니다.'],['파트너 계약','추가금 0원, 직거래 금지 서약을 포함한 계약을 맺습니다.']];
 function pcard(c){
   const s=score(c);
   return `<article class="pcard"><div class="ph"><div class="pht"><span class="av">${c.code}</span><div><h3>검증 파트너 ${c.code}</h3><p class="small mute">${c.area} · 업력 ${yrs(c)}</p></div></div>${seal(c)}</div>
@@ -1627,6 +1633,7 @@ function vHome(){
       <p class="lead">검증된 상조회사가 맞춰 제안합니다. 결제는 장례를 마친 뒤에.</p>
       <form class="bigsearch" id="heroSearch" role="search"><input id="heroQ" type="search" placeholder="예) 50만원에 집에서 가족끼리 자택장으로" aria-label="원하는 장례를 말로 적기"><button type="submit">무료 견적 받기</button></form>
       <div class="qchips">${Q.map(q=>`<button type="button" data-q="${q}">${q}</button>`).join('')}</div>
+      <p class="phonehelp small">작성이 어려우시면 <b class="num">1600-0000</b>으로 전화 주세요. 상담사가 통화하며 요청서를 대신 써 드리고, 문자로 확인만 받아요. (24시간)</p>
     </div>
     <div class="h2r" aria-label="요청과 제안 예시">
       <div class="demo req1"><span class="small mute">고객 요청 · 예시</span><b>가족장 2일장 · 서울 송파구</b><span class="small">기독교 · 50명 이하 · 희망 <b class="num">200만원</b></span></div>
@@ -1677,7 +1684,7 @@ function vHome(){
     </div>
     <details class="vmore"><summary>상조회사 검증 절차 5단계 보기</summary>
     <ol class="vsteps" style="margin-top:12px">${VSTEPS.map(v=>`<li><b>${v[0]}</b><p>${v[1]}</p></li>`).join('')}</ol>
-    <p class="recheck"><span class="seal">호상 검증 완료</span> 표시는 다섯 단계를 모두 통과한 업체에만 붙습니다.</p></details>
+    <p class="recheck"><span class="seal">입점 심사 통과</span> 표시는 입점할 때 다섯 단계를 확인했다는 뜻이에요. 업체의 서비스 품질이나 계약 이행을 호상이 보증한다는 뜻은 아니에요. 심사는 1년마다 다시 해요.</p></details>
   </section>
 
   <section class="recruit">
@@ -1727,6 +1734,7 @@ function vRequest(){
       <label for="aiText"><b>말로 적어도 됩니다</b> <span class="mute small">AI가 아래 항목으로 정리해 드려요</span></label>
       <textarea id="aiText" placeholder="예) 50만원에 집에서 주택장으로 하고 싶습니다. 천주교이고 가족만 모여요. 서울 은평구입니다."></textarea>
       <div><button class="btn sm" type="button" id="aiBtn">AI로 요청서 채우기</button></div>
+      <p class="phonehelp small">직접 쓰기 어려우시면 <b class="num">1600-0000</b>으로 전화 주세요. 상담사가 대신 작성하고 문자로 확인을 받아요.</p>
       <div class="out" id="aiOut" hidden></div>
     </div>
     <section class="fgroup"><div class="fgh"><span class="fgn">1</span><div><b>기본 정보</b><span>지역·시점·장례 형태</span></div></div>
@@ -2054,7 +2062,7 @@ function vUrgent(){
         <p class="small">${urgentPartners(r.sido).length}곳의 출동 가능 검증 파트너에게 알림을 보냈어요. 도착 시간이 빠른 순서로 보여 드립니다.</p></div>
       ${needC?`<div class="panel" style="border-color:var(--urgent)"><b style="color:var(--urgent)">상담사가 직접 연결해 드립니다</b><p class="small" style="margin-top:4px">지금 바로 출동할 수 있는 파트너를 찾지 못했어요. 호상 상담사가 5분 안에 전화드려 가장 빠른 업체를 직접 연결합니다.</p></div>`:''}
       ${offers.map(o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="chip u">약 ${o.eta||etaOf(c,r.sido)}분 후 도착</span></div>
-        <div class="small num">${s===null?'신규 파트너':`만족도 점수 ${s}`} · 권장 구성 견적 ${man(o.price)} (발인 후 결제)</div><p class="small">${esc(o.note)}</p>
+        <div class="small num">${s===null?'신규 파트너':`만족도 점수 ${s}`} · 권장 구성 견적 ${man(o.price)} (발인 후 결제)</div><p class="small">${esc(o.note)}</p><p class="small cancelline">↩ ${cancelTxt(o)}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${o.status==='matched'?'<span class="chip">매칭 확정</span>':''}<a class="btn sm" href="#chat-${o.id}">채팅·050 통화로 바로 협의</a></div></div>`}).join('')||custEsc(r)}
       <a class="small" href="#myreq-${r.id}">요청 상세와 진행 상황 보기 →</a>
     </div>
@@ -2125,6 +2133,7 @@ function cmpTable(r,mode){
     <tr class="sum"><td><b>합계 (발인 후 결제)</b></td>${os.map(o=>`<td class="r"${o.price===low?' style="color:var(--seal)"':''}><b>${man(o.price)}</b>${o.price===low?'<br><span class="small">가장 낮음</span>':''}</td>`).join('')}</tr>
     <tr><td>장례식장·화장장 비용</td>${os.map(()=>`<td class="r small mute">견적 제외 (직접 결제)</td>`).join('')}</tr>
     <tr><td>인원 조정</td>${os.map(o=>`<td class="r small">${o.staffNote?esc(o.staffNote):'권장 구성 그대로'}</td>`).join('')}</tr>
+    <tr><td>출동 후 취소 시</td>${os.map(o=>`<td class="r small">${o.cancel?man(o.cancel):'비용 없음'}</td>`).join('')}</tr>
     <tr><td>상태</td>${os.map(o=>`<td class="r small">${o.status==='matched'?'<span class="chip">매칭 확정</span>':o.stale?'<span class="chip w">재견적 대기</span>':r.status==='open'?'제안 중':'-'}</td>`).join('')}</tr>
     <tr><td>가족 추천</td>${os.map(o=>{const vs=v[o.id]||[];return `<td class="r small">${vs.length?`<b>${vs.length}명</b><br><span class="mute">${vs.map(esc).join(', ')}</span>`:'-'}</td>`}).join('')}</tr>
     <tr><td></td>${os.map(o=>`<td class="r">${mode==='family'?(r.status==='open'?`<button class="btn sm ${(v[o.id]||[]).includes(famName)?'':'ghost'}" type="button" data-vote="${r.id}:${o.id}">${(v[o.id]||[]).includes(famName)?'추천함':'이 업체가 좋아요'}</button>`:''):`<a class="btn sm ghost" href="#chat-${o.id}">채팅·확정</a>`}</td>`).join('')}</tr>
@@ -2198,6 +2207,7 @@ function vMy(){
     ${offerList(r,matched,o=>{const c=CID[o.cid],s=score(c);return `<div class="offer"><div class="h"><span class="oh"><span class="av">${c.code}</span><span class="ohn"><span><b>${dn(c,o.status==='matched')}</b> ${seal(c)}</span><span class="small mute">${c.area}${c.happy?` · 해피콜 ${c.happy}점 · 정산 일치 ${c.match}%`:''}</span></span></span>${s===null?'<span class="chip">신규 파트너</span>':`<span class="chip">종합 ${s}점</span>`}</div>
       <div class="p num">${man(o.price)} ${o.eta?`<span class="chip u" style="vertical-align:middle">약 ${o.eta}분 후 도착 가능</span>`:''}</div><p class="small">${esc(o.note)}</p>
       ${o.staffNote?`<p class="small"><span class="chip w">인원 조정</span> ${esc(o.staffNote)}</p>`:''}
+      <p class="small cancelline">↩ ${cancelTxt(o)}</p>
       <details class="qd"><summary>항목별 견적 보기</summary>${qlist(o)}</details>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${o.status==='matched'?'<span class="chip">매칭 확정</span>':''}${o.stale?'<span class="chip w">조건 변경 전 제안 · 업체 재견적 대기</span>':''}${((r.votes||{})[o.id]||[]).length?`<span class="chip">가족 추천 ${r.votes[o.id].length}</span>`:''}<a class="btn sm" href="#chat-${o.id}">채팅으로 협의하기</a></div></div>`})}
     ${r.offers.length<3&&!matched?'<div class="waiting">상조회사 제안을 기다리는 중이에요. 보통 30분 안에 도착합니다.</div>':''}
@@ -2223,7 +2233,7 @@ function timeline(r){
 const XITEMS=['의전도우미 시간 연장','장례지도사 추가 투입','리무진·버스 추가','용품 등급 변경','제단 꽃장식 추가','기타'];
 function xsum(o){return (o.extrasReq||[]).filter(x=>x.status==='approved').reduce((a,x)=>a+x.amount,0)}
 function xpending(o){return (o.extrasReq||[]).filter(x=>x.status==='pending').length}
-function xchip(x){return x.status==='approved'?'<span class="chip">승인</span>':x.status==='rejected'?'<span class="chip n">거절 · 청구 불가</span>':'<span class="chip w">승인 대기</span>'}
+function xchip(x){return x.status==='approved'?'<span class="chip">승인</span>':x.status==='rejected'?'<span class="chip n">고객 거절 기록</span>':'<span class="chip w">승인 대기</span>'}
 function extraBlock(o){
   const r=RIDX()[o.rid], L=o.extrasReq||[];
   const canAdd=role==='partner'&&(r.stage??2)<4;
@@ -2256,7 +2266,7 @@ function addExtra(o,item,amount,reason){
 function decideExtra(key,ok){
   const [oid,xid]=key.split(':').map(Number); const o=allOffers().find(x=>x.id===oid); const x=o.extrasReq.find(y=>y.id===xid);
   x.status=ok?'approved':'rejected';
-  o.msgs.push({from:'sys',text:`고객이 '${x.item}' 추가 비용을 ${ok?'승인했어요. 정산 금액에 반영됩니다.':'거절했어요. 이 항목은 청구할 수 없습니다.'}`});
+  o.msgs.push({from:'sys',text:`고객이 '${x.item}' 추가 비용을 ${ok?'승인했어요. 정산 금액에 반영됩니다.':'거절했어요. 거절 기록은 확정 견적서와 함께 보관돼요.'}`});
   toast(ok?`${x.item} +${man(x.amount)} 승인했어요.`:`${x.item} 요청을 거절했어요. 청구되지 않습니다.`); route();
 }
 
@@ -2293,11 +2303,11 @@ function settleBlock(o){
   if(!o.settle) return role==='customer'?'<p class="small mute">발인 후 업체가 정산서를 보내면 확정 견적서와 다른 부분을 자동으로 표시해 드려요.</p>'
     :`<button class="btn block" type="button" data-sendsettle="${o.id}">정산서 보내기</button><p class="small mute">확정 견적서와 고객이 승인한 추가 비용으로 정산서가 자동 작성됩니다.</p>`;
   const un=o.settle.lines.filter(x=>x.src==='unapproved');
-  const tag={quote:'<span class="chip n">확정 견적</span>',extra:'<span class="chip">승인한 추가 비용</span>',unapproved:'<span class="chip u">승인 없음 · 청구 불가</span>'};
+  const tag={quote:'<span class="chip n">확정 견적</span>',extra:'<span class="chip">승인한 추가 비용</span>',unapproved:'<span class="chip u">고객 승인 기록 없음</span>'};
   return `<div style="display:grid;gap:10px"><span class="label">정산서 · ${o.settle.at}</span>
     <div class="slines num">${o.settle.lines.map(x=>`<div class="${x.src==='unapproved'?'no':''}"><span>${esc(x.name)} ${tag[x.src]}</span><span>${x.amount>0&&x.src!=='quote'?'+':''}${man(x.amount)}</span></div>`).join('')}
-      <div class="t"><span>결제할 금액 (발인 후)</span><span>${man(settleTotal(o))}</span></div></div>
-    <p class="small ${un.length?'':'mute'}" ${un.length?'style="color:var(--warn)"':''}>${un.length?`승인하지 않은 항목 ${un.length}건(${man(un.reduce((a,x)=>a+x.amount,0))})은 청구할 수 없어 결제 금액에서 뺐어요. 업체 '정산 일치' 점수에 반영됩니다.`:'확정 견적서와 승인한 추가 비용 그대로예요.'}</p>
+      <div class="t"><span>확정 견적서·승인 기록 기준 금액</span><span>${man(settleTotal(o))}</span></div></div>
+    <p class="small ${un.length?'':'mute'}" ${un.length?'style="color:var(--warn)"':''}>${un.length?`고객 승인 기록이 없는 항목 ${un.length}건(${man(un.reduce((a,x)=>a+x.amount,0))})은 확정 견적서·승인 기록 기준 금액에서 빼고 표시했어요. 업체 '정산 일치' 점수에 반영됩니다.`:'확정 견적서와 승인한 추가 비용 그대로예요.'}</p>
     ${o.settleOk?'<span class="chip">정산서 확인 완료</span>':o.settleIssue?'<span class="chip u">이의 신청됨 · 운영자가 확인 중</span>'
       :role==='customer'?`<div class="acts"><button class="btn sm" type="button" data-settleok="${o.id}">정산서 확인했어요</button><button class="btn sm ghost danger" type="button" data-settleissue="${o.id}">이의 신청</button></div>`:'<span class="chip w">고객 확인 대기</span>'}</div>`;
 }
@@ -2327,6 +2337,7 @@ function vChat(oid){
     <dl class="contract num">
       <dt>업체</dt><dd>${matched?`${c.name}`:`검증 파트너 ${c.code} <span class="small mute">(상호는 매칭 확정 때 공개)</span>`}</dd>${matched?`<dt>대표자</dt><dd>${c.ceo}</dd><dt>사업자번호</dt><dd>${c.biz}</dd><dt>주소</dt><dd>${c.addr}</dd><dt>대표번호</dt><dd>${c.tel}</dd>`:''}<dt>장례 형태</dt><dd>${F.type.o[r.type]} · ${F.place.o[r.place]}</dd>
       <dt>종교 · 장법</dt><dd>${F.religion.o[r.religion]} · ${F.burial.o[r.burial]}</dd>
+      <dt>출동 후 취소</dt><dd>${o.cancel?man(o.cancel)+' (출동·안치 실비)':'비용 없음'}</dd>
     </dl>
     ${o.staffNote?`<p class="small"><span class="chip w">인원 조정</span> ${esc(o.staffNote)}</p>`:''}
     ${qlist(o)}
@@ -2366,7 +2377,7 @@ function confirmMatch(o){
   const r=RIDX()[o.rid], c=CID[o.cid], m=$('#modal');
   m.innerHTML=`<div class="box"><h2>매칭을 확정할까요?</h2>
     <p class="small mute">매칭을 확정하면 아래 업체와 장례 서비스 계약이 맺어집니다. 계약 전에 업체 정보를 확인해 주세요.</p>
-    <dl class="contract num" style="background:var(--sunk);border-radius:10px;padding:12px 14px"><dt>상호</dt><dd><b>${c.name}</b> ${seal(c)}</dd><dt>대표자</dt><dd>${c.ceo}</dd><dt>사업자번호</dt><dd>${c.biz}</dd><dt>주소</dt><dd>${c.addr}</dd><dt>대표번호</dt><dd>${c.tel}</dd><dt>금액</dt><dd><b>${man(o.price)}</b> (발인 후 결제)</dd></dl>
+    <dl class="contract num" style="background:var(--sunk);border-radius:10px;padding:12px 14px"><dt>상호</dt><dd><b>${c.name}</b> ${seal(c)}</dd><dt>대표자</dt><dd>${c.ceo}</dd><dt>사업자번호</dt><dd>${c.biz}</dd><dt>주소</dt><dd>${c.addr}</dd><dt>대표번호</dt><dd>${c.tel}</dd><dt>금액</dt><dd><b>${man(o.price)}</b> (발인 후 결제)</dd><dt>출동 후 취소</dt><dd>${o.cancel?man(o.cancel)+' (출동·안치 실비)':'비용 없음'}</dd></dl>
     <div class="brokerbox"><b>꼭 확인해 주세요</b><p class="small">호상은 통신판매중개자(중개 플랫폼)예요. 장례 서비스 계약은 고객님과 상조회사(<b>${c.name}</b>)가 직접 맺고, 서비스 이행·품질·추가 비용·정산에 관한 책임은 계약 당사자에게 있어요. 호상은 기록(확정 견적서·채팅·추가 비용 승인)을 바탕으로 원만한 해결을 돕지만, 손해를 대신 보상하지는 않아요.</p><p class="small mute">장례식장 비용(빈소·안치실·식음료)과 화장장·장지 사용료는 이 견적에 없어요.</p><label class="check"><input type="checkbox" id="brAgree"> <span>호상이 계약 당사자가 아니라는 점을 확인했어요. (필수)</span></label></div>
     <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>채팅으로 협의한 조건이 확정 견적서가 됩니다.</li><li>견적서에 없는 비용은 고객이 승인해야만 청구됩니다.</li><li>장례 후 만족도 조사 전화를 드립니다.</li><li>이 창에서 처음 공개된 업체 정보로 사이트 밖에서 따로 계약하면 확정 견적서·추가 비용 승인 기록과 해피콜 관리를 받을 수 없습니다.</li></ul>
     <div class="tpbox"><b class="small">개인정보 제3자 제공 동의 (필수)</b>
@@ -2424,7 +2435,10 @@ function proposeModal(rid){
     </div>
     <div id="pWhyBox" hidden><label class="small" for="pWhy">인원을 바꾼 이유 (고객에게 보여요)</label><input class="txt" id="pWhy" placeholder="예) 교회 성도 조문이 많을 것으로 보여 도우미를 늘렸습니다."></div>
     <p class="small" id="pMsg"></p>
+    ${(PTPL[partner.id]||[]).length?`<div class="tplpick"><label class="small" for="pTpl">템플릿 불러오기</label><select class="txt" id="pTpl"><option value="">직접 쓰기</option>${PTPL[partner.id].map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>`:''}
+    <div><label class="small" for="pCancel">출동 후 취소 시 비용 (고객이 확정 전에 봐요 · 없으면 0)</label><div class="money"><input class="txt num" id="pCancel" value="${defCancel(partner.id)}" inputmode="numeric"><b>만원</b></div></div>
     <label class="small" for="pNote">제안 내용</label><textarea id="pNote" class="txt">권장 구성 그대로 진행 가능합니다. 확정 견적서 외 추가 비용은 없습니다.</textarea>
+    <label class="check small"><input type="checkbox" id="pSaveTpl"> <span>이 내용을 템플릿으로 저장</span></label><input class="txt" id="pTplName" placeholder="템플릿 이름 (예: 기독교 예배 의전)" hidden>
     <p class="small mute">연락처와 상호는 적을 수 없고, 자동으로 가려집니다. 직거래 유도는 단계별 제재 대상입니다.</p>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit" id="pSend">무료로 제안 보내기</button></div></form>`;
   m.hidden=false;
@@ -2440,9 +2454,13 @@ function proposeModal(rid){
     $('#pSend').disabled=!ok; return {h,adj,fin,ok};
   };
   ['pHelp','pAdj','pWhy'].forEach(id=>$('#'+id).oninput=calc); calc();
+  $('#pSaveTpl').onchange=()=>{$('#pTplName').hidden=!$('#pSaveTpl').checked; if(!$('#pTplName').hidden) $('#pTplName').focus()};
+  if($('#pTpl')) $('#pTpl').onchange=()=>{const t=(PTPL[partner.id]||[]).find(x=>x.id===+$('#pTpl').value); if(!t) return; $('#pNote').value=t.note; $('#pAdj').value=t.adj; $('#pCancel').value=t.cancel; calc(); toast(`'${t.name}' 템플릿을 불러왔어요.`)};
   $('#propForm').onsubmit=e=>{e.preventDefault(); const v=calc(); if(!v.ok) return;
+    const cancel=Math.max(0,parseInt(($('#pCancel').value||'0').replace(/[^0-9]/g,''))||0);
+    if($('#pSaveTpl').checked){const nm=$('#pTplName').value.trim(); if(!nm){toast('템플릿 이름을 적어 주세요.'); $('#pTplName').focus(); return} (PTPL[partner.id]=PTPL[partner.id]||[]).push({id:++TPLID,name:nm,note:$('#pNote').value,adj:v.adj,cancel}); pact(`제안 템플릿 저장 (${nm})`)}
     const why=v.h!==cp.helpers?`도우미 ${cp.helpers}명 → ${v.h}명. ${maskText($('#pWhy').value.trim()).t}`:'';
-    pact(`제안 보냄 (${r.sido} ${r.gu})`); const o=addOffer(r,partner.id,v.adj,maskText($('#pNote').value).t,Object.assign(v.h!==cp.helpers?{helpers:v.h,why}:{},r.timing==='urgent'?{eta:etaOf(partner,r.sido)}:{})); m.hidden=true; toast('제안을 보냈어요. 고객이 채팅을 시작하면 알림을 드려요.'); location.hash='chat-'+o.id;};
+    pact(`제안 보냄 (${r.sido} ${r.gu})`); const o=addOffer(r,partner.id,v.adj,maskText($('#pNote').value).t,Object.assign({cancel},v.h!==cp.helpers?{helpers:v.h,why}:{},r.timing==='urgent'?{eta:etaOf(partner,r.sido)}:{})); m.hidden=true; toast('제안을 보냈어요. 고객이 채팅을 시작하면 알림을 드려요.'); location.hash='chat-'+o.id;};
 }
 function vPtalk(){
   const mine=allOffers().filter(o=>o.cid===partner.id);
@@ -2517,7 +2535,8 @@ function vPrices(){
     <button class="btn block" type="submit">단가표 저장</button></form>
     <aside class="side"><div class="panel" style="display:grid;gap:8px"><h3>단가는 이렇게 쓰입니다</h3>
       <p class="small">고객이 장례 형태와 조문객 수를 고르면 호상 표준 인력 기준으로 권장 구성이 정해집니다. 그 구성에 이 단가를 곱해 견적이 나옵니다.</p>
-      <p class="small">고객이 보는 예상 금액 범위와 최소 금액도 검증 파트너들의 단가로 계산됩니다.</p>
+      <p class="small">고객이 보는 예상 금액 범위와 최소 금액도 검증 파트너들의 단가로 계산됩니다.</p></div>
+      <div class="panel" style="display:grid;gap:8px"><h3>제안 템플릿</h3><p class="small mute">제안 창에서 '템플릿으로 저장'을 누르면 여기 모여요. 긴급 요청에도 한 번에 불러와 보낼 수 있어요.</p>${tplList()}
       <p class="small mute">현장 상황에 맞게 인원을 바꾸거나 할인할 수 있지만, 인원을 바꾸면 사유가 고객에게 함께 표시됩니다.</p></div></aside></div>`;
 }
 
@@ -2556,6 +2575,10 @@ function vJoin(){
       <div><label class="small" for="jTel">담당자 연락처 (필수 · 신청 현황 조회에 쓰여요)</label><input class="txt" id="jTel" inputmode="tel" placeholder="010-0000-0000"></div></div>
     <div><label class="small" for="jAddr">사무실 주소 (현장 실사 장소)</label><input class="txt" id="jAddr"></div>
     <fieldset class="fs"><legend>활동 지역</legend><div class="opts">${Object.keys(SIDO).map(a=>`<label><input type="checkbox" name="area" value="${a}"><span>${a}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="fs"><legend>선불식 상조(회비 적립형)도 운영하나요?</legend><div class="opts"><label><input type="radio" name="jPre" value="no" checked><span>아니요, 장례 때만 계약해요</span></label><label><input type="radio" name="jPre" value="yes"><span>네, 함께 운영해요</span></label></div>
+      <div id="jPreBox" class="row2" hidden style="margin-top:10px"><div><label class="small" for="jPreNo">선불식 할부거래업 등록번호 (공정위·시도 등록)</label><input class="txt" id="jPreNo" placeholder="예) 서울-2019-0012"></div>
+        <div><label class="small" for="jPreBond">선수금 보전 방법</label><select class="txt" id="jPreBond"><option>공제조합</option><option>은행 예치</option><option>지급보증</option></select></div></div>
+      <p class="small mute" style="margin-top:6px">선불식 상조를 함께 하는 업체는 법에 따라 등록과 선수금 보전이 필요해서 서류 심사 때 확인해요. 호상의 장례 계약은 장례를 마친 뒤 결제해요.</p></fieldset>
     </section>
     <section class="fgroup" style="display:grid;gap:12px"><div class="fgh"><span class="fgn">2</span><div><b>인력과 차량</b><span>실사 때 함께 확인해요</span></div></div>
     <div class="row2"><div><label class="small" for="jDir">장례지도사 인원</label><input class="txt" id="jDir" inputmode="numeric" placeholder="명"></div>
@@ -2566,7 +2589,7 @@ function vJoin(){
       ${priceForm(PT,'jp')}</section>
     <section class="fgroup" style="display:grid;gap:12px"><div class="fgh"><span class="fgn">4</span><div><b>서류와 동의</b><span>준비 서류를 확인하고 운영정책에 동의해 주세요</span></div></div>
     <fieldset class="fs"><legend>준비 서류</legend><div class="opts">
-      <label><input type="checkbox" checked><span>사업자등록증</span></label><label><input type="checkbox" checked><span>장례지도사 자격증</span></label><label><input type="checkbox" checked><span>배상책임보험 증권</span></label><label><input type="checkbox"><span>최근 정산 내역 3건</span></label></div>
+      <label><input type="checkbox" checked><span>사업자등록증</span></label><label><input type="checkbox" checked><span>장례지도사 자격증</span></label><label><input type="checkbox" checked><span>배상책임보험 증권</span></label><label><input type="checkbox"><span>선불식 할부거래업 등록증·선수금 보전 확인서 (해당 업체)</span></label><label><input type="checkbox"><span>최근 정산 내역 3건</span></label></div>
       <p class="small mute">서류는 담당자 연락 후 제출합니다. 검증은 보통 2주 안에 마칩니다.</p></fieldset>
     <label class="check"><input type="checkbox" id="jAgree"> <span>[필수] 호상은 중개 플랫폼으로 장례 서비스 계약의 당사자가 아니며, 고객과 맺은 계약의 이행·품질·정산 책임은 파트너에게 있다는 점, 파트너 운영정책(하단 메뉴에서 전문 확인)과 현장 실사, 유족 레퍼런스 확인, 매칭 확정 전 직접 연락 금지와 단계별 제재 규정에 동의합니다.</span></label>
     </section>
@@ -2606,7 +2629,7 @@ function vAdmin(){
   const hcWait=HC.filter(h=>h.status==='wait'), evOpen=EV.filter(e=>e.status==='open');
   const xs=R.flatMap(r=>r.offers.flatMap(o=>(o.extrasReq||[]).map(x=>({x,o,r}))));
   const xPend=xs.filter(v=>v.x.status==='pending');
-  const tabs=[['overview','현황',''],['stats','운영 지표',''],['urgent','긴급 관제',R.filter(r=>r.timing==='urgent'&&r.status==='open').length],['verify','파트너 검증',APPS.length],['happy','해피콜',hcWait.length],['suspect','직거래 의심',evOpen.length],['sanction','제재 관리',C.filter(c=>c.warn).length],['extra','추가 비용·정산',xPend.length+DSP.filter(x=>x.status==='open').length],['billing','수수료 청구',INV.filter(i=>i.status==='미납').length],['staff','표준 인력 기준',''],['prices','업체 단가표',''],['members','회원 관리',''],['inst','제휴 기관',INST.length],['team','직원·권한','']].filter(([k])=>canTab(k));
+  const tabs=[['overview','현황',''],['stats','운영 지표',''],['urgent','긴급 관제',R.filter(r=>r.timing==='urgent'&&r.status==='open').length],['phone','전화 접수',PHQ.filter(q=>q.status==='확인 대기').length],['verify','파트너 검증',APPS.length],['happy','해피콜',hcWait.length],['suspect','직거래 의심',evOpen.length],['sanction','제재 관리',C.filter(c=>c.warn).length],['extra','추가 비용·정산',xPend.length+DSP.filter(x=>x.status==='open').length],['billing','수수료 청구',INV.filter(i=>i.status==='미납').length],['staff','표준 인력 기준',''],['prices','업체 단가표',''],['members','회원 관리',''],['inst','제휴 기관',INST.length],['team','직원·권한','']].filter(([k])=>canTab(k));
   let body='';
   if(adminTab==='urgent'){const us=R.filter(r=>r.timing==='urgent'&&(r.status==='open'||r.status==='matched')&&!((r.stage??0)>=7));
     body=`<h1 style="font-size:clamp(22px,3vw,28px)">긴급 관제</h1><p class="mute small">임종 직후 요청을 지켜봅니다. 30분이 지나도 제안이 없으면 상담사를 배정해 직접 전화로 연결합니다.</p>
@@ -2621,6 +2644,7 @@ function vAdmin(){
     <div class="tblwrap" style="margin-top:10px"><table class="adm num"><thead><tr><th>업체</th><th>상태</th><th>활동 지역</th><th class="r">가장 빠른 도착</th></tr></thead><tbody>
     ${C.map(c=>`<tr><td><b>${c.name}</b> <span class="small mute">${c.code}</span></td><td>${c.avail?'<span class="chip">출동 가능</span>':'<span class="chip n">출동 불가</span>'}${nightOn(c)?' <span class="chip">오늘 야간 당번</span>':''}</td><td>${c.cov.join(' · ')}</td><td class="r">${Math.min(...c.cov.map(k=>etaOf(c,k)))}분</td></tr>`).join('')}
     </tbody></table></div>`;}
+  if(adminTab==='phone') body=vPhoneIntake();
   if(adminTab==='overview') body=`<h1 style="font-size:clamp(22px,3vw,28px)">운영 현황</h1>
     <div class="tiles num">
       <button class="tile ${APPS.length?'alert':'ok'}" type="button" data-atab="verify"><b>${APPS.length}</b><span>검증 진행 중인 신청 업체</span></button>
@@ -2636,9 +2660,9 @@ function vAdmin(){
     ${[...C].sort((a,b)=>a.ver.localeCompare(b.ver)).map(c=>`<tr><td>${c.code}</td><td><b>${c.name}</b></td><td>${c.ver}</td><td>${recheck(c.ver)}</td><td>${c.warn?`<span class="chip u">${sanc(c)}</span>`:'<span class="chip">정상</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   if(adminTab==='verify') body=`<h1 style="font-size:clamp(22px,3vw,28px)">파트너 검증</h1><p class="mute small">단계를 눌러 완료 표시합니다. 다섯 단계를 모두 마쳐야 승인할 수 있습니다.</p>
     <div class="tblwrap"><table class="adm"><thead><tr><th>신청 업체</th><th>신청일</th><th>단가 (3일장 기본 · 도우미 8시간)</th><th>검증 단계</th><th class="r">처리</th></tr></thead><tbody>
-    ${APPS.map(a=>`<tr><td><b>${a.name}</b><br><span class="small mute">${a.area}</span><br><span class="small mute num">${a.no||''} · ${a.tel||''}</span></td><td class="num">${a.applied}</td><td class="num">${a.price?`${man(a.price.base.general)} · ${man(a.price.helper8)}`:'-'}</td>
+    ${APPS.map(a=>`<tr><td><b>${a.name}</b><br><span class="small mute">${a.area}</span><br><span class="small mute num">${a.no||''} · ${a.tel||''}</span><br>${preTag(a)}</td><td class="num">${a.applied}</td><td class="num">${a.price?`${man(a.price.base.general)} · ${man(a.price.helper8)}`:'-'}</td>
       <td><div class="pipe">${VSTEPS.map((v,i)=>`<button type="button" data-step="${a.id}:${i}" aria-pressed="${a.steps[i]}">${v[0]}</button>`).join('')}</div></td>
-      <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" type="button" data-approve="${a.id}" ${a.steps.every(Boolean)?'':'disabled'}>승인</button><button class="btn sm ghost" type="button" data-decline="${a.id}">반려</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="mute">검증 중인 신청이 없어요.</td></tr>'}
+      <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" type="button" data-approve="${a.id}" ${a.steps.every(Boolean)&&preOK(a)?'':'disabled'} ${preOK(a)?'':'title="선불식 등록번호를 확인해야 승인할 수 있어요"'}>승인</button><button class="btn sm ghost" type="button" data-decline="${a.id}">반려</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="mute">검증 중인 신청이 없어요.</td></tr>'}
     </tbody></table></div>
     <h2>처리한 신청</h2>${(()=>{const h=APPREC.filter(a=>a.status!=='검토 중');return h.length?`<ul class="slist">${h.map(a=>`<li><div><b>${esc(a.name)}</b><span class="small mute num">${a.no} · 신청 ${a.applied}</span></div><div class="sr"><span class="chip${a.status==='승인'?'':' u'}">${a.status}${a.code?' · '+a.code:''}</span>${a.reason?`<span class="small mute">${esc(a.reason)}</span>`:''}</div></li>`).join('')}</ul>`:'<p class="small mute">아직 승인하거나 반려한 신청이 없어요.</p>'})()}`;
   if(adminTab==='happy') body=`<h1 style="font-size:clamp(22px,3vw,28px)">해피콜</h1><p class="mute small">발인 2~3일 뒤 유족에게 전화해 4개 항목을 1~5점으로 묻고, 사이트 밖 연락 제안이 있었는지 확인합니다.</p>
@@ -2707,7 +2731,7 @@ const DOCS={
   ['제3조의2 책임의 범위','장례 서비스의 제공, 품질, 일정, 추가 비용, 정산과 그 밖에 이용자와 검증 파트너 사이의 계약에서 생긴 책임은 계약 당사자에게 있으며, 회사는 이를 보증하거나 대신 부담하지 않습니다. 다만 회사의 고의 또는 과실로 생긴 손해(사이트 오류, 개인정보 유출, 회사가 알린 판매자 정보의 오류 등)는 관계 법령에 따라 회사가 책임집니다.'],
   ['제4조 회원가입','만 14세 이상인 이용자는 카카오·네이버·구글 계정, 휴대폰 본인인증 또는 이메일로 가입할 수 있으며, 가입과 요청서 작성, 제안 받기는 무료입니다. 050 안심번호 연결을 위해 휴대폰 번호 인증이 필요합니다.'],
   ['제5조 요청서와 최소 금액','회사는 장례 형태와 조문객 수에 따른 표준 인력 기준과 검증 파트너 단가표로 예상 금액을 안내하고, 실제 제공이 어려운 금액의 요청은 받지 않습니다. 요청서는 시점에 따라 긴급 2시간, 임박 24시간, 사전 준비 7일 동안 제안을 받으며, 이용자는 한 번 연장할 수 있습니다.'],
-  ['제6조 요청의 수정과 취소','이용자는 매칭 확정 전까지 요청서를 수정하거나 취소할 수 있습니다. 수정하면 기존 제안은 조건 변경 전 제안으로 표시되고, 검증 파트너가 바뀐 조건으로 다시 견적을 보내야 매칭을 확정할 수 있습니다. 매칭 확정 후의 취소와 환불은 확정 견적서와 해당 파트너의 취소 규정을 따릅니다.'],
+  ['제6조 요청의 수정과 취소','이용자는 매칭 확정 전까지 요청서를 수정하거나 취소할 수 있습니다. 매칭 확정 뒤 업체가 출동한 다음 취소하면, 업체가 제안할 때 적고 이용자가 확정 전에 확인한 \'출동 후 취소 비용\'에 따르며 이는 이용자와 검증 파트너 사이의 약정입니다. 수정하면 기존 제안은 조건 변경 전 제안으로 표시되고, 검증 파트너가 바뀐 조건으로 다시 견적을 보내야 매칭을 확정할 수 있습니다. 매칭 확정 후의 취소와 환불은 확정 견적서와 해당 파트너의 취소 규정을 따릅니다.'],
   ['제7조 연락 방법','매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락합니다. 전화번호, 메신저 아이디, 계좌번호, 상호는 자동으로 가려집니다.'],
   ['제8조 결제와 추가 비용','장례 비용은 장례를 마친 뒤 확정 견적서 금액으로 결제합니다. 장례 중 생기는 추가 비용은 이용자가 승인한 항목만 청구할 수 있으며, 승인하지 않은 비용이 청구되면 회사는 운영 정책에 따라 처리합니다.'],
   ['제9조 해피콜과 리뷰',['회사는 장례 후 이용자에게 만족도 조사 전화를 드리며, 그 결과는 검증 파트너 순위에 반영됩니다.','리뷰는 매칭 확정과 정산을 마친 이용자만 쓸 수 있으며, 해당 검증 파트너와 회사에만 전달되어 서비스 개선과 순위 산정에 쓰입니다.','리뷰 글과 별점은 현재 다른 이용자에게 공개하지 않으며, 이용자 화면에는 해피콜 만족도, 견적 대비 정산 일치율, 매칭 건수 같은 집계 지표만 표시합니다.','검증 파트너는 자신이 받은 리뷰를 보고 답글을 남길 수 있습니다. 이용자의 이름과 연락처는 파트너에게 표시되지 않습니다.','회사는 욕설, 개인정보 노출, 허위 내용이 담긴 리뷰를 가릴 수 있습니다.','리뷰 공개 방식을 바꿀 경우 최소 30일 전에 공지하며, 공지 이전에 작성된 리뷰는 작성자의 동의 없이 공개하지 않습니다.']],
@@ -2751,8 +2775,8 @@ let pAuth=false, adminUser=null, pFail=0, aFail=0, aPending=null;
 const PROUTES=['pdash','board','ptalk','psettle','perf','prices','pinfo'];
 const PACC={}; C.forEach(c=>PACC[c.code]={pw:'hosang1234',temp:false});
 const PLOG={};
-const AROLE={super:{name:'총괄 관리자',tabs:null},cs:{name:'상담',tabs:['overview','urgent','happy','extra','members']},verify:{name:'검증',tabs:['overview','verify','suspect','sanction','inst']},settle:{name:'정산',tabs:['overview','stats','billing','extra','prices','staff']}};
-const TABNAME={overview:'현황',stats:'운영 지표',billing:'수수료 청구',urgent:'긴급 관제',verify:'파트너 검증',happy:'해피콜',suspect:'직거래 의심',sanction:'제재 관리',extra:'추가 비용·정산',staff:'표준 인력 기준',prices:'업체 단가표',inst:'제휴 기관',members:'회원 관리',team:'직원·권한'};
+const AROLE={super:{name:'총괄 관리자',tabs:null},cs:{name:'상담',tabs:['overview','urgent','phone','happy','extra','members']},verify:{name:'검증',tabs:['overview','verify','suspect','sanction','inst']},settle:{name:'정산',tabs:['overview','stats','billing','extra','prices','staff']}};
+const TABNAME={overview:'현황',phone:'전화 접수',stats:'운영 지표',billing:'수수료 청구',urgent:'긴급 관제',verify:'파트너 검증',happy:'해피콜',suspect:'직거래 의심',sanction:'제재 관리',extra:'추가 비용·정산',staff:'표준 인력 기준',prices:'업체 단가표',inst:'제휴 기관',members:'회원 관리',team:'직원·권한'};
 const STAFFACC=[{id:'admin',name:'김운영',role:'super',pw:'admin1234',last:'12.16 09:12'},{id:'cs01',name:'박상담',role:'cs',pw:'admin1234',last:'12.16 08:40'},{id:'vf01',name:'이검증',role:'verify',pw:'admin1234',last:'12.15 18:05'},{id:'st01',name:'최정산',role:'settle',pw:'admin1234',last:'12.14 17:30'}];
 const ALOG=[{when:'12.16 09:12',who:'김운영',text:'로그인 (2단계 인증)',ip:'211.***.**.14'},{when:'12.16 08:40',who:'박상담',text:'로그인 (2단계 인증)',ip:'211.***.**.22'},{when:'12.15 18:11',who:'이검증',text:'파트너 서류 확인 · 배상책임보험 증권',ip:'211.***.**.31'},{when:'12.15 18:05',who:'이검증',text:'로그인 (2단계 인증)',ip:'211.***.**.31'}];
 const canTab=k=>{if(!adminUser) return false; const t=AROLE[adminUser.role].tabs; return k==='team'?adminUser.role==='super':(!t||t.includes(k))};
@@ -2821,7 +2845,7 @@ function savePw(inline){
 function pdocs(c){
   const now=new Date(), ins=new Date(2027,0,8+(c.id-1)*29), eq=new Date(2027,8,1+c.id*7);
   const L=d=>Math.ceil((d-now)/864e5);
-  return [['사업자등록증',null],[`장례지도사 자격증 (${c.dir}명)`,null],['배상책임보험 증권',ins],[`의전 차량 등록증 (${c.cars}대)`,null],['안치·의전 장비 실사 확인서',eq]].map(([name,exp],i)=>{
+  return [['사업자등록증',null],...(c.prepaid?[['선불식 할부거래업 등록·선수금 보전 확인서',null]]:[]),[`장례지도사 자격증 (${c.dir}명)`,null],['배상책임보험 증권',ins],[`의전 차량 등록증 (${c.cars}대)`,null],['안치·의전 장비 실사 확인서',eq]].map(([name,exp],i)=>{
     const left=exp?L(exp):null; const state=DOCUP[c.id+':'+i]?'검토 중':left===null?'확인 완료':left<0?'만료':left<=60?'갱신 필요':'확인 완료';
     return {name,exp,left,state}});
 }
@@ -3340,6 +3364,107 @@ function whyBox(r,o){
     <p class="small mute" style="margin:0">선택하지 않은 업체에 이유만 알려 드려요. 고객님 정보는 전달되지 않아요.</p></fieldset>`;
 }
 
+/* ---------- 선불식 상조 등록 확인 ---------- */
+const preOK=a=>!(a.prepaid&&a.prepaid.on&&!a.prepaid.no);
+const preTag=a=>!a.prepaid?'':!a.prepaid.on?'<span class="small mute pretag">선불식 상조 운영 안 함</span>':a.prepaid.no?`<span class="chip pretag">선불식 등록 ${esc(a.prepaid.no)} · ${esc(a.prepaid.bond||'')}</span>`:'<span class="chip u pretag">선불식 운영 · 등록번호 미제출</span>';
+
+/* ---------- 출동 후 취소 비용 ---------- */
+function defCancel(cid){return [0,10,0,15,10,0,20][cid%7]}
+const cancelTxt=o=>o.cancel?`출동 후 취소 시 ${man(o.cancel)} (출동·안치 실비)`:'출동 후 취소해도 비용 없음';
+
+/* ---------- 제안 템플릿 ---------- */
+const PTPL={1:[
+  {id:1,name:'기본 · 권장 구성 그대로',note:'권장 구성 그대로 진행 가능합니다. 확정 견적서 외 추가 비용은 없습니다.',adj:0,cancel:10},
+  {id:2,name:'긴급 · 바로 출동',note:'지금 출동 가능합니다. 도착 전 병원 안치실 확인부터 도와드릴게요. 확정 견적서 외 추가 비용은 없습니다.',adj:0,cancel:10},
+  {id:3,name:'기독교 예배 의전',note:'입관·발인 예배 순서지를 교회와 미리 맞춰 드립니다. 확정 견적서 외 추가 비용은 없습니다.',adj:-3,cancel:10}]};
+let TPLID=10;
+function tplList(){const L=PTPL[partner.id]||[];
+  return L.length?`<ul class="tpllist">${L.map(t=>`<li><div class="tr"><b class="small">${esc(t.name)}</b><button class="btn sm ghost" type="button" data-tpldel="${t.id}">삭제</button></div><span class="small mute">${esc(t.note.slice(0,60))}${t.note.length>60?'…':''}</span><span class="small mute num">조정 ${t.adj>0?'+':''}${t.adj}만원 · 출동 후 취소 ${t.cancel?t.cancel+'만원':'비용 없음'}</span></li>`).join('')}</ul>`:'<p class="small mute">저장한 템플릿이 없어요.</p>'}
+
+/* ---------- 전화 대신 접수 ---------- */
+const PHQ=[]; let PHQID=0, tqD=null;
+const maskP=p=>p.replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,(x,a,b,c)=>`${a}-****-${c}`);
+function tqSel(k,cur){return `<label class="small">${F[k].t.replace(' (선택)','')}<select class="txt" id="tq_${k}">${Object.entries(F[k].o).map(([v,t])=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`).join('')}</select></label>`}
+function vPhoneIntake(){
+  const d=tqD||(tqD={...newDraft(),sido:'서울',gu:'강서구'});
+  return `<h1 style="font-size:clamp(22px,3vw,28px)">전화 접수</h1>
+  <p class="mute small">요청서 작성이 어려운 유족과 통화하며 상담사가 대신 작성해요. 고객이 문자로 받은 링크에서 내용을 확인하고 직접 동의·본인 인증을 해야 요청서가 올라가요. 상담사는 동의를 대신할 수 없어요.</p>
+  <form class="panel tqform" id="tqForm">
+    <div class="row2"><div><label class="small" for="tqName">유족 이름</label><input class="txt" id="tqName" placeholder="예) 김민수"></div>
+      <div><label class="small" for="tqPhone">휴대폰 (확인 문자를 보내요)</label><input class="txt" id="tqPhone" inputmode="tel" placeholder="010-0000-0000"></div></div>
+    <div><label class="small" for="tqMemo">통화 메모</label><textarea class="txt" id="tqMemo" placeholder="예) 어머님 임종 임박, 서울 강서구 병원, 가족장 50명 이하, 불교, 봉안당, 200만원 정도">${esc(d.memo||'')}</textarea>
+      <div style="margin-top:6px"><button class="btn sm ghost" type="button" id="tqParse">메모로 항목 자동 채우기</button></div></div>
+    <div class="tqgrid">
+      <label class="small">시·도<select class="txt" id="tq_sido">${Object.keys(SIDO).map(x=>`<option ${d.sido===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label class="small">시·군·구<select class="txt" id="tq_gu">${SIDO[d.sido].map(g=>`<option ${d.gu===g?'selected':''}>${g}</option>`).join('')}</select></label>
+      ${['timing','type','place','guests','religion','burial','level'].map(k=>tqSel(k,d[k])).join('')}
+      <label class="small">희망 금액 (만원)<input class="txt num" id="tqBudget" inputmode="numeric" value="${d.budget||''}"></label>
+    </div>
+    <p class="small" id="tqMsg"></p>
+    <button class="btn" type="submit">요청서 작성하고 확인 문자 보내기</button>
+  </form>
+  <h2 style="margin-top:22px">접수 내역</h2>
+  <div class="tblwrap" style="margin-top:10px"><table class="adm num"><thead><tr><th>접수</th><th>유족</th><th>내용</th><th>상태</th><th class="r">문자</th></tr></thead><tbody>
+  ${PHQ.map(q=>`<tr><td>${q.at}<br><span class="small mute">${esc(q.by)}</span></td><td>${esc(q.name)}님<br><span class="small mute">${maskP(q.phone)}</span></td><td class="small">${q.d.sido} ${q.d.gu} · ${F.type.o[q.d.type]} · ${man(+q.d.budget)}</td><td><span class="chip ${q.status==='확인 대기'?'w':q.status==='고객 확인 완료'?'':'n'}">${q.status}</span></td><td class="r"><button class="btn sm ghost" type="button" data-tqsms="${q.id}">문자 보기</button></td></tr>`).join('')||'<tr><td colspan="5" class="mute">전화 접수 내역이 없어요.</td></tr>'}
+  </tbody></table></div>`;
+}
+function tqRead(){const d=tqD||newDraft(); d.sido=$('#tq_sido').value; d.gu=$('#tq_gu').value; ['timing','type','place','guests','religion','burial','level'].forEach(k=>d[k]=$('#tq_'+k).value); d.budget=($('#tqBudget').value||'').replace(/[^0-9]/g,''); d.memo=$('#tqMemo').value.trim(); tqD=d; return d}
+function tqSms(q){const m=$('#modal');
+  m.innerHTML=`<div class="box"><span class="label">확인 문자 미리보기</span><div class="alim"><b>[호상] ${esc(q.name)}님, 상담사 ${esc(q.by)}입니다.</b><p>통화로 말씀하신 장례 요청서를 작성했어요. 아래 링크에서 내용을 확인하고 동의해 주시면 지역 상조회사에 요청이 전달돼요. 확인 전에는 아무에게도 전달되지 않아요.</p><p class="linkline num">#pc-${q.id}</p></div>
+  <p class="small mute">시연에서는 아래 버튼으로 고객 화면을 열 수 있어요.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>닫기</button><a class="btn" href="#pc-${q.id}" data-tqopen>고객 화면 열기</a></div></div>`;
+  m.hidden=false}
+function vPhoneConfirm(q){
+  const d=q.d, rel=d.religion!=='none';
+  if(q.status!=='확인 대기') return `<div class="panel pcbox" style="text-align:center"><h2>${q.status==='고객 확인 완료'?'이미 확인한 요청서예요':'취소된 요청서예요'}</h2><p class="small mute">${q.status==='고객 확인 완료'?'마이페이지에서 제안을 확인할 수 있어요.':'다시 접수하려면 1600-0000으로 전화 주세요.'}</p><a class="btn" href="#${q.status==='고객 확인 완료'?'my':'home'}">${q.status==='고객 확인 완료'?'마이페이지':'홈으로'}</a></div>`;
+  return `<form class="panel pcbox" id="pcForm"><span class="eyebrow">전화 접수 확인</span><h1 style="font-size:clamp(22px,3vw,28px);margin:0">${esc(q.name)}님, 통화 내용이 맞는지 확인해 주세요</h1>
+  <p class="small mute">상담사 ${esc(q.by)}가 ${q.at} 통화 내용으로 작성했어요. 확인하고 동의하시기 전에는 상조회사에 전달되지 않아요.</p>
+  <dl class="pcsum small"><dt>지역</dt><dd>${d.sido} ${d.gu} · ${F.place.o[d.place]}</dd><dt>시기</dt><dd>${F.timing.o[d.timing]}</dd><dt>장례 형태</dt><dd>${F.type.o[d.type]} · ${F.guests.o[d.guests]}</dd><dt>종교 · 장법</dt><dd>${F.religion.o[d.religion]} · ${F.burial.o[d.burial]}</dd><dt>수준</dt><dd>${F.level.o[d.level]}</dd><dt>희망 금액</dt><dd class="num"><b>${man(+d.budget)}</b></dd>${d.memo?`<dt>메모</dt><dd>${esc(d.memo)}</dd>`:''}</dl>
+  <p class="small mute">장례식장 비용(빈소·안치실·식음료)과 화장장·장지 사용료는 견적에 들어가지 않아요.</p>
+  <div class="consents" id="pcCons"><label class="check allagree"><input type="checkbox" id="pcAll"> <span><b>필수 항목에 모두 동의합니다</b></span></label>
+    <label class="check"><input type="checkbox" class="pcc"> <span>[필수] 만 14세 이상이며, 이용약관에 동의합니다. 호상은 중개 플랫폼으로 장례 서비스 계약의 당사자가 아니에요.</span></label>
+    <label class="check"><input type="checkbox" class="pcc"> <span>[필수] 개인정보 수집·이용에 동의합니다. (이름, 휴대폰, 요청 내용)</span></label>
+    <label class="check"><input type="checkbox" class="pcc"> <span>[필수] 매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락하는 데 동의합니다.</span></label>
+    <label class="check"><input type="checkbox" class="pcc"> <span>[필수] 장례 후 만족도 조사 전화(해피콜)를 받는 데 동의합니다.</span></label>
+    ${rel?'<label class="check"><input type="checkbox" class="pcc"> <span>[필수] 종교 의전 제공을 위한 민감정보(종교) 처리에 동의합니다.</span></label>':''}</div>
+  <div><label class="small" for="pcCode">본인 확인 · ${maskP(q.phone)}로 보낸 인증번호</label><div style="display:flex;gap:8px"><input class="txt num" id="pcCode" inputmode="numeric" maxlength="6" placeholder="6자리"><button class="btn ghost" type="button" id="pcSend">인증번호 받기</button></div><p class="small mute">시연용 인증번호는 123456이에요.</p></div>
+  <p class="err small" id="pcErr" hidden></p>
+  <button class="btn block big" type="submit">확인하고 요청서 올리기</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button class="btn sm ghost" type="button" data-pcedit="${q.id}">내용 고치기</button><button class="btn sm ghost danger" type="button" data-pcno="${q.id}">제가 요청한 게 아니에요</button></div></form>`;
+}
+function pcSubmit(q){const err=t=>{const e=$('#pcErr'); e.hidden=false; e.textContent=t};
+  const cs=[...document.querySelectorAll('.pcc')]; if(cs.some(c=>!c.checked)){$('#pcCons').classList.add('need'); return err('필수 항목에 모두 동의해 주세요.')}
+  if($('#pcCode').value.trim()!=='123456') return err('인증번호가 맞지 않아요.');
+  let m=memByPhone(q.phone); if(m&&m.status==='정지') return err('이용이 정지된 계정의 번호예요. 고객센터 1600-0000으로 문의해 주세요.');
+  const rel=q.d.religion!=='none', isNew=!m;
+  if(!m) m=addMember({name:q.name,phone:q.phone,via:'전화 접수',since:today()},{sens:rel?today():null}); else if(rel&&m.cons&&!m.cons.sens) m.cons.sens=today();
+  user=m; if(!isNew) loadHistory();
+  q.status='고객 확인 완료'; draft={...q.d,relAgree:rel}; submitRequest();
+  toast(isNew?`${q.name}님, 요청서를 올렸어요. 이 번호로 계정이 만들어졌어요.`:`${q.name}님, 요청서를 올렸어요.`);
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id==='tqForm'){e.preventDefault(); const d=tqRead(), nm=$('#tqName').value.trim(), ph=$('#tqPhone').value.trim(), msg=$('#tqMsg'), bad=t=>{msg.className='err small'; msg.textContent=t};
+    if(!nm) return bad('유족 이름을 적어 주세요.'); if(ph.replace(/[^0-9]/g,'').length<10) return bad('휴대폰 번호를 확인해 주세요.');
+    const fl=floorOf(d); if(!(+d.budget>=fl.min)) return bad(`이 조건은 최소 ${man(fl.min)}부터 요청할 수 있어요. (평균 ${man(fl.avg)})`);
+    const q={id:++PHQID,name:nm,phone:ph,d:JSON.parse(JSON.stringify(d)),at:nowStr(),by:adminUser?adminUser.name:'상담사',status:'확인 대기'}; PHQ.unshift(q); tqD=null;
+    alog(`전화 접수 요청서 작성 (${maskP(ph)})`); route(); tqSms(q);}
+  if(e.target.id==='pcForm'){e.preventDefault(); const q=PHQ.find(x=>x.id===+location.hash.slice(4)); if(q) pcSubmit(q)}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button,a'); if(!t) return;
+  if(t.id==='tqParse'){tqRead(); const txt=$('#tqMemo').value.trim(); if(!txt) return toast('통화 메모를 먼저 적어 주세요.'); const {d:nd,got}=aiParse(txt); tqD={...nd,memo:txt}; route(); toast(got.length?`메모에서 ${got.length}개 항목을 채웠어요: ${got.join(', ')}`:'메모에서 채울 항목을 찾지 못했어요.')}
+  if(t.dataset.tqsms){tqSms(PHQ.find(x=>x.id===+t.dataset.tqsms))}
+  if(t.hasAttribute('data-tqopen')){$('#modal').hidden=true; if(typeof role!=='undefined') role='customer'}
+  if(t.id==='pcSend') toast('인증번호를 보냈어요. (시연: 123456)');
+  if(t.dataset.pcedit){const q=PHQ.find(x=>x.id===+t.dataset.pcedit); draft={...q.d}; toast('내용을 고친 뒤 요청서를 올려 주세요. 가입할 때 같은 번호를 쓰면 돼요.'); location.hash='request'}
+  if(t.dataset.pcno){const q=PHQ.find(x=>x.id===+t.dataset.pcno); q.status='고객 취소'; toast('요청서를 취소했어요. 상담사에게 알렸어요.'); route()}
+  if(t.dataset.tpldel){const L=PTPL[partner.id]||[], i=L.findIndex(x=>x.id===+t.dataset.tpldel); if(i>=0){L.splice(i,1); toast('템플릿을 삭제했어요.'); route()}}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='tq_sido'){tqRead(); tqD.gu=SIDO[tqD.sido][0]; route()}
+  if(e.target.id==='pcAll') document.querySelectorAll('.pcc').forEach(c=>c.checked=e.target.checked);
+  if(e.target.classList&&e.target.classList.contains('pcc')){const a=[...document.querySelectorAll('.pcc')]; $('#pcAll').checked=a.every(c=>c.checked)}
+  if(e.target.name==='jPre'){$('#jPreBox').hidden=e.target.value!=='yes'}
+});
 function route(){
   let h=location.hash.slice(1)||(role==='customer'?'home':role==='admin'?'admin':'pdash');
   if(h.startsWith('pr-')){const rid=+h.slice(3); if(!pAuth){pNext=h; role='customer'; location.replace('#plogin'); return} role='partner'; location.replace('#board'); setTimeout(()=>openDeep(rid),30); return}
@@ -3360,6 +3485,7 @@ function route(){
   if(DOCS[h]) html=vDoc(h);
   else if(h.startsWith('cmp-')){const q=R.find(x=>x.id===+h.slice(4)); html=q&&user&&q.owner===user.phone?vCompare(q):vMyList()}
   else if(h.startsWith('fam-')){const [,id,tk]=h.split('-'); const q=R.find(x=>x.id===+id); html=q&&q.famToken===tk?vFamily(q):`<div class="panel" style="margin:30px auto;max-width:520px;text-align:center"><h2>링크를 열 수 없어요</h2><p class="small mute">공유 링크가 바뀌었거나 만료됐어요. 요청한 가족에게 새 링크를 받아 주세요.</p></div>`}
+  else if(h.startsWith('pc-')){const q=PHQ.find(x=>x.id===+h.slice(3)); html=q?vPhoneConfirm(q):vHome()}
   else if(h.startsWith('chat-')) html=vChat(+h.slice(5));
   else if(h.startsWith('myreq-')){const q=R.find(x=>x.id===+h.slice(6)); if(q&&user&&q.owner===user.phone){myReq=q; html=vMy()} else html=vMyList()}
   else if(h==='my') html=vMyList();
@@ -3595,7 +3721,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='myPriceForm'){e.preventDefault(); PRICE[partner.id]=readPriceForm('mp'); toast('단가표를 저장했어요. 다음 제안부터 새 단가로 견적이 작성됩니다.'); return}
   if(e.target.id==='joinForm'){e.preventDefault(); if(!$('#jAgree').checked){toast('검증 절차와 제재 규정에 동의해 주세요.');return} const area=[...document.querySelectorAll('#joinForm input[name="area"]:checked')].map(i=>i.value);
     const tel=$('#jTel').value.trim(); if(tel.replace(/[^0-9]/g,'').length<9){toast('담당자 연락처를 적어 주세요. 신청 현황 조회에 쓰여요.'); $('#jTel').focus(); return}
-    const id=++APPID, a={id,no:`HS-2026-${String(id).padStart(4,'0')}`,tel,status:'검토 중',name:$('#jName').value.trim()||'신규 신청 업체',area:area.join('·')||'서울 전역',applied:today(),steps:[false,false,false,false,false],price:readPriceForm('jp')};
+    const pre=(document.querySelector('#joinForm input[name="jPre"]:checked')||{}).value==='yes', preNo=($('#jPreNo')||{}).value||''; if(pre&&!preNo.trim()){toast('선불식 상조를 운영하면 등록번호를 적어 주세요.'); $('#jPreNo').focus(); return}
+    const id=++APPID, a={id,no:`HS-2026-${String(id).padStart(4,'0')}`,tel,status:'검토 중',prepaid:pre?{on:true,no:preNo.trim(),bond:$('#jPreBond').value}:{on:false},name:$('#jName').value.trim()||'신규 신청 업체',area:area.join('·')||'서울 전역',applied:today(),steps:[false,false,false,false,false],price:readPriceForm('jp')};
     APPS.push(a); APPREC.push(a); appView=a; toast(`신청서를 받았어요. 신청 번호 ${a.no}로 진행 상황을 볼 수 있어요.`); go('appstatus');}
 });
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!e.currentTarget.dataset.lock) e.currentTarget.hidden=true});
