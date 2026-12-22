@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 1,
+  "version": 2,
   "categories": [
     {
       "id": "c-bunsik",
@@ -61,10 +61,10 @@ select public.reset_demo_data($seed${
   "events": [
     {
       "id": "e1",
-      "name": "인천 월미도 주말 야시장",
+      "name": "월미도 연말 바다 야시장",
       "region": "인천 중구",
       "venue": "월미도 문화의거리 해안산책로",
-      "address": "인천 중구 월미문화로 36",
+      "address": "인천 중구 월미문화로 일대",
       "startDate": "2026-12-26",
       "endDate": "2026-12-26",
       "startTime": "15:00",
@@ -118,13 +118,13 @@ select public.reset_demo_data($seed${
       "name": "송도 센트럴파크 크리스마스 마켓",
       "region": "인천 연수구",
       "venue": "송도 센트럴파크 잔디광장",
-      "address": "인천 연수구 컨벤시아대로 160",
+      "address": "인천 연수구 송도동 센트럴파크 일대",
       "startDate": "2026-12-26",
       "endDate": "2026-12-27",
       "startTime": "12:00",
       "endTime": "20:00",
       "applyDeadline": "2026-12-21",
-      "description": "이틀간 열리는 크리스마스 마켓. 양일 모두 참여 가능한 셀러만 신청해 주세요. 트리 점등식(18시) 진행.",
+      "description": "이틀간 열리는 크리스마스 마켓. 양일 모두 참여 가능한 셀러만 신청해 주세요. 18시 포토존 점등.",
       "status": "OPEN",
       "floorPlan": {
         "sample": "park"
@@ -169,16 +169,16 @@ select public.reset_demo_data($seed${
     },
     {
       "id": "e3",
-      "name": "일산 호수마을 아파트 알뜰장터",
+      "name": "일산호수공원 새해 알뜰장터",
       "region": "경기 고양시",
-      "venue": "호수마을 5단지 지상 주차장",
-      "address": "경기 고양시 일산동구 호수로 595",
+      "venue": "일산호수공원 주차장 구역",
+      "address": "경기 고양시 일산동구 호수로 일대",
       "startDate": "2027-01-09",
       "endDate": "2027-01-09",
       "startTime": "10:00",
       "endTime": "17:00",
       "applyDeadline": "2027-01-05",
-      "description": "입주민 대상 생활 장터. 소음 민원 방지를 위해 발전기 사용 불가(전기 제공 부스만 이용).",
+      "description": "가족 단위 방문객 중심의 생활 장터. 소음 민원 방지를 위해 발전기 사용 불가(전기 제공 부스만 이용).",
       "status": "OPEN",
       "floorPlan": {
         "sample": "apartment"
@@ -218,8 +218,266 @@ select public.reset_demo_data($seed${
           "maxTeams": 2
         }
       ],
-      "feeNote": "부스 이용료 무료 (관리사무소 협찬)",
+      "feeNote": "일반부스 2만원 · 푸드트럭 4만원",
       "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "e4",
+      "name": "서울숲 겨울 플리마켓",
+      "region": "서울 성동구",
+      "venue": "서울숲 가족마당",
+      "address": "서울 성동구 뚝섬로 273 (서울숲)",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-09",
+      "startTime": "11:00",
+      "endTime": "18:00",
+      "applyDeadline": "2027-01-04",
+      "description": "성수동 인근 주말 나들이객이 많은 플리마켓. 친환경 포장재 사용 셀러를 우대합니다.",
+      "status": "OPEN",
+      "floorPlan": {
+        "sample": "park"
+      },
+      "quotaCountMode": "OCCUPIED",
+      "quotas": [
+        {
+          "categoryId": "c-bunsik",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-coffee",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-dessert",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-meal",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-craft",
+          "maxTeams": 5
+        },
+        {
+          "categoryId": "c-fashion",
+          "maxTeams": 3
+        },
+        {
+          "categoryId": "c-kids",
+          "maxTeams": 2
+        }
+      ],
+      "feeNote": "푸드트럭 7만원 · 일반부스 4만원",
+      "createdAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "e5",
+      "name": "연남동 경의선숲길 골목마켓",
+      "region": "서울 마포구",
+      "venue": "경의선숲길 연남동 구간",
+      "address": "서울 마포구 연남동 경의선숲길 일대",
+      "startDate": "2026-12-27",
+      "endDate": "2026-12-27",
+      "startTime": "13:00",
+      "endTime": "20:00",
+      "applyDeadline": "2026-12-23",
+      "description": "산책로를 따라 열리는 골목 마켓. 보행로 확보를 위해 부스 밖 진열은 금지됩니다.",
+      "status": "OPEN",
+      "floorPlan": {
+        "sample": "street"
+      },
+      "quotaCountMode": "OCCUPIED",
+      "quotas": [
+        {
+          "categoryId": "c-coffee",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-dessert",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-skewer",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-meal",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-craft",
+          "maxTeams": 4
+        },
+        {
+          "categoryId": "c-fashion",
+          "maxTeams": 3
+        },
+        {
+          "categoryId": "c-kids",
+          "maxTeams": 1
+        }
+      ],
+      "feeNote": "일반부스 4만원 · 푸드트럭 6만원",
+      "createdAt": "2026-12-03T09:00:00.000Z"
+    },
+    {
+      "id": "e6",
+      "name": "올림픽공원 새해맞이 마켓",
+      "region": "서울 송파구",
+      "venue": "올림픽공원 평화의광장",
+      "address": "서울 송파구 올림픽로 424 (올림픽공원)",
+      "startDate": "2027-01-16",
+      "endDate": "2027-01-16",
+      "startTime": "11:00",
+      "endTime": "19:00",
+      "applyDeadline": "2027-01-10",
+      "description": "넓은 광장에서 열리는 새해 마켓. 승인 확정 기준으로 정원을 관리하므로 신청은 정원보다 많이 받을 수 있어요.",
+      "status": "OPEN",
+      "floorPlan": {
+        "sample": "park"
+      },
+      "quotaCountMode": "APPROVED",
+      "quotas": [
+        {
+          "categoryId": "c-bunsik",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-coffee",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-skewer",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-dessert",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-meal",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-craft",
+          "maxTeams": 5
+        },
+        {
+          "categoryId": "c-fashion",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-kids",
+          "maxTeams": 3
+        }
+      ],
+      "feeNote": "푸드트럭 7만원 · 일반부스 4만원",
+      "createdAt": "2026-12-05T09:00:00.000Z"
+    },
+    {
+      "id": "e7",
+      "name": "광교호수공원 주말 호숫가 마켓",
+      "region": "경기 수원시",
+      "venue": "광교호수공원 호숫가 산책로",
+      "address": "경기 수원시 영통구 광교호수공원 일대",
+      "startDate": "2027-01-23",
+      "endDate": "2027-01-24",
+      "startTime": "11:00",
+      "endTime": "18:00",
+      "applyDeadline": "2027-01-17",
+      "description": "토·일 이틀 운영. 호숫가 데크 위 부스는 고정 장치 사용이 제한됩니다.",
+      "status": "OPEN",
+      "floorPlan": {
+        "sample": "waterfront"
+      },
+      "quotaCountMode": "OCCUPIED",
+      "quotas": [
+        {
+          "categoryId": "c-bunsik",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-coffee",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-skewer",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-dessert",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-meal",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-craft",
+          "maxTeams": 5
+        },
+        {
+          "categoryId": "c-fashion",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-kids",
+          "maxTeams": 2
+        }
+      ],
+      "feeNote": "푸드트럭 9만원(2일) · 일반부스 6만원(2일)",
+      "createdAt": "2026-12-08T09:00:00.000Z"
+    },
+    {
+      "id": "e8",
+      "name": "분당 율동공원 로컬 장터",
+      "region": "경기 성남시",
+      "venue": "율동공원 잔디광장",
+      "address": "경기 성남시 분당구 율동공원 일대",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-30",
+      "startTime": "10:00",
+      "endTime": "16:00",
+      "applyDeadline": "2027-01-26",
+      "description": "지역 농가·공방 중심의 로컬 장터. 농산물/가공식품 셀러를 우선 모집합니다.",
+      "status": "OPEN",
+      "floorPlan": {
+        "sample": "park"
+      },
+      "quotaCountMode": "OCCUPIED",
+      "quotas": [
+        {
+          "categoryId": "c-bunsik",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-coffee",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-dessert",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-meal",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-farm",
+          "maxTeams": 3
+        },
+        {
+          "categoryId": "c-craft",
+          "maxTeams": 4
+        },
+        {
+          "categoryId": "c-kids",
+          "maxTeams": 2
+        }
+      ],
+      "feeNote": "일반부스 3만원 · 푸드트럭 5만원",
+      "createdAt": "2026-12-10T09:00:00.000Z"
     }
   ],
   "booths": [
@@ -499,8 +757,7 @@ select public.reset_demo_data($seed${
       "h": 12,
       "hasPower": true,
       "vehicleAccess": true,
-      "blocked": false,
-      "memo": "경사로 — 고임목 필수"
+      "blocked": false
     },
     {
       "id": "e2-G1",
@@ -576,9 +833,10 @@ select public.reset_demo_data($seed${
       "y": 42,
       "w": 9.5,
       "h": 11,
-      "hasPower": false,
+      "hasPower": true,
       "vehicleAccess": false,
-      "blocked": false
+      "blocked": false,
+      "memo": "포토존 옆 — 유동인구 많음"
     },
     {
       "id": "e2-G7",
@@ -657,7 +915,7 @@ select public.reset_demo_data($seed${
       "hasPower": false,
       "vehicleAccess": false,
       "blocked": true,
-      "memo": "무대 음향 장비 자리"
+      "memo": "잔디 보호구역 — 이용 불가"
     },
     {
       "id": "e3-F1",
@@ -710,7 +968,7 @@ select public.reset_demo_data($seed${
       "hasPower": true,
       "vehicleAccess": true,
       "blocked": false,
-      "memo": "지하주차장 출구 옆 — 높이 2.3m 제한"
+      "memo": "주차장 출구 옆 — 높이 2.3m 제한"
     },
     {
       "id": "e3-G1",
@@ -815,7 +1073,1097 @@ select public.reset_demo_data($seed${
       "hasPower": false,
       "vehicleAccess": false,
       "blocked": true,
-      "memo": "단지 출입 동선 확보"
+      "memo": "보행자 출입 동선 확보"
+    },
+    {
+      "id": "e4-F1",
+      "eventId": "e4",
+      "number": "F-01",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 8,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e4-F2",
+      "eventId": "e4",
+      "number": "F-02",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 25,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e4-F3",
+      "eventId": "e4",
+      "number": "F-03",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 42,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e4-F4",
+      "eventId": "e4",
+      "number": "F-04",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 59,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e4-F5",
+      "eventId": "e4",
+      "number": "F-05",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 76,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false,
+      "memo": "성수동 방향 출입구, 전기 220V"
+    },
+    {
+      "id": "e4-G1",
+      "eventId": "e4",
+      "number": "G-01",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G2",
+      "eventId": "e4",
+      "number": "G-02",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G3",
+      "eventId": "e4",
+      "number": "G-03",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G4",
+      "eventId": "e4",
+      "number": "G-04",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": true,
+      "memo": "나무 보호 — 이용 불가"
+    },
+    {
+      "id": "e4-G5",
+      "eventId": "e4",
+      "number": "G-05",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G6",
+      "eventId": "e4",
+      "number": "G-06",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G7",
+      "eventId": "e4",
+      "number": "G-07",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G8",
+      "eventId": "e4",
+      "number": "G-08",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G9",
+      "eventId": "e4",
+      "number": "G-09",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G10",
+      "eventId": "e4",
+      "number": "G-10",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G11",
+      "eventId": "e4",
+      "number": "G-11",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e4-G12",
+      "eventId": "e4",
+      "number": "G-12",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G1",
+      "eventId": "e5",
+      "number": "G-01",
+      "zone": "GENERAL",
+      "x": 4,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G2",
+      "eventId": "e5",
+      "number": "G-02",
+      "zone": "GENERAL",
+      "x": 16,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G3",
+      "eventId": "e5",
+      "number": "G-03",
+      "zone": "GENERAL",
+      "x": 28,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G4",
+      "eventId": "e5",
+      "number": "G-04",
+      "zone": "GENERAL",
+      "x": 40,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G5",
+      "eventId": "e5",
+      "number": "G-05",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G6",
+      "eventId": "e5",
+      "number": "G-06",
+      "zone": "GENERAL",
+      "x": 64,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": true,
+      "memo": "횡단보도 앞 — 이용 불가"
+    },
+    {
+      "id": "e5-G7",
+      "eventId": "e5",
+      "number": "G-07",
+      "zone": "GENERAL",
+      "x": 4,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G8",
+      "eventId": "e5",
+      "number": "G-08",
+      "zone": "GENERAL",
+      "x": 16,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G9",
+      "eventId": "e5",
+      "number": "G-09",
+      "zone": "GENERAL",
+      "x": 28,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G10",
+      "eventId": "e5",
+      "number": "G-10",
+      "zone": "GENERAL",
+      "x": 40,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G11",
+      "eventId": "e5",
+      "number": "G-11",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e5-G12",
+      "eventId": "e5",
+      "number": "G-12",
+      "zone": "GENERAL",
+      "x": 64,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": true,
+      "memo": "횡단보도 앞 — 이용 불가"
+    },
+    {
+      "id": "e5-F1",
+      "eventId": "e5",
+      "number": "F-01",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 12,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e5-F2",
+      "eventId": "e5",
+      "number": "F-02",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 32,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e5-F3",
+      "eventId": "e5",
+      "number": "F-03",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 52,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e5-F4",
+      "eventId": "e5",
+      "number": "F-04",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 72,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false,
+      "memo": "골목 진입 — 1톤 이하만 가능"
+    },
+    {
+      "id": "e6-F1",
+      "eventId": "e6",
+      "number": "F-01",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 8,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false,
+      "memo": "광장 정문, 380V 전기 가능"
+    },
+    {
+      "id": "e6-F2",
+      "eventId": "e6",
+      "number": "F-02",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 25,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e6-F3",
+      "eventId": "e6",
+      "number": "F-03",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 42,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e6-F4",
+      "eventId": "e6",
+      "number": "F-04",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 59,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e6-F5",
+      "eventId": "e6",
+      "number": "F-05",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 76,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e6-G1",
+      "eventId": "e6",
+      "number": "G-01",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G2",
+      "eventId": "e6",
+      "number": "G-02",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G3",
+      "eventId": "e6",
+      "number": "G-03",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G4",
+      "eventId": "e6",
+      "number": "G-04",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G5",
+      "eventId": "e6",
+      "number": "G-05",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G6",
+      "eventId": "e6",
+      "number": "G-06",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G7",
+      "eventId": "e6",
+      "number": "G-07",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G8",
+      "eventId": "e6",
+      "number": "G-08",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G9",
+      "eventId": "e6",
+      "number": "G-09",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": true,
+      "vehicleAccess": false,
+      "blocked": false,
+      "memo": "전기 1구(500W)"
+    },
+    {
+      "id": "e6-G10",
+      "eventId": "e6",
+      "number": "G-10",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G11",
+      "eventId": "e6",
+      "number": "G-11",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e6-G12",
+      "eventId": "e6",
+      "number": "G-12",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-F1",
+      "eventId": "e7",
+      "number": "F-01",
+      "zone": "FOOD_TRUCK",
+      "x": 6,
+      "y": 12,
+      "w": 11,
+      "h": 15,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e7-F2",
+      "eventId": "e7",
+      "number": "F-02",
+      "zone": "FOOD_TRUCK",
+      "x": 20.5,
+      "y": 12,
+      "w": 11,
+      "h": 15,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e7-F3",
+      "eventId": "e7",
+      "number": "F-03",
+      "zone": "FOOD_TRUCK",
+      "x": 35,
+      "y": 12,
+      "w": 11,
+      "h": 15,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e7-F4",
+      "eventId": "e7",
+      "number": "F-04",
+      "zone": "FOOD_TRUCK",
+      "x": 49.5,
+      "y": 12,
+      "w": 11,
+      "h": 15,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e7-F5",
+      "eventId": "e7",
+      "number": "F-05",
+      "zone": "FOOD_TRUCK",
+      "x": 64,
+      "y": 12,
+      "w": 11,
+      "h": 15,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e7-F6",
+      "eventId": "e7",
+      "number": "F-06",
+      "zone": "FOOD_TRUCK",
+      "x": 78.5,
+      "y": 12,
+      "w": 11,
+      "h": 15,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false,
+      "memo": "주차장 연결 — 진입 편함"
+    },
+    {
+      "id": "e7-G1",
+      "eventId": "e7",
+      "number": "G-01",
+      "zone": "GENERAL",
+      "x": 10,
+      "y": 44,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G2",
+      "eventId": "e7",
+      "number": "G-02",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 44,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G3",
+      "eventId": "e7",
+      "number": "G-03",
+      "zone": "GENERAL",
+      "x": 42,
+      "y": 44,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G4",
+      "eventId": "e7",
+      "number": "G-04",
+      "zone": "GENERAL",
+      "x": 58,
+      "y": 44,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G5",
+      "eventId": "e7",
+      "number": "G-05",
+      "zone": "GENERAL",
+      "x": 74,
+      "y": 44,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": true,
+      "memo": "데크 보수 구간 — 이용 불가"
+    },
+    {
+      "id": "e7-G6",
+      "eventId": "e7",
+      "number": "G-06",
+      "zone": "GENERAL",
+      "x": 10,
+      "y": 60,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G7",
+      "eventId": "e7",
+      "number": "G-07",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 60,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G8",
+      "eventId": "e7",
+      "number": "G-08",
+      "zone": "GENERAL",
+      "x": 42,
+      "y": 60,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G9",
+      "eventId": "e7",
+      "number": "G-09",
+      "zone": "GENERAL",
+      "x": 58,
+      "y": 60,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e7-G10",
+      "eventId": "e7",
+      "number": "G-10",
+      "zone": "GENERAL",
+      "x": 74,
+      "y": 60,
+      "w": 10,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-F1",
+      "eventId": "e8",
+      "number": "F-01",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 8,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e8-F2",
+      "eventId": "e8",
+      "number": "F-02",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 25,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e8-F3",
+      "eventId": "e8",
+      "number": "F-03",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 42,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e8-F4",
+      "eventId": "e8",
+      "number": "F-04",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 59,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e8-F5",
+      "eventId": "e8",
+      "number": "F-05",
+      "zone": "FOOD_TRUCK",
+      "x": 4,
+      "y": 76,
+      "w": 13,
+      "h": 12,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e8-G1",
+      "eventId": "e8",
+      "number": "G-01",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": true,
+      "vehicleAccess": false,
+      "blocked": false,
+      "memo": "전기 1구(500W)"
+    },
+    {
+      "id": "e8-G2",
+      "eventId": "e8",
+      "number": "G-02",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G3",
+      "eventId": "e8",
+      "number": "G-03",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G4",
+      "eventId": "e8",
+      "number": "G-04",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 18,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G5",
+      "eventId": "e8",
+      "number": "G-05",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G6",
+      "eventId": "e8",
+      "number": "G-06",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G7",
+      "eventId": "e8",
+      "number": "G-07",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G8",
+      "eventId": "e8",
+      "number": "G-08",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 42,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G9",
+      "eventId": "e8",
+      "number": "G-09",
+      "zone": "GENERAL",
+      "x": 26,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G10",
+      "eventId": "e8",
+      "number": "G-10",
+      "zone": "GENERAL",
+      "x": 39,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G11",
+      "eventId": "e8",
+      "number": "G-11",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e8-G12",
+      "eventId": "e8",
+      "number": "G-12",
+      "zone": "GENERAL",
+      "x": 65,
+      "y": 66,
+      "w": 9.5,
+      "h": 11,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": true,
+      "memo": "산책로 동선 확보"
     }
   ],
   "applications": [
@@ -1170,6 +2518,485 @@ select public.reset_demo_data($seed${
       },
       "status": "PENDING",
       "createdAt": "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "id": "a17",
+      "eventId": "e4",
+      "boothId": "e4-F1",
+      "sellerId": "s16",
+      "categoryId": "c-meal",
+      "businessName": "한입 수제버거",
+      "menus": [
+        "치즈버거",
+        "베이컨버거",
+        "감자튀김"
+      ],
+      "vehicleMemo": "45자 6677 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-06T09:00:00.000Z",
+      "decidedAt": "2026-12-06T15:00:00.000Z"
+    },
+    {
+      "id": "a18",
+      "eventId": "e4",
+      "boothId": "e4-F2",
+      "sellerId": "s18",
+      "categoryId": "c-coffee",
+      "businessName": "숲길 드립커피",
+      "menus": [
+        "핸드드립",
+        "카페라떼",
+        "밀크티"
+      ],
+      "vehicleMemo": "89카 1122 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-07T09:00:00.000Z",
+      "decidedAt": "2026-12-07T15:00:00.000Z"
+    },
+    {
+      "id": "a19",
+      "eventId": "e4",
+      "boothId": "e4-F3",
+      "sellerId": "s22",
+      "categoryId": "c-coffee",
+      "businessName": "바리스타 트럭 온",
+      "menus": [
+        "아메리카노",
+        "바닐라라떼",
+        "핫초코"
+      ],
+      "vehicleMemo": "12타 3344 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "a20",
+      "eventId": "e4",
+      "boothId": "e4-G1",
+      "sellerId": "s20",
+      "categoryId": "c-craft",
+      "businessName": "흙손 도자기공방",
+      "menus": [
+        "머그컵",
+        "접시",
+        "수저받침"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-08T09:00:00.000Z",
+      "decidedAt": "2026-12-08T15:00:00.000Z"
+    },
+    {
+      "id": "a21",
+      "eventId": "e4",
+      "boothId": "e4-G2",
+      "sellerId": "s21",
+      "categoryId": "c-kids",
+      "businessName": "꼬마 과학놀이",
+      "menus": [
+        "슬라임 만들기",
+        "만화경 만들기"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "id": "a22",
+      "eventId": "e4",
+      "boothId": "e4-G5",
+      "sellerId": "s19",
+      "categoryId": "c-fashion",
+      "businessName": "골목 빈티지",
+      "menus": [
+        "빈티지 셔츠",
+        "가죽 벨트",
+        "스카프"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-09T09:00:00.000Z",
+      "decidedAt": "2026-12-09T15:00:00.000Z"
+    },
+    {
+      "id": "a23",
+      "eventId": "e5",
+      "boothId": "e5-F1",
+      "sellerId": "s17",
+      "categoryId": "c-dessert",
+      "businessName": "구름 크로플",
+      "menus": [
+        "크로플",
+        "아이스크림 크로플",
+        "뱅쇼"
+      ],
+      "vehicleMemo": "67차 8899 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-08T09:00:00.000Z",
+      "decidedAt": "2026-12-08T15:00:00.000Z"
+    },
+    {
+      "id": "a24",
+      "eventId": "e5",
+      "boothId": "e5-F2",
+      "sellerId": "s16",
+      "categoryId": "c-meal",
+      "businessName": "한입 수제버거",
+      "menus": [
+        "치즈버거",
+        "감자튀김"
+      ],
+      "vehicleMemo": "45자 6677 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "a25",
+      "eventId": "e5",
+      "boothId": "e5-G1",
+      "sellerId": "s19",
+      "categoryId": "c-fashion",
+      "businessName": "골목 빈티지",
+      "menus": [
+        "빈티지 니트",
+        "모자",
+        "에코백"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-09T09:00:00.000Z",
+      "decidedAt": "2026-12-09T15:00:00.000Z"
+    },
+    {
+      "id": "a26",
+      "eventId": "e5",
+      "boothId": "e5-G2",
+      "sellerId": "s20",
+      "categoryId": "c-craft",
+      "businessName": "흙손 도자기공방",
+      "menus": [
+        "머그컵",
+        "화병"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-13T09:00:00.000Z"
+    },
+    {
+      "id": "a27",
+      "eventId": "e5",
+      "boothId": "e5-G3",
+      "sellerId": "s10",
+      "categoryId": "c-craft",
+      "businessName": "노을 캔들",
+      "menus": [
+        "소이 캔들",
+        "디퓨저"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "REJECTED",
+      "createdAt": "2026-12-10T09:00:00.000Z",
+      "decidedAt": "2026-12-10T15:00:00.000Z",
+      "rejectReason": "골목 구간 화기·향 제품 판매 제한. 월미도·송도 행사 신청을 권장드립니다."
+    },
+    {
+      "id": "a28",
+      "eventId": "e6",
+      "boothId": "e6-F1",
+      "sellerId": "s12",
+      "categoryId": "c-bunsik",
+      "businessName": "산타 어묵",
+      "menus": [
+        "부산어묵",
+        "떡볶이",
+        "핫바"
+      ],
+      "vehicleMemo": "33아 4455 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-09T09:00:00.000Z",
+      "decidedAt": "2026-12-09T15:00:00.000Z"
+    },
+    {
+      "id": "a29",
+      "eventId": "e6",
+      "boothId": "e6-F2",
+      "sellerId": "s17",
+      "categoryId": "c-dessert",
+      "businessName": "구름 크로플",
+      "menus": [
+        "크로플",
+        "붕어빵"
+      ],
+      "vehicleMemo": "67차 8899 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "id": "a30",
+      "eventId": "e6",
+      "boothId": "e6-F3",
+      "sellerId": "s22",
+      "categoryId": "c-coffee",
+      "businessName": "바리스타 트럭 온",
+      "menus": [
+        "아메리카노",
+        "유자차",
+        "핫초코"
+      ],
+      "vehicleMemo": "12타 3344 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-10T09:00:00.000Z",
+      "decidedAt": "2026-12-10T15:00:00.000Z"
+    },
+    {
+      "id": "a31",
+      "eventId": "e6",
+      "boothId": "e6-G1",
+      "sellerId": "s21",
+      "categoryId": "c-kids",
+      "businessName": "꼬마 과학놀이",
+      "menus": [
+        "슬라임 만들기",
+        "에어로켓 만들기"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-10T09:00:00.000Z",
+      "decidedAt": "2026-12-10T15:00:00.000Z"
+    },
+    {
+      "id": "a32",
+      "eventId": "e6",
+      "boothId": "e6-G2",
+      "sellerId": "s13",
+      "categoryId": "c-craft",
+      "businessName": "트리 오너먼트 공방",
+      "menus": [
+        "새해 오너먼트",
+        "복주머니 키링"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "a33",
+      "eventId": "e7",
+      "boothId": "e7-F1",
+      "sellerId": "s18",
+      "categoryId": "c-coffee",
+      "businessName": "숲길 드립커피",
+      "menus": [
+        "핸드드립",
+        "콜드브루",
+        "밀크티"
+      ],
+      "vehicleMemo": "89카 1122 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-11T09:00:00.000Z",
+      "decidedAt": "2026-12-11T15:00:00.000Z"
+    },
+    {
+      "id": "a34",
+      "eventId": "e7",
+      "boothId": "e7-F2",
+      "sellerId": "s16",
+      "categoryId": "c-meal",
+      "businessName": "한입 수제버거",
+      "menus": [
+        "치즈버거",
+        "치킨버거",
+        "감자튀김"
+      ],
+      "vehicleMemo": "45자 6677 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-11T09:00:00.000Z",
+      "decidedAt": "2026-12-11T15:00:00.000Z"
+    },
+    {
+      "id": "a35",
+      "eventId": "e7",
+      "boothId": "e7-G1",
+      "sellerId": "s14",
+      "categoryId": "c-fashion",
+      "businessName": "겨울 니트샵",
+      "menus": [
+        "니트 목도리",
+        "털모자"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "a36",
+      "eventId": "e7",
+      "boothId": "e7-G2",
+      "sellerId": "s20",
+      "categoryId": "c-craft",
+      "businessName": "흙손 도자기공방",
+      "menus": [
+        "머그컵",
+        "접시",
+        "화병"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-12T09:00:00.000Z",
+      "decidedAt": "2026-12-12T15:00:00.000Z"
+    },
+    {
+      "id": "a37",
+      "eventId": "e8",
+      "boothId": "e8-F1",
+      "sellerId": "s22",
+      "categoryId": "c-coffee",
+      "businessName": "바리스타 트럭 온",
+      "menus": [
+        "아메리카노",
+        "카페라떼"
+      ],
+      "vehicleMemo": "12타 3344 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-12-12T09:00:00.000Z",
+      "decidedAt": "2026-12-12T15:00:00.000Z"
+    },
+    {
+      "id": "a38",
+      "eventId": "e8",
+      "boothId": "e8-G2",
+      "sellerId": "s15",
+      "categoryId": "c-farm",
+      "businessName": "햇살농장",
+      "menus": [
+        "유기농 사과",
+        "수제 잼",
+        "들기름"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "PENDING",
+      "createdAt": "2026-12-15T09:00:00.000Z"
     }
   ],
   "sellers": [
@@ -1438,6 +3265,115 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "s16",
+      "ownerName": "권도현",
+      "businessName": "한입 수제버거",
+      "businessNumber": "123-45-10016",
+      "phone": "010-1592-3808",
+      "defaultCategoryId": "c-meal",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "vehicleNo": "45자 6677"
+    },
+    {
+      "id": "s17",
+      "ownerName": "남궁별",
+      "businessName": "구름 크로플",
+      "businessNumber": "123-45-10017",
+      "phone": "010-1629-3921",
+      "defaultCategoryId": "c-dessert",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "vehicleNo": "67차 8899"
+    },
+    {
+      "id": "s18",
+      "ownerName": "황민서",
+      "businessName": "숲길 드립커피",
+      "businessNumber": "123-45-10018",
+      "phone": "010-1666-4034",
+      "defaultCategoryId": "c-coffee",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "vehicleNo": "89카 1122"
+    },
+    {
+      "id": "s19",
+      "ownerName": "유채원",
+      "businessName": "골목 빈티지",
+      "businessNumber": "123-45-10019",
+      "phone": "010-1703-4147",
+      "defaultCategoryId": "c-fashion",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "s20",
+      "ownerName": "장서윤",
+      "businessName": "흙손 도자기공방",
+      "businessNumber": "123-45-10020",
+      "phone": "010-1740-4260",
+      "defaultCategoryId": "c-craft",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "s21",
+      "ownerName": "송지호",
+      "businessName": "꼬마 과학놀이",
+      "businessNumber": "123-45-10021",
+      "phone": "010-1777-4373",
+      "defaultCategoryId": "c-kids",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "s22",
+      "ownerName": "백승우",
+      "businessName": "바리스타 트럭 온",
+      "businessNumber": "123-45-10022",
+      "phone": "010-1814-4486",
+      "defaultCategoryId": "c-coffee",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "vehicleNo": "12타 3344"
     }
   ]
 }$seed$::jsonb);

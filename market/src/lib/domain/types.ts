@@ -32,7 +32,7 @@ export type QuotaCountMode = "OCCUPIED" | "APPROVED";
 export type EventStatus = "DRAFT" | "OPEN" | "CLOSED";
 
 /** 기본 샘플 도면 종류 */
-export type SampleFloorPlan = "waterfront" | "park" | "apartment" | "blank";
+export type SampleFloorPlan = "waterfront" | "park" | "apartment" | "street" | "blank";
 
 export interface FloorPlan {
   /** 업로드한 도면 이미지(data URL 또는 원격 URL). 없으면 샘플 도면 사용 */

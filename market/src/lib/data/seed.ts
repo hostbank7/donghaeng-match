@@ -1,6 +1,7 @@
 /**
- * 샘플 데이터
- * - 서로 다른 지역/날짜의 행사 3곳 (월미도·송도는 같은 날 열려 중복 신청 차단을 시연)
+ * 샘플 데이터 — 서울·경기·인천에서 실제로 장터가 열리는 장소를 무대로 한 예시
+ * - 장소/지역은 실제, 행사·셀러·신청 내역은 모두 가상의 예시입니다.
+ * - 월미도·송도·연남동은 같은 주말에 열려 1인 1일 1행사(중복 신청 차단)를 시연
  * - 일부 업종 마감, 신청 대기/확정/반려 건, 패널티 셀러 포함
  */
 import type {
@@ -15,7 +16,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -59,44 +60,87 @@ const patch = (booths: Booth[], id: string, p: Partial<Booth>) => {
   if (b) Object.assign(b, p);
 };
 
-// e1 인천 월미도 — 바다 앞 산책로
-const e1Booths: Booth[] = [
-  ...row("e1", "FOOD_TRUCK", [1, 2, 3, 4, 5, 6], { x: 6, y: 12, stepX: 14.5, w: 11, h: 15 }),
-  ...row("e1", "GENERAL", [1, 2, 3, 4, 5], { x: 10, y: 44, stepX: 16, w: 10, h: 11 }),
-  ...row("e1", "GENERAL", [6, 7, 8, 9, 10], { x: 10, y: 60, stepX: 16, w: 10, h: 11 }),
+// ───────── 도면 유형별 기본 부스 배치 ─────────
+/** 물가 산책로형: 상단 푸드트럭 6대 + 일반 부스 2줄 10칸 (16) */
+const waterfrontBooths = (id: string): Booth[] => [
+  ...row(id, "FOOD_TRUCK", [1, 2, 3, 4, 5, 6], { x: 6, y: 12, stepX: 14.5, w: 11, h: 15 }),
+  ...row(id, "GENERAL", [1, 2, 3, 4, 5], { x: 10, y: 44, stepX: 16, w: 10, h: 11 }),
+  ...row(id, "GENERAL", [6, 7, 8, 9, 10], { x: 10, y: 60, stepX: 16, w: 10, h: 11 }),
 ];
+/** 공원 잔디광장형: 왼쪽 푸드트럭 5대 + 일반 부스 3줄 12칸 (17) */
+const parkBooths = (id: string): Booth[] => [
+  ...row(id, "FOOD_TRUCK", [1, 2, 3, 4, 5], { x: 4, y: 8, stepY: 17, w: 13, h: 12 }),
+  ...row(id, "GENERAL", [1, 2, 3, 4], { x: 26, y: 18, stepX: 13, w: 9.5, h: 11 }),
+  ...row(id, "GENERAL", [5, 6, 7, 8], { x: 26, y: 42, stepX: 13, w: 9.5, h: 11 }),
+  ...row(id, "GENERAL", [9, 10, 11, 12], { x: 26, y: 66, stepX: 13, w: 9.5, h: 11 }),
+];
+/** 주차장형: 상단 푸드트럭 4대 + 일반 부스 2줄 8칸 (12) */
+const parkingBooths = (id: string): Booth[] => [
+  ...row(id, "FOOD_TRUCK", [1, 2, 3, 4], { x: 10, y: 10, stepX: 21, w: 14, h: 15 }),
+  ...row(id, "GENERAL", [1, 2, 3, 4], { x: 12, y: 48, stepX: 20, w: 11, h: 12 }),
+  ...row(id, "GENERAL", [5, 6, 7, 8], { x: 12, y: 68, stepX: 20, w: 11, h: 12 }),
+];
+/** 거리형(보행로): 보행로 양옆 일반 부스 12칸 + 오른쪽 푸드트럭 4대 (16) */
+const streetBooths = (id: string): Booth[] => [
+  ...row(id, "GENERAL", [1, 2, 3, 4, 5, 6], { x: 4, y: 22, stepX: 12, w: 9, h: 12 }),
+  ...row(id, "GENERAL", [7, 8, 9, 10, 11, 12], { x: 4, y: 66, stepX: 12, w: 9, h: 12 }),
+  ...row(id, "FOOD_TRUCK", [1, 2, 3, 4], { x: 81, y: 12, stepY: 20, w: 16, h: 14 }),
+];
+
+// e1 인천 월미도 — 바다 앞 산책로
+const e1Booths = waterfrontBooths("e1");
 patch(e1Booths, "e1-F1", { memo: "입구 정면, 380V 전기 가능" });
 patch(e1Booths, "e1-F6", { memo: "화장실 옆, 진입로 좁음(1톤 이하)" });
 patch(e1Booths, "e1-G1", { hasPower: true, memo: "전기 1구(500W)" });
 patch(e1Booths, "e1-G10", { blocked: true, memo: "소화전 앞 — 이용 불가" });
 
 // e2 송도 센트럴파크 — 잔디광장
-const e2Booths: Booth[] = [
-  ...row("e2", "FOOD_TRUCK", [1, 2, 3, 4, 5], { x: 4, y: 8, stepY: 17, w: 13, h: 12 }),
-  ...row("e2", "GENERAL", [1, 2, 3, 4], { x: 26, y: 18, stepX: 13, w: 9.5, h: 11 }),
-  ...row("e2", "GENERAL", [5, 6, 7, 8], { x: 26, y: 42, stepX: 13, w: 9.5, h: 11 }),
-  ...row("e2", "GENERAL", [9, 10, 11, 12], { x: 26, y: 66, stepX: 13, w: 9.5, h: 11 }),
-];
+const e2Booths = parkBooths("e2");
 patch(e2Booths, "e2-F1", { memo: "공원 동문 진입, 전기 220V" });
-patch(e2Booths, "e2-F5", { memo: "경사로 — 고임목 필수" });
-patch(e2Booths, "e2-G12", { blocked: true, memo: "무대 음향 장비 자리" });
+patch(e2Booths, "e2-G6", { hasPower: true, memo: "포토존 옆 — 유동인구 많음" });
+patch(e2Booths, "e2-G12", { blocked: true, memo: "잔디 보호구역 — 이용 불가" });
 
-// e3 일산 아파트 — 단지 내 주차장
-const e3Booths: Booth[] = [
-  ...row("e3", "FOOD_TRUCK", [1, 2, 3, 4], { x: 10, y: 10, stepX: 21, w: 14, h: 15 }),
-  ...row("e3", "GENERAL", [1, 2, 3, 4], { x: 12, y: 48, stepX: 20, w: 11, h: 12 }),
-  ...row("e3", "GENERAL", [5, 6, 7, 8], { x: 12, y: 68, stepX: 20, w: 11, h: 12 }),
-];
-patch(e3Booths, "e3-F4", { memo: "지하주차장 출구 옆 — 높이 2.3m 제한" });
-patch(e3Booths, "e3-G8", { blocked: true, memo: "단지 출입 동선 확보" });
+// e3 일산호수공원 — 주차장
+const e3Booths = parkingBooths("e3");
+patch(e3Booths, "e3-F4", { memo: "주차장 출구 옆 — 높이 2.3m 제한" });
+patch(e3Booths, "e3-G8", { blocked: true, memo: "보행자 출입 동선 확보" });
+
+// e4 서울숲 — 잔디광장
+const e4Booths = parkBooths("e4");
+patch(e4Booths, "e4-F5", { memo: "성수동 방향 출입구, 전기 220V" });
+patch(e4Booths, "e4-G4", { blocked: true, memo: "나무 보호 — 이용 불가" });
+
+// e5 연남동 경의선숲길 — 보행로
+const e5Booths = streetBooths("e5");
+patch(e5Booths, "e5-F4", { memo: "골목 진입 — 1톤 이하만 가능" });
+patch(e5Booths, "e5-G6", { blocked: true, memo: "횡단보도 앞 — 이용 불가" });
+patch(e5Booths, "e5-G12", { blocked: true, memo: "횡단보도 앞 — 이용 불가" });
+
+// e6 올림픽공원 — 광장
+const e6Booths = parkBooths("e6");
+patch(e6Booths, "e6-F1", { memo: "광장 정문, 380V 전기 가능" });
+patch(e6Booths, "e6-G9", { hasPower: true, memo: "전기 1구(500W)" });
+
+// e7 광교호수공원 — 호숫가 산책로
+const e7Booths = waterfrontBooths("e7");
+patch(e7Booths, "e7-F6", { memo: "주차장 연결 — 진입 편함" });
+patch(e7Booths, "e7-G5", { blocked: true, memo: "데크 보수 구간 — 이용 불가" });
+
+// e8 분당 율동공원 — 잔디광장
+const e8Booths = parkBooths("e8");
+patch(e8Booths, "e8-G1", { hasPower: true, memo: "전기 1구(500W)" });
+patch(e8Booths, "e8-G12", { blocked: true, memo: "산책로 동선 확보" });
+
+const quotas = (q: Record<string, number>) =>
+  Object.entries(q).map(([k, maxTeams]) => ({ categoryId: `c-${k}`, maxTeams }));
 
 const events: MarketEvent[] = [
   {
     id: "e1",
-    name: "인천 월미도 주말 야시장",
+    name: "월미도 연말 바다 야시장",
     region: "인천 중구",
     venue: "월미도 문화의거리 해안산책로",
-    address: "인천 중구 월미문화로 36",
+    address: "인천 중구 월미문화로 일대",
     startDate: "2026-12-26",
     endDate: "2026-12-26",
     startTime: "15:00",
@@ -107,16 +151,7 @@ const events: MarketEvent[] = [
     status: "OPEN",
     floorPlan: { sample: "waterfront" },
     quotaCountMode: "OCCUPIED",
-    quotas: [
-      { categoryId: "c-bunsik", maxTeams: 1 },
-      { categoryId: "c-coffee", maxTeams: 2 },
-      { categoryId: "c-skewer", maxTeams: 1 },
-      { categoryId: "c-dessert", maxTeams: 1 },
-      { categoryId: "c-meal", maxTeams: 1 },
-      { categoryId: "c-craft", maxTeams: 5 },
-      { categoryId: "c-fashion", maxTeams: 2 },
-      { categoryId: "c-kids", maxTeams: 2 },
-    ],
+    quotas: quotas({ bunsik: 1, coffee: 2, skewer: 1, dessert: 1, meal: 1, craft: 5, fashion: 2, kids: 2 }),
     feeNote: "푸드트럭 5만원 · 일반부스 3만원 (현장 계좌이체, 확정 후 안내)",
     createdAt: "2026-11-20T09:00:00.000Z",
   },
@@ -125,56 +160,133 @@ const events: MarketEvent[] = [
     name: "송도 센트럴파크 크리스마스 마켓",
     region: "인천 연수구",
     venue: "송도 센트럴파크 잔디광장",
-    address: "인천 연수구 컨벤시아대로 160",
+    address: "인천 연수구 송도동 센트럴파크 일대",
     startDate: "2026-12-26",
     endDate: "2026-12-27",
     startTime: "12:00",
     endTime: "20:00",
     applyDeadline: "2026-12-21",
-    description: "이틀간 열리는 크리스마스 마켓. 양일 모두 참여 가능한 셀러만 신청해 주세요. 트리 점등식(18시) 진행.",
+    description: "이틀간 열리는 크리스마스 마켓. 양일 모두 참여 가능한 셀러만 신청해 주세요. 18시 포토존 점등.",
     status: "OPEN",
     floorPlan: { sample: "park" },
     quotaCountMode: "OCCUPIED",
-    quotas: [
-      { categoryId: "c-bunsik", maxTeams: 1 },
-      { categoryId: "c-coffee", maxTeams: 2 },
-      { categoryId: "c-skewer", maxTeams: 1 },
-      { categoryId: "c-dessert", maxTeams: 2 },
-      { categoryId: "c-meal", maxTeams: 1 },
-      { categoryId: "c-craft", maxTeams: 5 },
-      { categoryId: "c-fashion", maxTeams: 3 },
-      { categoryId: "c-kids", maxTeams: 2 },
-    ],
+    quotas: quotas({ bunsik: 1, coffee: 2, skewer: 1, dessert: 2, meal: 1, craft: 5, fashion: 3, kids: 2 }),
     feeNote: "푸드트럭 8만원(2일) · 일반부스 5만원(2일)",
     createdAt: "2026-11-25T09:00:00.000Z",
   },
   {
     id: "e3",
-    name: "일산 호수마을 아파트 알뜰장터",
+    name: "일산호수공원 새해 알뜰장터",
     region: "경기 고양시",
-    venue: "호수마을 5단지 지상 주차장",
-    address: "경기 고양시 일산동구 호수로 595",
+    venue: "일산호수공원 주차장 구역",
+    address: "경기 고양시 일산동구 호수로 일대",
     startDate: "2027-01-09",
     endDate: "2027-01-09",
     startTime: "10:00",
     endTime: "17:00",
     applyDeadline: "2027-01-05",
-    description: "입주민 대상 생활 장터. 소음 민원 방지를 위해 발전기 사용 불가(전기 제공 부스만 이용).",
+    description: "가족 단위 방문객 중심의 생활 장터. 소음 민원 방지를 위해 발전기 사용 불가(전기 제공 부스만 이용).",
     status: "OPEN",
     floorPlan: { sample: "apartment" },
     quotaCountMode: "APPROVED",
-    quotas: [
-      { categoryId: "c-bunsik", maxTeams: 1 },
-      { categoryId: "c-coffee", maxTeams: 1 },
-      { categoryId: "c-skewer", maxTeams: 1 },
-      { categoryId: "c-meal", maxTeams: 1 },
-      { categoryId: "c-farm", maxTeams: 4 },
-      { categoryId: "c-craft", maxTeams: 3 },
-      { categoryId: "c-fashion", maxTeams: 3 },
-      { categoryId: "c-kids", maxTeams: 2 },
-    ],
-    feeNote: "부스 이용료 무료 (관리사무소 협찬)",
+    quotas: quotas({ bunsik: 1, coffee: 1, skewer: 1, meal: 1, farm: 4, craft: 3, fashion: 3, kids: 2 }),
+    feeNote: "일반부스 2만원 · 푸드트럭 4만원",
     createdAt: "2026-12-01T09:00:00.000Z",
+  },
+  {
+    id: "e4",
+    name: "서울숲 겨울 플리마켓",
+    region: "서울 성동구",
+    venue: "서울숲 가족마당",
+    address: "서울 성동구 뚝섬로 273 (서울숲)",
+    startDate: "2027-01-09",
+    endDate: "2027-01-09",
+    startTime: "11:00",
+    endTime: "18:00",
+    applyDeadline: "2027-01-04",
+    description: "성수동 인근 주말 나들이객이 많은 플리마켓. 친환경 포장재 사용 셀러를 우대합니다.",
+    status: "OPEN",
+    floorPlan: { sample: "park" },
+    quotaCountMode: "OCCUPIED",
+    quotas: quotas({ bunsik: 1, coffee: 2, dessert: 2, meal: 1, craft: 5, fashion: 3, kids: 2 }),
+    feeNote: "푸드트럭 7만원 · 일반부스 4만원",
+    createdAt: "2026-12-02T09:00:00.000Z",
+  },
+  {
+    id: "e5",
+    name: "연남동 경의선숲길 골목마켓",
+    region: "서울 마포구",
+    venue: "경의선숲길 연남동 구간",
+    address: "서울 마포구 연남동 경의선숲길 일대",
+    startDate: "2026-12-27",
+    endDate: "2026-12-27",
+    startTime: "13:00",
+    endTime: "20:00",
+    applyDeadline: "2026-12-23",
+    description: "산책로를 따라 열리는 골목 마켓. 보행로 확보를 위해 부스 밖 진열은 금지됩니다.",
+    status: "OPEN",
+    floorPlan: { sample: "street" },
+    quotaCountMode: "OCCUPIED",
+    quotas: quotas({ coffee: 1, dessert: 1, skewer: 1, meal: 1, craft: 4, fashion: 3, kids: 1 }),
+    feeNote: "일반부스 4만원 · 푸드트럭 6만원",
+    createdAt: "2026-12-03T09:00:00.000Z",
+  },
+  {
+    id: "e6",
+    name: "올림픽공원 새해맞이 마켓",
+    region: "서울 송파구",
+    venue: "올림픽공원 평화의광장",
+    address: "서울 송파구 올림픽로 424 (올림픽공원)",
+    startDate: "2027-01-16",
+    endDate: "2027-01-16",
+    startTime: "11:00",
+    endTime: "19:00",
+    applyDeadline: "2027-01-10",
+    description: "넓은 광장에서 열리는 새해 마켓. 승인 확정 기준으로 정원을 관리하므로 신청은 정원보다 많이 받을 수 있어요.",
+    status: "OPEN",
+    floorPlan: { sample: "park" },
+    quotaCountMode: "APPROVED",
+    quotas: quotas({ bunsik: 1, coffee: 2, skewer: 1, dessert: 1, meal: 2, craft: 5, fashion: 2, kids: 3 }),
+    feeNote: "푸드트럭 7만원 · 일반부스 4만원",
+    createdAt: "2026-12-05T09:00:00.000Z",
+  },
+  {
+    id: "e7",
+    name: "광교호수공원 주말 호숫가 마켓",
+    region: "경기 수원시",
+    venue: "광교호수공원 호숫가 산책로",
+    address: "경기 수원시 영통구 광교호수공원 일대",
+    startDate: "2027-01-23",
+    endDate: "2027-01-24",
+    startTime: "11:00",
+    endTime: "18:00",
+    applyDeadline: "2027-01-17",
+    description: "토·일 이틀 운영. 호숫가 데크 위 부스는 고정 장치 사용이 제한됩니다.",
+    status: "OPEN",
+    floorPlan: { sample: "waterfront" },
+    quotaCountMode: "OCCUPIED",
+    quotas: quotas({ bunsik: 1, coffee: 2, skewer: 1, dessert: 1, meal: 1, craft: 5, fashion: 2, kids: 2 }),
+    feeNote: "푸드트럭 9만원(2일) · 일반부스 6만원(2일)",
+    createdAt: "2026-12-08T09:00:00.000Z",
+  },
+  {
+    id: "e8",
+    name: "분당 율동공원 로컬 장터",
+    region: "경기 성남시",
+    venue: "율동공원 잔디광장",
+    address: "경기 성남시 분당구 율동공원 일대",
+    startDate: "2027-01-30",
+    endDate: "2027-01-30",
+    startTime: "10:00",
+    endTime: "16:00",
+    applyDeadline: "2027-01-26",
+    description: "지역 농가·공방 중심의 로컬 장터. 농산물/가공식품 셀러를 우선 모집합니다.",
+    status: "OPEN",
+    floorPlan: { sample: "park" },
+    quotaCountMode: "OCCUPIED",
+    quotas: quotas({ bunsik: 1, coffee: 1, dessert: 1, meal: 1, farm: 3, craft: 4, kids: 2 }),
+    feeNote: "일반부스 3만원 · 푸드트럭 5만원",
+    createdAt: "2026-12-10T09:00:00.000Z",
   },
 ];
 
@@ -238,6 +350,13 @@ const sellers: Seller[] = [
   seller("s13", "배수아", "트리 오너먼트 공방", "123-45-10013", "c-craft"),
   seller("s14", "신우진", "겨울 니트샵", "123-45-10014", "c-fashion"),
   seller("s15", "조은비", "햇살농장", "123-45-10015", "c-farm"),
+  seller("s16", "권도현", "한입 수제버거", "123-45-10016", "c-meal", { vehicleNo: "45자 6677" }),
+  seller("s17", "남궁별", "구름 크로플", "123-45-10017", "c-dessert", { vehicleNo: "67차 8899" }),
+  seller("s18", "황민서", "숲길 드립커피", "123-45-10018", "c-coffee", { vehicleNo: "89카 1122" }),
+  seller("s19", "유채원", "골목 빈티지", "123-45-10019", "c-fashion"),
+  seller("s20", "장서윤", "흙손 도자기공방", "123-45-10020", "c-craft"),
+  seller("s21", "송지호", "꼬마 과학놀이", "123-45-10021", "c-kids"),
+  seller("s22", "백승우", "바리스타 트럭 온", "123-45-10022", "c-coffee", { vehicleNo: "12타 3344" }),
 ];
 
 const docsFood: DocumentChecks = { businessLicense: true, healthCert: true, insurance: true, vehicleReg: true };
@@ -291,11 +410,40 @@ const applications: Application[] = [
   app("e2", "G4", "s8", "c-craft", ["뜨개 인형"], "REJECTED", "2026-12-08T09:00:00.000Z", {
     rejectReason: "판매 품목 사진 미제출 및 동일 품목 셀러 다수. 다른 지점 행사 신청을 권장드립니다.",
   }),
-  // e3 일산(확정 기준 쿼터): 분식 확정 1/1 마감, 커피는 대기만 있어 아직 열림
+  // e3 일산호수공원(확정 기준 쿼터): 분식 확정 1/1 마감, 커피는 대기만 있어 아직 열림
   app("e3", "F1", "s1", "c-bunsik", ["국물떡볶이", "순대", "튀김"], "APPROVED", "2026-12-07T09:00:00.000Z"),
   app("e3", "F2", "s2", "c-coffee", ["아메리카노", "카페라떼", "자몽티"], "PENDING", "2026-12-12T09:00:00.000Z"),
   app("e3", "G1", "s15", "c-farm", ["유기농 사과", "수제 잼", "쌀 조청"], "APPROVED", "2026-12-08T09:00:00.000Z"),
   app("e3", "G3", "s4", "c-craft", ["라탄 바구니", "마크라메", "코스터"], "PENDING", "2026-12-14T09:00:00.000Z"),
+  // e4 서울숲: 식사류(1/1) 마감, 커피(확정1+대기1=2/2) 마감
+  app("e4", "F1", "s16", "c-meal", ["치즈버거", "베이컨버거", "감자튀김"], "APPROVED", "2026-12-06T09:00:00.000Z"),
+  app("e4", "F2", "s18", "c-coffee", ["핸드드립", "카페라떼", "밀크티"], "APPROVED", "2026-12-07T09:00:00.000Z"),
+  app("e4", "F3", "s22", "c-coffee", ["아메리카노", "바닐라라떼", "핫초코"], "PENDING", "2026-12-15T09:00:00.000Z"),
+  app("e4", "G1", "s20", "c-craft", ["머그컵", "접시", "수저받침"], "APPROVED", "2026-12-08T09:00:00.000Z"),
+  app("e4", "G2", "s21", "c-kids", ["슬라임 만들기", "만화경 만들기"], "PENDING", "2026-12-14T09:00:00.000Z"),
+  app("e4", "G5", "s19", "c-fashion", ["빈티지 셔츠", "가죽 벨트", "스카프"], "APPROVED", "2026-12-09T09:00:00.000Z"),
+  // e5 연남동: 디저트(1/1) 확정 마감, 공방 1건 반려
+  app("e5", "F1", "s17", "c-dessert", ["크로플", "아이스크림 크로플", "뱅쇼"], "APPROVED", "2026-12-08T09:00:00.000Z"),
+  app("e5", "F2", "s16", "c-meal", ["치즈버거", "감자튀김"], "PENDING", "2026-12-15T09:00:00.000Z"),
+  app("e5", "G1", "s19", "c-fashion", ["빈티지 니트", "모자", "에코백"], "APPROVED", "2026-12-09T09:00:00.000Z"),
+  app("e5", "G2", "s20", "c-craft", ["머그컵", "화병"], "PENDING", "2026-12-13T09:00:00.000Z"),
+  app("e5", "G3", "s10", "c-craft", ["소이 캔들", "디퓨저"], "REJECTED", "2026-12-10T09:00:00.000Z", {
+    rejectReason: "골목 구간 화기·향 제품 판매 제한. 월미도·송도 행사 신청을 권장드립니다.",
+  }),
+  // e6 올림픽공원(확정 기준 쿼터): 분식 확정 1/1 마감, 디저트는 대기만 있어 아직 열림
+  app("e6", "F1", "s12", "c-bunsik", ["부산어묵", "떡볶이", "핫바"], "APPROVED", "2026-12-09T09:00:00.000Z"),
+  app("e6", "F2", "s17", "c-dessert", ["크로플", "붕어빵"], "PENDING", "2026-12-14T09:00:00.000Z"),
+  app("e6", "F3", "s22", "c-coffee", ["아메리카노", "유자차", "핫초코"], "APPROVED", "2026-12-10T09:00:00.000Z"),
+  app("e6", "G1", "s21", "c-kids", ["슬라임 만들기", "에어로켓 만들기"], "APPROVED", "2026-12-10T09:00:00.000Z"),
+  app("e6", "G2", "s13", "c-craft", ["새해 오너먼트", "복주머니 키링"], "PENDING", "2026-12-15T09:00:00.000Z"),
+  // e7 광교호수공원
+  app("e7", "F1", "s18", "c-coffee", ["핸드드립", "콜드브루", "밀크티"], "APPROVED", "2026-12-11T09:00:00.000Z"),
+  app("e7", "F2", "s16", "c-meal", ["치즈버거", "치킨버거", "감자튀김"], "APPROVED", "2026-12-11T09:00:00.000Z"),
+  app("e7", "G1", "s14", "c-fashion", ["니트 목도리", "털모자"], "PENDING", "2026-12-15T09:00:00.000Z"),
+  app("e7", "G2", "s20", "c-craft", ["머그컵", "접시", "화병"], "APPROVED", "2026-12-12T09:00:00.000Z"),
+  // e8 율동공원: 커피(1/1) 확정 마감
+  app("e8", "F1", "s22", "c-coffee", ["아메리카노", "카페라떼"], "APPROVED", "2026-12-12T09:00:00.000Z"),
+  app("e8", "G2", "s15", "c-farm", ["유기농 사과", "수제 잼", "들기름"], "PENDING", "2026-12-15T09:00:00.000Z"),
 ];
 
 export function createSeedDatabase(): Database {
@@ -304,7 +452,7 @@ export function createSeedDatabase(): Database {
     version: DB_VERSION,
     categories,
     events,
-    booths: [...e1Booths, ...e2Booths, ...e3Booths],
+    booths: [...e1Booths, ...e2Booths, ...e3Booths, ...e4Booths, ...e5Booths, ...e6Booths, ...e7Booths, ...e8Booths],
     applications,
     sellers,
   });

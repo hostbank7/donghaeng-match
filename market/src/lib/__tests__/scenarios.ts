@@ -33,9 +33,9 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
 
     it("샘플 데이터가 그대로 읽힌다", async () => {
       const db = await repo.getSnapshot();
-      expect(db.events.map((e) => e.id).sort()).toEqual(["e1", "e2", "e3"]);
-      expect(db.booths).toHaveLength(45);
-      expect(db.applications).toHaveLength(16);
+      expect(db.events.map((e) => e.id).sort()).toEqual(["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8"]);
+      expect(db.booths).toHaveLength(128);
+      expect(db.applications).toHaveLength(38);
       expect(db.sellers.find((s) => s.id === "s7")!.penalty).toMatchObject({
         noShowCount: 2,
         restricted: true,

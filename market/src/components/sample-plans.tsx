@@ -7,7 +7,8 @@ import type { SampleFloorPlan } from "@/lib/domain/types";
 export const SAMPLE_PLAN_LABEL: Record<SampleFloorPlan, string> = {
   waterfront: "해안 산책로형",
   park: "공원 잔디광장형",
-  apartment: "아파트 주차장형",
+  apartment: "주차장형",
+  street: "거리형(보행로)",
   blank: "빈 격자",
 };
 
@@ -44,7 +45,7 @@ function Waterfront() {
       <rect width="160" height="100" fill="#f6efe3" />
       <rect y="0" width="160" height="7" fill="#cbd5e1" />
       <line x1="0" y1="3.5" x2="160" y2="3.5" stroke="#fff" strokeWidth="0.4" strokeDasharray="4 3" />
-      <Text x={80} y={5}>월미문화로 (차량 진입로)</Text>
+      <Text x={80} y={5}>차량 진입로</Text>
       <rect x="6" y="9" width="148" height="21" rx="1.5" fill="#fff7ed" stroke="#fb923c" strokeWidth="0.35" strokeDasharray="1.5 1" />
       <Text x={8} y={32.5} size={2.6} fill="#c2410c" anchor="start">푸드트럭 존</Text>
       <rect x="12" y="40" width="128" height="35" rx="1.5" fill="#f0fdf4" stroke="#4ade80" strokeWidth="0.35" strokeDasharray="1.5 1" />
@@ -56,7 +57,7 @@ function Waterfront() {
       <rect y="80" width="160" height="20" fill="#7dd3fc" />
       <path d="M0 84 Q 10 82 20 84 T 40 84 T 60 84 T 80 84 T 100 84 T 120 84 T 140 84 T 160 84" fill="none" stroke="#e0f2fe" strokeWidth="0.6" />
       <path d="M0 90 Q 10 88 20 90 T 40 90 T 60 90 T 80 90 T 100 90 T 120 90 T 140 90 T 160 90" fill="none" stroke="#e0f2fe" strokeWidth="0.6" />
-      <Text x={80} y={96} fill="#0369a1">바다 (해안 산책로)</Text>
+      <Text x={80} y={96} fill="#0369a1">물가 산책로</Text>
     </>
   );
 }
@@ -75,7 +76,7 @@ function Park() {
       <Text x={144} y={63} fill="#0369a1">호수</Text>
       <circle cx="144" cy="20" r="6" fill="#16a34a" />
       <polygon points="144,10 139,22 149,22" fill="#15803d" />
-      <Text x={144} y={32} size={2.4}>트리 점등</Text>
+      <Text x={144} y={32} size={2.4}>포토존</Text>
       <rect x="40" y="88" width="80" height="8" rx="1" fill="#e0e7ff" />
       <Text x={80} y={93.5}>메인 무대</Text>
     </>
@@ -93,13 +94,34 @@ function Apartment() {
       <rect x="8" y="7" width="140" height="21" rx="1.5" fill="#fff7ed" stroke="#fb923c" strokeWidth="0.35" strokeDasharray="1.5 1" />
       <Text x={10} y={5.5} size={2.6} fill="#c2410c" anchor="start">푸드트럭 존 (지상 주차장 1열)</Text>
       <rect x="0" y="39" width="160" height="5" fill="#d1d5db" />
-      <Text x={80} y={42.5} size={2.4}>단지 내 차로 — 행사 중 차량 통제</Text>
+      <Text x={80} y={42.5} size={2.4}>주차장 차로 — 행사 중 차량 통제</Text>
       <rect x="9" y="46" width="135" height="37" rx="1.5" fill="#f0fdf4" stroke="#4ade80" strokeWidth="0.35" strokeDasharray="1.5 1" />
       <Text x={11} y={86} size={2.6} fill="#15803d" anchor="start">일반 부스 존</Text>
       <rect x="146" y="50" width="13" height="40" rx="1" fill="#cbd5e1" />
-      <Text x={152.5} y={70} size={2.4}>관리동</Text>
+      <Text x={152.5} y={70} size={2.4}>건물</Text>
       <rect x="0" y="90" width="60" height="10" fill="#94a3b8" />
       <Text x={30} y={96} fill="#f8fafc">정문 · 보행 출입구</Text>
+    </>
+  );
+}
+
+function Street() {
+  return (
+    <>
+      <rect width="160" height="100" fill="#eef2e6" />
+      <rect x="0" y="0" width="122" height="14" fill="#d9e4cc" />
+      <rect x="0" y="86" width="122" height="14" fill="#d9e4cc" />
+      <Text x={61} y={8.5} size={2.6} fill="#4d7c0f">녹지 · 산책로</Text>
+      <Text x={61} y={94.5} size={2.6} fill="#4d7c0f">녹지 · 산책로</Text>
+      <rect x="2" y="16" width="118" height="68" rx="1.5" fill="#f0fdf4" stroke="#4ade80" strokeWidth="0.35" strokeDasharray="1.5 1" />
+      <rect x="2" y="38" width="118" height="24" fill="#e7e5e4" />
+      <line x1="4" y1="50" x2="118" y2="50" stroke="#fff" strokeWidth="0.5" strokeDasharray="3 2" />
+      <Text x={61} y={51.5}>보행로 — 손님 동선 (차량 통제)</Text>
+      <Text x={4} y={20} size={2.6} fill="#15803d" anchor="start">일반 부스 존</Text>
+      <rect x="124" y="0" width="36" height="100" fill="#cbd5e1" />
+      <rect x="126" y="8" width="32" height="84" rx="1.5" fill="#fff7ed" stroke="#fb923c" strokeWidth="0.35" strokeDasharray="1.5 1" />
+      <Text x={142} y={5.5} size={2.6} fill="#c2410c">푸드트럭 존</Text>
+      <Text x={142} y={97} size={2.4}>차량 진입</Text>
     </>
   );
 }
@@ -110,6 +132,7 @@ export function SamplePlan({ kind }: { kind: SampleFloorPlan }) {
       {kind === "waterfront" && <Waterfront />}
       {kind === "park" && <Park />}
       {kind === "apartment" && <Apartment />}
+      {kind === "street" && <Street />}
       {kind === "blank" && <Grid />}
     </svg>
   );

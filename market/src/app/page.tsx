@@ -40,7 +40,9 @@ export default function HomePage() {
   }, [db, region, onlyOpen]);
 
   if (!db) return <Loading />;
-  const regions = ["전체", ...new Set(db.events.map((e) => e.region.split(" ")[0]))];
+  const REGION_ORDER = ["서울", "경기", "인천"];
+  const rank = (r: string) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
+  const regions = ["전체", ...[...new Set(db.events.map((e) => e.region.split(" ")[0]))].sort((x, y) => rank(x) - rank(y))];
   const me = db.sellers.find((s) => s.id === session.sellerId);
 
   // 날짜별 그룹
@@ -59,6 +61,9 @@ export default function HomePage() {
         <p className="mt-2 max-w-xl text-sm opacity-90">
           여러 지역 프리마켓·푸드트럭 행사를 한눈에 보고, 도면에서 빈 부스를 골라 바로 신청하세요.
           같은 업종은 정원이 차면 자동 마감되고, 같은 날짜에는 한 행사만 신청할 수 있어요.
+        </p>
+        <p className="mt-2 text-xs opacity-75">
+          ※ 데모 데이터: 서울·경기·인천의 실제 장소를 무대로 했지만, 행사 일정·셀러·신청 내역은 모두 가상의 예시입니다.
         </p>
         {me && (
           <p className="mt-3 inline-block rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium">
