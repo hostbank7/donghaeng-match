@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 4,
+  "version": 5,
   "categories": [
     {
       "id": "c-bunsik",
@@ -4120,6 +4120,62 @@ select public.reset_demo_data($seed${
         "인천"
       ],
       "phone": "010-2000-0003"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "m1",
+      "sellerId": "s1",
+      "kind": "APPROVED",
+      "title": "[입점 확정] 월미도 연말 바다 야시장",
+      "body": "F-01 부스로 입점이 확정되었습니다. 내 신청 현황에서 행사 안내문을 꼭 확인해 주세요.",
+      "link": "/my",
+      "createdAt": "2026-12-02T15:00:00.000Z",
+      "readAt": "2026-12-02T18:00:00.000Z",
+      "sms": "SENT",
+      "sentAt": "2026-12-02T15:05:00.000Z"
+    },
+    {
+      "id": "m2",
+      "sellerId": "s8",
+      "kind": "REJECTED",
+      "title": "[신청 반려] 송도 센트럴파크 크리스마스 마켓",
+      "body": "신청이 반려되었습니다. 사유: 판매 품목 사진 미제출 및 동일 품목 셀러 다수. 다른 지점 행사 신청을 권장드립니다.",
+      "link": "/my",
+      "createdAt": "2026-12-08T15:00:00.000Z",
+      "sms": "SENT",
+      "sentAt": "2026-12-08T15:05:00.000Z"
+    },
+    {
+      "id": "m3",
+      "sellerId": "s8",
+      "kind": "DOC_REJECTED",
+      "title": "[서류 반려] 영업배상책임보험",
+      "body": "사유: 보험증권 사진이 흐려 보장 기간을 확인할 수 없습니다. 다시 촬영해 올려 주세요.\n내 서류에서 다시 올려 주세요.",
+      "link": "/my/docs",
+      "createdAt": "2026-12-09T15:00:00.000Z",
+      "sms": "QUEUED"
+    },
+    {
+      "id": "m4",
+      "sellerId": "s5",
+      "kind": "DOC_VERIFIED",
+      "title": "[서류 확인] 사업자등록증",
+      "body": "운영팀이 서류를 확인했습니다.",
+      "link": "/my/docs",
+      "createdAt": "2026-10-05T15:00:00.000Z",
+      "readAt": "2026-10-05T16:00:00.000Z",
+      "sms": "SKIPPED"
+    },
+    {
+      "id": "m5",
+      "sellerId": "s5",
+      "kind": "NEW_EVENT",
+      "title": "[새 행사] 연남동 경의선숲길 골목마켓",
+      "body": "관심 지역(서울)에 새 행사가 열렸어요. 신청 마감: 12월 23일(수)",
+      "link": "/event?id=e5",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sms": "QUEUED"
     }
   ]
 }$seed$::jsonb);

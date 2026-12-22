@@ -351,3 +351,23 @@ export function reviewSellerDocument(db: Database, docId: string, status: DocSta
   fail(checkReviewDoc(doc, status, note));
   Object.assign(doc!, { status, reviewNote: note.trim() || undefined, reviewedAt: nowIso() } satisfies Partial<SellerDocument>);
 }
+
+// ───────────────────────── 알림 ─────────────────────────
+
+export function markNotificationsRead(db: Database, sellerId: string) {
+  const now = nowIso();
+  for (const n of db.notifications) if (n.sellerId === sellerId && !n.readAt) n.readAt = now;
+}
+
+/** 운영자: 문자·알림톡 발송 완료 처리 (발송 업체 연동 전에는 직접 보낸 뒤 표시) */
+export function markNotificationsSent(db: Database, ids: string[]): number {
+  const now = nowIso();
+  let n = 0;
+  for (const m of db.notifications)
+    if (ids.includes(m.id) && m.sms === "QUEUED") {
+      m.sms = "SENT";
+      m.sentAt = now;
+      n++;
+    }
+  return n;
+}

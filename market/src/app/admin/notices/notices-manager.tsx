@@ -17,11 +17,12 @@ import { formatDateKo } from "@/lib/domain/rules";
 import type { Database, Notice, NoticeAudience, NoticeScope } from "@/lib/domain/types";
 import { canEditNotice, canSeeNotice, getAdmin, isHq } from "@/lib/domain/scope";
 import type { AdminUser } from "@/lib/domain/types";
+import { OPS_CONTACT } from "@/lib/domain/notify";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { deleteNotice, newId, saveNotice, today } from "@/lib/services";
 
-const CONTACT = "마켓메이트 운영팀 010-1234-5678";
+const CONTACT = OPS_CONTACT;
 
 function blankNotice(eventId?: string, admin?: AdminUser): Notice {
   const regional = !!admin && admin.role === "REGION";

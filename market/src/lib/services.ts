@@ -32,6 +32,8 @@ export const joinWaitlist = (sellerId: string, eventId: string, categoryId: stri
   repository.joinWaitlist(sellerId, eventId, categoryId);
 export const leaveWaitlist = (entryId: string, sellerId: string) => repository.leaveWaitlist(entryId, sellerId);
 export const ackGuide = (appId: string, sellerId: string) => repository.ackGuide(appId, sellerId);
+export const markNotificationsRead = (sellerId: string) => repository.markNotificationsRead(sellerId);
+export const markNotificationsSent = (ids: string[]) => repository.markNotificationsSent(ids);
 export const setInterestRegions = (sellerId: string, regions: string[]) => repository.setInterestRegions(sellerId, regions);
 export const uploadSellerDocument = (input: DocUploadInput, file: Blob) => repository.uploadSellerDocument(input, file);
 export const openSellerDocument = (doc: SellerDocument) => repository.openSellerDocument(doc);

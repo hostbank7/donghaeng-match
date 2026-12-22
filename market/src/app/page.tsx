@@ -15,6 +15,7 @@ import {
 } from "@/lib/domain/rules";
 import type { Database, MarketEvent } from "@/lib/domain/types";
 import { docAlerts } from "@/lib/domain/docs";
+import { unreadNotifications } from "@/lib/domain/notify";
 import { DocAlertBanner } from "@/components/interest-regions";
 import { categoryName, myWaitlist, regionKey, unreadNotices, waitlistStatus } from "@/lib/domain/ops";
 import { useDb } from "@/lib/hooks/use-db";
@@ -127,9 +128,20 @@ function Alerts({ db, sellerId }: { db: Database; sellerId: string }) {
   const urgent = unreadNotices(db, sellerId, today()).filter((n) => n.urgent);
   const ready = myWaitlist(db, sellerId).filter((w) => w.canApplyNow);
   const docIssues = docAlerts(db, sellerId, today()).length;
-  if (!urgent.length && !ready.length && !docIssues) return null;
+  // 긴급 공지·대기 자리는 아래에 따로 보여 주므로 그 밖의 새 알림만
+  const fresh = unreadNotifications(db, sellerId).filter((n) => n.kind !== "URGENT_NOTICE" && n.kind !== "WAITLIST_OPEN");
+  if (!urgent.length && !ready.length && !docIssues && !fresh.length) return null;
   return (
     <div className="mb-5 space-y-2">
+      {fresh.length > 0 && (
+        <Link
+          href={routes.alerts}
+          className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-900 hover:bg-indigo-100"
+        >
+          🔔 새 알림 {fresh.length}건: {fresh[0].title}
+          <span className="ml-auto shrink-0 text-xs font-medium">알림 보기 →</span>
+        </Link>
+      )}
       <DocAlertBanner db={db} sellerId={sellerId} />
       {ready.map((w) => (
         <Link

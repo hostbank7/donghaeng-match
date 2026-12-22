@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useDb, useDbError } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
+import { unreadNotifications } from "@/lib/domain/notify";
 import { unreadNotices } from "@/lib/domain/ops";
 import { adminLabel, getAdmin, isHq } from "@/lib/domain/scope";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
@@ -12,11 +13,12 @@ import { dataSource, resetDemoData, today } from "@/lib/services";
 import { useToast } from "./ui";
 
 const SELLER_NAV = [
-  { href: "/", label: "행사 보드" },
-  { href: "/my", label: "내 신청 현황" },
-  { href: "/calendar", label: "행사 달력" },
+  { href: "/", label: "행사" },
+  { href: "/my", label: "내 신청" },
+  { href: "/calendar", label: "달력" },
   { href: "/my/docs", label: "내 서류" },
   { href: "/notices", label: "공지" },
+  { href: "/alerts", label: "알림" },
 ];
 const ADMIN_NAV = [
   { href: "/admin", label: "통합 관제" },
@@ -26,6 +28,7 @@ const ADMIN_NAV = [
   { href: "/admin/calendar", label: "캘린더" },
   { href: "/admin/docs", label: "서류 확인" },
   { href: "/admin/notices", label: "공지 관리" },
+  { href: "/admin/outbox", label: "문자 발송함" },
   { href: "/admin/recruit", label: "공석 안내" },
   { href: "/admin/sellers", label: "셀러·패널티" },
 ];
@@ -49,7 +52,9 @@ export function AppHeader() {
   const docIssues = db && !isAdminPath ? docAlerts(db, session.sellerId, today()).length : 0;
   const admin = db ? getAdmin(db, session.adminId) : undefined;
   const pendingDocs = db && isAdminPath ? pendingDocuments(db).length : 0;
-  const count = (href: string) => (href === "/notices" ? unread : href === "/my/docs" ? docIssues : href === "/admin/docs" ? pendingDocs : 0);
+  const alerts = db && !isAdminPath ? unreadNotifications(db, session.sellerId).length : 0;
+  const queued = db && isAdminPath ? db.notifications.filter((n) => n.sms === "QUEUED").length : 0;
+  const count = (href: string) => (href === "/notices" ? unread : href === "/my/docs" ? docIssues : href === "/admin/docs" ? pendingDocs : href === "/alerts" ? alerts : href === "/admin/outbox" ? queued : 0);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
@@ -114,18 +119,29 @@ export function AppHeader() {
           </button>
         </div>
 
-        <nav className="-mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:mx-0 sm:w-auto">
+        {/* 셀러 메뉴는 휴대폰에서 한 줄 6칸으로, 운영자 메뉴는 가로 스크롤 */}
+        <nav
+          className={`-mx-1 w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto ${
+            isAdminPath ? "flex overflow-x-auto" : "grid grid-cols-6"
+          }`}
+        >
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold ${
-                active(n.href) ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-100"
-              }`}
+              className={`relative whitespace-nowrap rounded-lg py-1.5 font-semibold ${
+                isAdminPath ? "px-3 text-sm" : "px-0.5 text-center text-[13px] sm:px-3 sm:text-sm"
+              } ${active(n.href) ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-100"}`}
             >
               {n.label}
               {count(n.href) > 0 && (
-                <span className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{count(n.href)}</span>
+                <span
+                  className={`rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white ${
+                    isAdminPath ? "ml-1" : "absolute -right-0.5 -top-1.5 leading-none sm:static sm:ml-1 sm:leading-normal"
+                  }`}
+                >
+                  {count(n.href)}
+                </span>
               )}
             </Link>
           ))}

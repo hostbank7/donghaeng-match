@@ -15,5 +15,6 @@ psql "$TEST_URL" -qX -v ON_ERROR_STOP=1 \
   -f supabase/migrations/20261216000001_init.sql \
   -f supabase/migrations/20261222000003_street_plan.sql \
   -f supabase/migrations/20261223000004_operations.sql \
-  -f supabase/migrations/20261224000005_docs_regions.sql
+  -f supabase/migrations/20261224000005_docs_regions.sql \
+  -f supabase/migrations/20261225000007_notifications.sql
 TEST_DATABASE_URL="$TEST_URL" npx vitest run src/lib/__tests__/supabase.test.ts
