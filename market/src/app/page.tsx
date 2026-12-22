@@ -14,7 +14,9 @@ import {
   soldOutCategories,
 } from "@/lib/domain/rules";
 import type { Database, MarketEvent } from "@/lib/domain/types";
-import { categoryName, myWaitlist, unreadNotices, waitlistStatus } from "@/lib/domain/ops";
+import { docAlerts } from "@/lib/domain/docs";
+import { DocAlertBanner } from "@/components/interest-regions";
+import { categoryName, myWaitlist, regionKey, unreadNotices, waitlistStatus } from "@/lib/domain/ops";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { today } from "@/lib/services";
@@ -25,25 +27,31 @@ const dday = (date: string) => {
   return diff === 0 ? "D-DAY" : diff > 0 ? `D-${diff}` : "마감";
 };
 
+const INTEREST = "관심";
+
 export default function HomePage() {
   const db = useDb();
   const [session] = useSession();
   const [region, setRegion] = useState("전체");
   const [onlyOpen, setOnlyOpen] = useState(true);
+  const interestsKey = db?.sellers.find((s) => s.id === session.sellerId)?.interestRegions?.join(",") ?? "";
+  const interests = useMemo(() => (interestsKey ? interestsKey.split(",") : []), [interestsKey]);
 
   const events = useMemo(() => {
     if (!db) return [];
     return db.events
       .filter((e) => e.status !== "DRAFT")
-      .filter((e) => region === "전체" || e.region.startsWith(region))
+      .filter((e) =>
+        region === "전체" ? true : region === INTEREST ? interests.includes(regionKey(e.region)) : e.region.startsWith(region),
+      )
       .filter((e) => !onlyOpen || (e.status === "OPEN" && e.applyDeadline >= today()))
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  }, [db, region, onlyOpen]);
+  }, [db, region, onlyOpen, interests]);
 
   if (!db) return <Loading />;
   const REGION_ORDER = ["서울", "경기", "인천"];
   const rank = (r: string) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
-  const regions = ["전체", ...[...new Set(db.events.map((e) => e.region.split(" ")[0]))].sort((x, y) => rank(x) - rank(y))];
+  const regions = ["전체", ...(interests.length ? [INTEREST] : []), ...[...new Set(db.events.map((e) => e.region.split(" ")[0]))].sort((x, y) => rank(x) - rank(y))];
   const me = db.sellers.find((s) => s.id === session.sellerId);
 
   // 날짜별 그룹
@@ -84,7 +92,7 @@ export default function HomePage() {
               region === r ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-600"
             }`}
           >
-            {r}
+            {r === INTEREST ? `⭐ 관심 지역 (${interests.join("·")})` : r}
           </button>
         ))}
         <label className="ml-auto flex items-center gap-1.5 text-sm text-slate-600">
@@ -118,9 +126,11 @@ export default function HomePage() {
 function Alerts({ db, sellerId }: { db: Database; sellerId: string }) {
   const urgent = unreadNotices(db, sellerId, today()).filter((n) => n.urgent);
   const ready = myWaitlist(db, sellerId).filter((w) => w.canApplyNow);
-  if (!urgent.length && !ready.length) return null;
+  const docIssues = docAlerts(db, sellerId, today()).length;
+  if (!urgent.length && !ready.length && !docIssues) return null;
   return (
     <div className="mb-5 space-y-2">
+      <DocAlertBanner db={db} sellerId={sellerId} />
       {ready.map((w) => (
         <Link
           key={w.entry.id}

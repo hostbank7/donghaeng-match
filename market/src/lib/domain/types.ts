@@ -155,6 +155,8 @@ export interface Notice {
   recipientIds?: string[];
   /** 이 날짜까지 게시 (포함). 없으면 계속 */
   expiresAt?: string;
+  /** 작성자 표시 (예: 인천 담당 박인천) */
+  author?: string;
   createdAt: string;
 }
 
@@ -197,7 +199,39 @@ export interface Seller {
   /** 푸드트럭 차량번호 등 */
   vehicleNo?: string;
   penalty: SellerPenalty;
+  /** 관심 지역 (지역 첫 단어: 서울/경기/인천 …). 비어 있으면 모든 지역 소식을 받음 */
+  interestRegions?: string[];
   createdAt: string;
+}
+
+export type DocKind = keyof DocumentChecks;
+/** 서류 상태: 확인 대기 / 확인 완료 / 반려 */
+export type DocStatus = "PENDING" | "VERIFIED" | "REJECTED";
+
+/** 셀러 서류 보관함 (파일 + 유효기간) */
+export interface SellerDocument {
+  id: string;
+  sellerId: string;
+  kind: DocKind;
+  fileName: string;
+  /** 로컬: data URL · Supabase: 비공개 버킷 경로 (열람 시 서명 URL 발급). 샘플은 비어 있음 */
+  fileUrl?: string;
+  /** 유효기간 마지막 날 (없으면 무기한) */
+  expiresAt?: string;
+  status: DocStatus;
+  reviewNote?: string;
+  uploadedAt: string;
+  reviewedAt?: string;
+}
+
+/** 운영자 계정: 본사(전체) 또는 지역 담당(담당 지역만) */
+export interface AdminUser {
+  id: string;
+  name: string;
+  role: "HQ" | "REGION";
+  /** 담당 지역 (지역 첫 단어). 본사는 비어 있음 */
+  regions: string[];
+  phone: string;
 }
 
 /** 전체 데이터 스냅샷 */
@@ -211,6 +245,8 @@ export interface Database {
   waitlist: WaitlistEntry[];
   notices: Notice[];
   noticeReads: NoticeRead[];
+  documents: SellerDocument[];
+  admins: AdminUser[];
 }
 
 /** 화면 표시용 부스 상태 */

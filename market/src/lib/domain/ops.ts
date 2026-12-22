@@ -41,9 +41,22 @@ export function noticeTargetLabel(db: Database, n: Notice): string {
   return `${ev?.name ?? "삭제된 행사"} · ${NOTICE_AUDIENCE_LABEL[n.audience]}`;
 }
 
-/** 행사 공지를 받는 셀러 id (범위가 전체/지역이면 null = 모든 셀러) */
+/** 지역 소식을 받는 셀러: 관심 지역을 안 정했거나, 관심 지역에 포함되거나, 그 지역 행사에 신청 중인 셀러 */
+export function regionAudienceIds(db: Database, region: string): string[] {
+  const busy = new Set(
+    db.applications
+      .filter((a) => isActive(a) && regionKey(getEvent(db, a.eventId)?.region ?? "") === region)
+      .map((a) => a.sellerId),
+  );
+  return db.sellers
+    .filter((s) => !s.interestRegions?.length || s.interestRegions.includes(region) || busy.has(s.id))
+    .map((s) => s.id);
+}
+
+/** 공지를 받는 셀러 id (전체 공지면 null = 모든 셀러) */
 export function eventNoticeRecipientIds(db: Database, n: Notice): string[] | null {
   if (n.recipientIds) return n.recipientIds;
+  if (n.scope === "REGION") return regionAudienceIds(db, n.region ?? "");
   if (n.scope !== "EVENT" || !n.eventId) return null;
   const apps = db.applications.filter((a) => a.eventId === n.eventId);
   const ids = new Set<string>();
@@ -83,7 +96,7 @@ export function noticesForEvent(db: Database, event: MarketEvent, sellerId: stri
   return visibleNotices(db, sellerId, today).filter(
     (n) =>
       n.eventId === event.id ||
-      (n.scope === "REGION" && n.region === regionKey(event.region)) ||
+      (n.scope === "REGION" && !n.eventId && n.region === regionKey(event.region)) ||
       (n.scope === "ALL" && (n.pinned || n.urgent)),
   );
 }
@@ -158,6 +171,38 @@ export function noticeTemplates(event: MarketEvent): NoticeTemplate[] {
   ];
 }
 
+/** 행사가 처음 모집을 시작하면 그 지역 관심 셀러에게 올리는 공지 */
+export function newEventNotice(event: MarketEvent, id: string, createdAt: string): Notice {
+  const region = regionKey(event.region);
+  return {
+    id,
+    title: `[새 행사] ${event.name}`,
+    body: [
+      `${event.region} 지역에 새 행사가 열렸어요.`,
+      "",
+      `▶ 일시: ${formatEventPeriod(event)}`,
+      `▶ 장소: ${event.venue}`,
+      `▶ 신청 마감: ${formatDateKo(event.applyDeadline)}`,
+      "",
+      "행사 보드에서 도면을 보고 바로 신청하세요.",
+    ].join("\n"),
+    scope: region ? "REGION" : "ALL",
+    region: region || undefined,
+    eventId: event.id,
+    audience: "ALL",
+    pinned: false,
+    urgent: false,
+    expiresAt: event.applyDeadline,
+    author: "자동 알림",
+    createdAt,
+  };
+}
+
+/** 셀러가 고를 수 있는 지역 목록 (기본 + 행사가 있는 지역) */
+export function regionOptions(db: Database): string[] {
+  return [...new Set(["서울", "경기", "인천", ...db.events.map((e) => regionKey(e.region))])].filter(Boolean);
+}
+
 // ───────────────────────── 대기 등록 ─────────────────────────
 
 export const waitlistOf = (db: Database, eventId: string, categoryId: string) =>
@@ -194,7 +239,8 @@ export function checkJoinWaitlist(
   input: { sellerId: string; eventId: string; categoryId: string; today: string },
 ): string[] {
   const violations = checkEligibility(db, input);
-  const errors = violations.filter((v) => v.code !== "CATEGORY_SOLD_OUT").map((v) => v.message);
+  // 서류 만료는 신청할 때 다시 확인하므로 대기 등록은 막지 않음
+  const errors = violations.filter((v) => v.code !== "CATEGORY_SOLD_OUT" && v.code !== "DOC_EXPIRED").map((v) => v.message);
   const soldOut = violations.some((v) => v.code === "CATEGORY_SOLD_OUT");
   if (!errors.length && !soldOut) errors.push("아직 자리가 있는 업종입니다. 바로 신청해 주세요.");
   if (db.waitlist.some((w) => w.eventId === input.eventId && w.sellerId === input.sellerId))

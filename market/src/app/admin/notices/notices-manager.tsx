@@ -15,17 +15,22 @@ import {
 } from "@/lib/domain/ops";
 import { formatDateKo } from "@/lib/domain/rules";
 import type { Database, Notice, NoticeAudience, NoticeScope } from "@/lib/domain/types";
+import { canEditNotice, canSeeNotice, getAdmin, isHq } from "@/lib/domain/scope";
+import type { AdminUser } from "@/lib/domain/types";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { deleteNotice, newId, saveNotice, today } from "@/lib/services";
 
 const CONTACT = "마켓메이트 운영팀 010-1234-5678";
 
-function blankNotice(eventId?: string): Notice {
+function blankNotice(eventId?: string, admin?: AdminUser): Notice {
+  const regional = !!admin && admin.role === "REGION";
   return {
     id: newId("n"),
     title: "",
     body: "",
-    scope: eventId ? "EVENT" : "ALL",
+    scope: eventId ? "EVENT" : regional ? "REGION" : "ALL",
+    region: !eventId && regional ? admin.regions[0] : undefined,
     eventId,
     audience: "APPROVED",
     pinned: false,
@@ -37,12 +42,18 @@ function blankNotice(eventId?: string): Notice {
 export function NoticesManager() {
   const db = useDb();
   const params = useSearchParams();
-  const [draft, setDraft] = useState<{ notice: Notice; editing: boolean }>(() => ({
+  const { admin } = useAdmin(db);
+  const [draft, setDraft] = useState<{ notice: Notice; editing: boolean; adminId?: string }>(() => ({
     notice: blankNotice(params.get("event") ?? undefined),
     editing: false,
   }));
   if (!db) return <Loading />;
-  const list = [...db.notices].sort(
+  // 계정을 바꾸면 새 공지 양식을 그 담당 범위로 다시 채움
+  if (!draft.editing && draft.adminId !== admin?.id) {
+    setDraft({ notice: blankNotice(params.get("event") ?? undefined, admin), editing: false, adminId: admin?.id });
+    return <Loading />;
+  }
+  const list = db.notices.filter((n) => canSeeNotice(db, admin, n)).sort(
     (a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt),
   );
 
@@ -58,11 +69,18 @@ export function NoticesManager() {
           db={db}
           initial={draft.notice}
           editing={draft.editing}
-          onDone={() => setDraft({ notice: blankNotice(), editing: false })}
+          admin={admin}
+          onDone={() => setDraft({ notice: blankNotice(undefined, admin), editing: false, adminId: admin?.id })}
         />
         <div className="space-y-3">
           {list.map((n) => (
-            <NoticeRow key={n.id} db={db} notice={n} onEdit={() => setDraft({ notice: n, editing: true })} />
+            <NoticeRow
+              key={n.id}
+              db={db}
+              notice={n}
+              editable={canEditNotice(db, admin, n)}
+              onEdit={() => setDraft({ notice: n, editing: true, adminId: admin?.id })}
+            />
           ))}
         </div>
       </div>
@@ -70,22 +88,38 @@ export function NoticesManager() {
   );
 }
 
-function NoticeForm({ db, initial, editing, onDone }: { db: Database; initial: Notice; editing: boolean; onDone: () => void }) {
+function NoticeForm({
+  db,
+  initial,
+  editing,
+  admin,
+  onDone,
+}: {
+  db: Database;
+  initial: Notice;
+  editing: boolean;
+  admin: AdminUser | undefined;
+  onDone: () => void;
+}) {
   const toast = useToast();
   const [n, setN] = useState<Notice>(initial);
   const [errors, setErrors] = useState<string[]>([]);
   const set = <K extends keyof Notice>(k: K, v: Notice[K]) => setN((x) => ({ ...x, [k]: v }));
-  const regions = [...new Set(db.events.map((e) => regionKey(e.region)))];
-  const events = db.events.filter((e) => e.status !== "DRAFT").sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const hq = isHq(admin);
+  const regions = hq ? [...new Set(db.events.map((e) => regionKey(e.region)))] : admin!.regions;
+  const events = db.events
+    .filter((e) => e.status !== "DRAFT" && (hq || admin!.regions.includes(regionKey(e.region))))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const event = n.scope === "EVENT" ? db.events.find((e) => e.id === n.eventId) : undefined;
   const preview = { ...n, audience: n.scope === "EVENT" ? n.audience : ("ALL" as NoticeAudience) };
   const recipients = n.scope === "EVENT" && !event ? 0 : noticeReadStats(db, preview).recipients.length;
 
   const submit = async () => {
     const v = validateNotice(db, n);
+    if (!canEditNotice(db, admin, n)) v.push("담당 지역 공지만 올릴 수 있습니다. 전체 공지는 본사에 요청해 주세요.");
     if (v.length) return setErrors(v);
     try {
-      await saveNotice(n);
+      await saveNotice({ ...n, author: n.author && editing ? n.author : adminDisplay(getAdmin(db, admin?.id)) });
       toast(editing ? "공지를 수정했습니다." : "공지를 올렸습니다.");
       onDone();
     } catch (err) {
@@ -99,7 +133,7 @@ function NoticeForm({ db, initial, editing, onDone }: { db: Database; initial: N
       <div className="mt-3 space-y-3">
         <Field label="공지 범위">
           <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
-            {(["ALL", "REGION", "EVENT"] as NoticeScope[]).map((s) => (
+            {((hq ? ["ALL", "REGION", "EVENT"] : ["REGION", "EVENT"]) as NoticeScope[]).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -186,7 +220,11 @@ function NoticeForm({ db, initial, editing, onDone }: { db: Database; initial: N
           <input type="date" className={inputCls} value={n.expiresAt ?? ""} onChange={(e) => set("expiresAt", e.target.value || undefined)} />
         </Field>
         <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          받는 셀러: <b>{recipients}명</b> {n.scope === "EVENT" ? "(지금 기준 — 이후 신청·확정되는 셀러도 자동으로 보게 됩니다)" : "(전체 셀러에게 보임)"}
+          받는 셀러: <b>{recipients}명</b> {n.scope === "EVENT"
+            ? "(지금 기준 — 이후 신청·확정되는 셀러도 자동으로 보게 됩니다)"
+            : n.scope === "REGION"
+              ? "(관심 지역을 안 정했거나 이 지역을 고른 셀러 + 이 지역 행사 신청자)"
+              : "(전체 셀러에게 보임)"}
         </p>
         <ErrorList errors={errors} />
         <div className="flex gap-2">
@@ -204,7 +242,7 @@ function NoticeForm({ db, initial, editing, onDone }: { db: Database; initial: N
   );
 }
 
-function NoticeRow({ db, notice, onEdit }: { db: Database; notice: Notice; onEdit: () => void }) {
+function NoticeRow({ db, notice, editable, onEdit }: { db: Database; notice: Notice; editable: boolean; onEdit: () => void }) {
   const toast = useToast();
   const [showUnread, setShowUnread] = useState(false);
   const { recipients, read, unread } = noticeReadStats(db, notice);
@@ -233,10 +271,14 @@ function NoticeRow({ db, notice, onEdit }: { db: Database; notice: Notice; onEdi
           </div>
           <h3 className="mt-1 font-bold">{notice.title}</h3>
           <p className="text-xs text-slate-400">
+            {notice.author ? `${notice.author} · ` : ""}
             {notice.createdAt.slice(0, 10)}
             {notice.expiresAt ? ` · ${notice.expiresAt}까지` : ""}
           </p>
         </div>
+        {!editable ? (
+          <Badge tone="slate">본사 공지 · 보기만</Badge>
+        ) : (
         <div className="flex gap-1">
           <Button size="sm" variant="ghost" onClick={onEdit}>
             수정
@@ -257,6 +299,7 @@ function NoticeRow({ db, notice, onEdit }: { db: Database; notice: Notice; onEdi
             삭제
           </Button>
         </div>
+        )}
       </div>
       <p className="mt-2 line-clamp-2 whitespace-pre-line text-sm text-slate-600">{notice.body}</p>
 
@@ -292,3 +335,6 @@ function NoticeRow({ db, notice, onEdit }: { db: Database; notice: Notice; onEdi
     </Card>
   );
 }
+
+const adminDisplay = (a: AdminUser | undefined) =>
+  !a ? undefined : a.role === "HQ" ? `본사 ${a.name}` : `${a.regions.join("·")} 담당 ${a.name}`;

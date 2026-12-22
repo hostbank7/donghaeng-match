@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { LocalStorageRepository } from "../data/local-repository";
 import { createSeedDatabase } from "../data/seed";
 import { buildRecruitMessage, checkEligibility, getBooth, getEvent, quotaUsage } from "../domain/rules";
+import { docAlerts, docState, docsOnFile } from "../domain/docs";
+import { canEditNotice, canSeeNotice, eventsInScope, getAdmin } from "../domain/scope";
 import { defineRepositoryScenarios } from "./scenarios";
 
 const TODAY = "2026-12-16";
@@ -113,5 +115,32 @@ describe("샘플 데이터 정합성", () => {
       for (const a of active.filter((x) => x.eventId === ev.id))
         expect(ev.quotas.some((q) => q.categoryId === a.categoryId), a.id).toBe(true);
     }
+  });
+});
+
+describe("지역 담당자 범위", () => {
+  const db = createSeedDatabase();
+  it("본사는 전체, 지역 담당은 담당 지역 행사·공지만", () => {
+    const hq = getAdmin(db, "hq");
+    const incheon = getAdmin(db, "m-incheon");
+    expect(eventsInScope(db, hq)).toHaveLength(db.events.length);
+    expect(eventsInScope(db, incheon).map((e) => e.id).sort()).toEqual(["e1", "e2", "e9"]);
+    const n2 = db.notices.find((n) => n.id === "n2")!; // 서울 지역 공지
+    expect(canSeeNotice(db, incheon, n2)).toBe(false);
+    const n1 = db.notices.find((n) => n.id === "n1")!; // 전체 공지: 보기만
+    expect(canSeeNotice(db, incheon, n1)).toBe(true);
+    expect(canEditNotice(db, incheon, n1)).toBe(false);
+    expect(canEditNotice(db, incheon, db.notices.find((n) => n.id === "n3")!)).toBe(true);
+  });
+});
+
+describe("서류 상태", () => {
+  const db = createSeedDatabase();
+  it("만료 임박·반려·보관함 체크", () => {
+    expect(docState(db, "s17", "healthCert", TODAY).state).toBe("EXPIRING");
+    expect(docState(db, "s8", "insurance", TODAY).state).toBe("REJECTED");
+    expect(docState(db, "s5", "vehicleReg", TODAY).state).toBe("MISSING");
+    expect(docsOnFile(db, "s5", TODAY)).toEqual({ businessLicense: true, healthCert: true, insurance: true, vehicleReg: false });
+    expect(docAlerts(db, "s2", TODAY).map((a) => a.kind)).toEqual(["healthCert"]);
   });
 });

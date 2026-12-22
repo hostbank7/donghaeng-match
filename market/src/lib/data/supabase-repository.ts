@@ -1,6 +1,8 @@
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { DomainError } from "../domain/errors";
+import type { DocUploadInput } from "../domain/docs";
 import type {
+  AdminUser,
   Application,
   Booth,
   Category,
@@ -10,6 +12,8 @@ import type {
   PenaltyRecord,
   PenaltyType,
   Seller,
+  SellerDocument,
+  DocStatus,
   WaitlistEntry,
 } from "../domain/types";
 import type { RescheduleInput } from "../domain/ops";
@@ -30,8 +34,13 @@ interface WaitlistRow { id: string; event_id: string; category_id: string; selle
 interface NoticeRow {
   id: string; title: string; body: string; scope: Notice["scope"]; region: string | null; event_id: string | null;
   audience: Notice["audience"]; pinned: boolean; urgent: boolean; recipient_ids: string[] | null;
-  expires_at: string | null; created_at: string;
+  expires_at: string | null; created_at: string; author: string | null;
 }
+interface DocumentRow {
+  id: string; seller_id: string; kind: SellerDocument["kind"]; file_name: string; file_path: string | null;
+  expires_at: string | null; status: DocStatus; review_note: string | null; uploaded_at: string; reviewed_at: string | null;
+}
+interface AdminRow { id: string; name: string; role: AdminUser["role"]; regions: string[]; phone: string; sort: number }
 interface NoticeReadRow { notice_id: string; seller_id: string; read_at: string }
 interface QuotaRow { event_id: string; category_id: string; max_teams: number }
 interface BoothRow {
@@ -41,7 +50,7 @@ interface BoothRow {
 interface SellerRow {
   id: string; owner_name: string; business_name: string; business_number: string; phone: string;
   default_category_id: string; vehicle_no: string | null; warning_count: number; no_show_count: number;
-  restricted: boolean; restricted_until: string | null; created_at: string;
+  restricted: boolean; restricted_until: string | null; created_at: string; interest_regions: string[] | null;
 }
 interface PenaltyRow {
   id: string; seller_id: string; type: PenaltyType; date: string; event_id: string | null; memo: string; created_at: string;
@@ -95,6 +104,8 @@ function toDatabase(rows: {
   waitlist: WaitlistRow[];
   notices: NoticeRow[];
   noticeReads: NoticeReadRow[];
+  documents: DocumentRow[];
+  admins: AdminRow[];
 }): Database {
   const historyBySeller = new Map<string, PenaltyRecord[]>();
   for (const p of [...rows.penalties].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
@@ -161,6 +172,7 @@ function toDatabase(rows: {
           restrictedUntil: s.restricted_until ? day(s.restricted_until) : undefined,
           history: historyBySeller.get(s.id) ?? [],
         },
+        interestRegions: s.interest_regions?.length ? s.interest_regions : undefined,
         createdAt: iso(s.created_at),
       }),
     ),
@@ -181,12 +193,30 @@ function toDatabase(rows: {
         urgent: n.urgent,
         recipientIds: opt(n.recipient_ids),
         expiresAt: n.expires_at ? day(n.expires_at) : undefined,
+        author: opt(n.author),
         createdAt: iso(n.created_at),
       }),
     ),
     noticeReads: rows.noticeReads.map((r) => ({ noticeId: r.notice_id, sellerId: r.seller_id, readAt: iso(r.read_at) })),
+    documents: rows.documents.map(mapDocument),
+    admins: [...rows.admins]
+      .sort((a, b) => a.sort - b.sort)
+      .map((a) => ({ id: a.id, name: a.name, role: a.role, regions: a.regions, phone: a.phone })),
   };
 }
+
+const mapDocument = (d: DocumentRow): SellerDocument => ({
+  id: d.id,
+  sellerId: d.seller_id,
+  kind: d.kind,
+  fileName: d.file_name,
+  fileUrl: opt(d.file_path),
+  expiresAt: d.expires_at ? day(d.expires_at) : undefined,
+  status: d.status,
+  reviewNote: opt(d.review_note),
+  uploadedAt: iso(d.uploaded_at),
+  reviewedAt: d.reviewed_at ? iso(d.reviewed_at) : undefined,
+});
 
 /** PostgREST 오류 → 앱 오류. DB 함수의 규칙 위반(P0001)은 DomainError로 */
 export function toAppError(error: { message: string; code?: string }): Error {
@@ -213,7 +243,7 @@ export class SupabaseRepository implements Repository {
 
   constructor(
     private client: SupabaseClient,
-    private opts: { bucket?: string } = {},
+    private opts: { bucket?: string; docBucket?: string } = {},
   ) {}
 
   private async selectAll<T>(table: string): Promise<T[]> {
@@ -232,7 +262,7 @@ export class SupabaseRepository implements Repository {
   }
 
   private async load(): Promise<Database> {
-    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads] = await Promise.all([
+    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins] = await Promise.all([
       this.selectAll<CategoryRow>("categories"),
       this.selectAll<EventRow>("events"),
       this.selectAll<QuotaRow>("event_quotas"),
@@ -243,8 +273,12 @@ export class SupabaseRepository implements Repository {
       this.selectAll<WaitlistRow>("waitlist"),
       this.selectAll<NoticeRow>("notices"),
       this.selectAll<NoticeReadRow>("notice_reads"),
+      this.selectAll<DocumentRow>("seller_documents"),
+      this.selectAll<AdminRow>("admins"),
     ]);
-    return toDatabase({ categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads });
+    return toDatabase({
+      categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins,
+    });
   }
 
   getSnapshot(): Promise<Database> {
@@ -348,6 +382,37 @@ export class SupabaseRepository implements Repository {
   }
   async deleteNotice(noticeId: string) {
     await this.rpc("delete_notice", { p_notice_id: noticeId });
+  }
+  async setInterestRegions(sellerId: string, regions: string[]) {
+    await this.rpc("set_interest_regions", { p_seller_id: sellerId, p_regions: regions });
+  }
+  /** 비공개 버킷(seller-docs)에 올린 뒤 DB 함수로 등록 (규칙 검사는 DB에서) */
+  async uploadSellerDocument(input: DocUploadInput, file: Blob): Promise<SellerDocument> {
+    const bucket = this.opts.docBucket ?? "seller-docs";
+    const ext = (input.fileName.split(".").pop() ?? "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+    const path = `${input.sellerId}/${input.kind}-${Date.now()}.${ext}`;
+    if (file.size > 0) {
+      const { error } = await this.client.storage.from(bucket).upload(path, file, { contentType: file.type || undefined, upsert: false });
+      if (error) throw new Error(`서류 업로드 실패: ${error.message}`);
+    }
+    const row = await this.rpc<DocumentRow | DocumentRow[]>("add_seller_document", {
+      p_seller_id: input.sellerId,
+      p_kind: input.kind,
+      p_file_name: input.fileName,
+      p_file_path: file.size > 0 ? path : null,
+      p_expires_at: input.expiresAt || null,
+      p_size: file.size,
+    });
+    return mapDocument(Array.isArray(row) ? row[0] : row);
+  }
+  async openSellerDocument(doc: SellerDocument): Promise<string | null> {
+    if (!doc.fileUrl) return null;
+    const { data, error } = await this.client.storage.from(this.opts.docBucket ?? "seller-docs").createSignedUrl(doc.fileUrl, 300);
+    if (error) throw new Error(`서류를 열 수 없습니다: ${error.message}`);
+    return data.signedUrl;
+  }
+  async reviewSellerDocument(docId: string, status: DocStatus, note: string) {
+    await this.rpc("review_seller_document", { p_document_id: docId, p_status: status, p_note: note });
   }
   async approveApplication(applicationId: string, adminMemo?: string) {
     await this.rpc("approve_application", { p_application_id: applicationId, p_admin_memo: adminMemo ?? null });

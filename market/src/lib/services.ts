@@ -18,6 +18,8 @@ export {
   WARNING_RESTRICT_THRESHOLD,
 } from "./domain/policy";
 export { newId, today } from "./util";
+import type { DocUploadInput } from "./domain/docs";
+import type { DocStatus, SellerDocument } from "./domain/types";
 export type { SubmitApplicationInput };
 
 /** 현재 저장소 종류 (화면 안내용) */
@@ -30,6 +32,10 @@ export const joinWaitlist = (sellerId: string, eventId: string, categoryId: stri
   repository.joinWaitlist(sellerId, eventId, categoryId);
 export const leaveWaitlist = (entryId: string, sellerId: string) => repository.leaveWaitlist(entryId, sellerId);
 export const ackGuide = (appId: string, sellerId: string) => repository.ackGuide(appId, sellerId);
+export const setInterestRegions = (sellerId: string, regions: string[]) => repository.setInterestRegions(sellerId, regions);
+export const uploadSellerDocument = (input: DocUploadInput, file: Blob) => repository.uploadSellerDocument(input, file);
+export const openSellerDocument = (doc: SellerDocument) => repository.openSellerDocument(doc);
+export const reviewSellerDocument = (docId: string, status: DocStatus, note: string) => repository.reviewSellerDocument(docId, status, note);
 export const markNoticeRead = (noticeId: string, sellerId: string) => repository.markNoticeRead(noticeId, sellerId);
 
 // 운영자: 신청 처리

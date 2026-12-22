@@ -13,6 +13,7 @@ import type {
   DocumentChecks,
   MarketEvent,
   Seller,
+  SellerDocument,
   ZoneType,
 } from "./types";
 
@@ -218,7 +219,8 @@ export type EligibilityCode =
   | "DATE_CONFLICT"
   | "BOOTH_NOT_FOUND"
   | "BOOTH_NOT_AVAILABLE"
-  | "ZONE_MISMATCH";
+  | "ZONE_MISMATCH"
+  | "DOC_EXPIRED";
 
 export interface RuleViolation {
   code: EligibilityCode;
@@ -281,6 +283,8 @@ export function checkEligibility(db: Database, input: EligibilityInput): RuleVio
     });
   }
 
+  for (const v of expiredDocsForEvent(db, input.sellerId, category, event)) errors.push(v);
+
   if (input.boothId) {
     const booth = getBooth(db, input.boothId);
     if (!booth || booth.eventId !== event.id) {
@@ -322,6 +326,33 @@ export const DOC_LABEL: Record<keyof DocumentChecks, string> = {
   insurance: "영업배상책임보험",
   vehicleReg: "차량등록증·푸드트럭 영업신고증",
 };
+
+/** 서류 보관함에서 종류별 가장 최근 서류 (반려 제외) */
+export function latestDocument(db: Database, sellerId: string, kind: keyof DocumentChecks): SellerDocument | undefined {
+  return db.documents
+    .filter((d) => d.sellerId === sellerId && d.kind === kind && d.status !== "REJECTED")
+    .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt) || b.id.localeCompare(a.id))[0];
+}
+
+/** 필수 서류 중 보관함에 올린 최신 서류가 행사 마지막 날 전에 만료되는 것 */
+export function expiredDocsForEvent(
+  db: Database,
+  sellerId: string,
+  category: Category | undefined,
+  event: MarketEvent,
+): RuleViolation[] {
+  if (!category) return [];
+  return requiredDocs(category).flatMap((k) => {
+    const doc = latestDocument(db, sellerId, k);
+    if (!doc?.expiresAt || doc.expiresAt >= event.endDate) return [];
+    return [
+      {
+        code: "DOC_EXPIRED" as const,
+        message: `'${DOC_LABEL[k]}' 유효기간(${doc.expiresAt})이 행사 마지막 날(${event.endDate})보다 먼저 끝납니다. 내 서류에서 새 서류를 올려 주세요.`,
+      },
+    ];
+  });
+}
 
 export function validateForm(form: ApplicationFormInput, category: Category | undefined): string[] {
   const errors: string[] = [];

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDb, useDbError } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
+import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
 import { unreadNotices } from "@/lib/domain/ops";
+import { adminLabel, getAdmin, isHq } from "@/lib/domain/scope";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
 import { dataSource, resetDemoData, today } from "@/lib/services";
 import { useToast } from "./ui";
@@ -12,6 +14,8 @@ import { useToast } from "./ui";
 const SELLER_NAV = [
   { href: "/", label: "행사 보드" },
   { href: "/my", label: "내 신청 현황" },
+  { href: "/calendar", label: "행사 달력" },
+  { href: "/my/docs", label: "내 서류" },
   { href: "/notices", label: "공지" },
 ];
 const ADMIN_NAV = [
@@ -19,6 +23,8 @@ const ADMIN_NAV = [
   { href: "/admin/applications", label: "신청 관리" },
   { href: "/admin/events", label: "행사·도면" },
   { href: "/admin/events/ops", label: "현장 운영" },
+  { href: "/admin/calendar", label: "캘린더" },
+  { href: "/admin/docs", label: "서류 확인" },
   { href: "/admin/notices", label: "공지 관리" },
   { href: "/admin/recruit", label: "공석 안내" },
   { href: "/admin/sellers", label: "셀러·패널티" },
@@ -35,11 +41,15 @@ export function AppHeader() {
   const nav = isAdminPath ? ADMIN_NAV : SELLER_NAV;
 
   const active = (href: string) => {
-    if (href === "/" || href === "/admin") return pathname === href || pathname === `${href}/`;
+    if (href === "/" || href === "/admin" || href === "/my") return pathname === href || pathname === `${href}/`;
     if (href === "/admin/events") return pathname.startsWith(href) && !pathname.startsWith("/admin/events/ops");
     return pathname.startsWith(href);
   };
   const unread = db && !isAdminPath ? unreadNotices(db, session.sellerId, today()).length : 0;
+  const docIssues = db && !isAdminPath ? docAlerts(db, session.sellerId, today()).length : 0;
+  const admin = db ? getAdmin(db, session.adminId) : undefined;
+  const pendingDocs = db && isAdminPath ? pendingDocuments(db).length : 0;
+  const count = (href: string) => (href === "/notices" ? unread : href === "/my/docs" ? docIssues : href === "/admin/docs" ? pendingDocs : 0);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
@@ -60,11 +70,11 @@ export function AppHeader() {
           <select
             id="demo-account"
             className="max-w-[11rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:max-w-xs"
-            value={isAdminPath ? "admin" : session.sellerId}
+            value={isAdminPath ? `admin:${admin?.id ?? "hq"}` : session.sellerId}
             onChange={(e) => {
               const v = e.target.value;
-              if (v === "admin") {
-                setSession({ role: "admin" });
+              if (v.startsWith("admin:")) {
+                setSession({ role: "admin", adminId: v.slice(6) });
                 router.push("/admin");
               } else {
                 setSession({ role: "seller", sellerId: v });
@@ -72,7 +82,13 @@ export function AppHeader() {
               }
             }}
           >
-            <option value="admin">🛠 운영자(주최자)</option>
+            <optgroup label="운영자">
+              {(db?.admins.length ? db.admins : [{ id: "hq", name: "", role: "HQ" as const, regions: [], phone: "" }]).map((a) => (
+                <option key={a.id} value={`admin:${a.id}`}>
+                  🛠 {a.role === "HQ" ? `본사 운영자 ${a.name}` : `${a.regions.join("·")} 담당 ${a.name}`}
+                </option>
+              ))}
+            </optgroup>
             <optgroup label="셀러 계정">
               {db?.sellers.map((s) => {
                 const c = getCategory(db, s.defaultCategoryId);
@@ -108,8 +124,8 @@ export function AppHeader() {
               }`}
             >
               {n.label}
-              {n.href === "/notices" && unread > 0 && (
-                <span className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{unread}</span>
+              {count(n.href) > 0 && (
+                <span className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{count(n.href)}</span>
               )}
             </Link>
           ))}
@@ -124,6 +140,11 @@ export function AppHeader() {
           >
             다시 시도
           </button>
+        </div>
+      )}
+      {isAdminPath && db && !isHq(admin) && (
+        <div className="bg-indigo-600 px-4 py-1 text-center text-xs font-semibold text-white">
+          {adminLabel(admin)} — {admin?.regions.join("·")} 지역 행사·공지만 보이고 관리할 수 있습니다
         </div>
       )}
       <div className="bg-slate-900 px-4 py-1 text-center text-[11px] text-slate-300">

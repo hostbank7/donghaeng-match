@@ -14,12 +14,14 @@ import {
   isActive,
   validateForm,
 } from "../domain/rules";
+import { checkReviewDoc, validateDocUpload, type DocUploadInput } from "../domain/docs";
 import {
   cancelNoticeBody,
   checkAckGuide,
   checkJoinWaitlist,
   checkMarkNoShows,
   checkSetAttendance,
+  newEventNotice,
   noShowCandidates,
   rescheduleConflicts,
   rescheduleNoticeBody,
@@ -28,7 +30,18 @@ import {
   waitlistEntriesClearedBy,
   type RescheduleInput,
 } from "../domain/ops";
-import type { Application, Booth, Database, MarketEvent, Notice, PenaltyType, Seller, WaitlistEntry } from "../domain/types";
+import type {
+  Application,
+  Booth,
+  Database,
+  DocStatus,
+  MarketEvent,
+  Notice,
+  PenaltyType,
+  Seller,
+  SellerDocument,
+  WaitlistEntry,
+} from "../domain/types";
 import { addDays, newId, nowIso } from "../util";
 import type { SubmitApplicationInput } from "./repository";
 
@@ -134,6 +147,9 @@ export function validateEventDraft(db: Database, event: MarketEvent, booths: Boo
 export function saveEvent(db: Database, event: MarketEvent, booths: Booth[]) {
   fail(validateEventDraft(db, event, booths));
   const i = db.events.findIndex((e) => e.id === event.id);
+  // 처음 모집을 시작하는 행사면 지역 관심 셀러에게 자동 공지
+  if (event.status === "OPEN" && (i < 0 || db.events[i].status !== "OPEN"))
+    db.notices.push(newEventNotice(event, newId("n"), nowIso()));
   if (i >= 0) db.events[i] = event;
   else db.events.push(event);
   db.booths = [
@@ -304,4 +320,34 @@ export function cancelEvent(db: Database, eventId: string, reason: string) {
     recipientIds,
     createdAt: nowIso(),
   });
+}
+
+// ───────────────────────── 관심 지역 · 서류 보관함 ─────────────────────────
+
+export function setInterestRegions(db: Database, sellerId: string, regions: string[]) {
+  const s = getSeller(db, sellerId);
+  if (!s) throw new DomainError(["셀러를 찾을 수 없습니다."]);
+  s.interestRegions = [...new Set(regions.map((r) => r.trim()).filter(Boolean))];
+}
+
+export function addSellerDocument(db: Database, input: DocUploadInput, fileUrl: string, today: string, size?: number): SellerDocument {
+  fail(!getSeller(db, input.sellerId) ? ["셀러를 찾을 수 없습니다."] : validateDocUpload(input, today, size));
+  const doc: SellerDocument = {
+    id: newId("d"),
+    sellerId: input.sellerId,
+    kind: input.kind,
+    fileName: input.fileName.trim(),
+    fileUrl,
+    expiresAt: input.expiresAt || undefined,
+    status: "PENDING",
+    uploadedAt: nowIso(),
+  };
+  db.documents.push(doc);
+  return doc;
+}
+
+export function reviewSellerDocument(db: Database, docId: string, status: DocStatus, note: string) {
+  const doc = db.documents.find((d) => d.id === docId);
+  fail(checkReviewDoc(doc, status, note));
+  Object.assign(doc!, { status, reviewNote: note.trim() || undefined, reviewedAt: nowIso() } satisfies Partial<SellerDocument>);
 }

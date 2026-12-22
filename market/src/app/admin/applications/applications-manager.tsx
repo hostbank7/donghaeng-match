@@ -34,6 +34,8 @@ import {
   requiredDocs,
 } from "@/lib/domain/rules";
 import type { Application, ApplicationStatus, Database, DocumentChecks } from "@/lib/domain/types";
+import { DocChips } from "@/components/doc-review";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import {
   addPenalty,
@@ -58,6 +60,7 @@ export function ApplicationsManager() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
+  const scope = useAdmin(db);
 
   const eventId = params.get("event") ?? "ALL";
   const status = (params.get("status") as ApplicationStatus | "ALL" | null) ?? "PENDING";
@@ -75,7 +78,9 @@ export function ApplicationsManager() {
 
   if (!db) return <Loading />;
 
-  const filtered = db.applications
+  const inScope = new Set(scope.events.map((e) => e.id));
+  const scopedApps = db.applications.filter((a) => inScope.has(a.eventId));
+  const filtered = scopedApps
     .filter((a) => eventId === "ALL" || a.eventId === eventId)
     .filter((a) => status === "ALL" || a.status === status)
     .filter((a) => categoryId === "ALL" || a.categoryId === categoryId)
@@ -83,7 +88,7 @@ export function ApplicationsManager() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const countBy = (s: ApplicationStatus | "ALL") =>
-    db.applications.filter((a) => (eventId === "ALL" || a.eventId === eventId) && (s === "ALL" || a.status === s)).length;
+    scopedApps.filter((a) => (eventId === "ALL" || a.eventId === eventId) && (s === "ALL" || a.status === s)).length;
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -103,8 +108,8 @@ export function ApplicationsManager() {
       <Card className="mb-4 !p-3">
         <div className="flex flex-wrap gap-2">
           <select className={`${inputCls} !w-auto`} value={eventId} onChange={(e) => setParam("event", e.target.value)} aria-label="행사">
-            <option value="ALL">전체 행사</option>
-            {db.events.map((e) => (
+            <option value="ALL">{scope.hq ? "전체 행사" : "담당 지역 전체"}</option>
+            {scope.events.map((e) => (
               <option key={e.id} value={e.id}>{e.name}</option>
             ))}
           </select>
@@ -237,6 +242,9 @@ function ApplicationRow({
                 </span>
               ))}
           </p>
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-400">
+            서류함 <DocChips db={db} sellerId={app.sellerId} kinds={req} />
+          </div>
           {conflicts.length > 0 && (
             <p className="mt-1 text-xs text-amber-700">
               ⚠ 같은 날짜 다른 행사 신청: {conflicts.map((c) => `${getEvent(db, c.eventId)?.name}(${APPLICATION_STATUS_LABEL[c.status]})`).join(", ")}

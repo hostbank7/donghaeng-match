@@ -9,10 +9,12 @@ import { useCallback, useSyncExternalStore } from "react";
 export interface Session {
   role: "seller" | "admin";
   sellerId: string;
+  /** 운영자 계정 (본사 hq / 지역 담당) */
+  adminId: string;
 }
 
 const KEY = "market-session";
-const DEFAULT: Session = { role: "seller", sellerId: "s5" };
+const DEFAULT: Session = { role: "seller", sellerId: "s5", adminId: "hq" };
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined;
 let cached: Session = DEFAULT;

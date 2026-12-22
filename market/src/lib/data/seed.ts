@@ -4,7 +4,9 @@
  * - 월미도·송도·연남동은 같은 주말에 열려 1인 1일 1행사(중복 신청 차단)를 시연
  * - 일부 업종 마감, 신청 대기/확정/반려 건, 패널티 셀러 포함
  */
+import { newEventNotice } from "../domain/ops";
 import type {
+  AdminUser,
   Application,
   Booth,
   Category,
@@ -14,12 +16,13 @@ import type {
   Notice,
   NoticeRead,
   Seller,
+  SellerDocument,
   SellerPenalty,
   WaitlistEntry,
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -397,6 +400,16 @@ const sellers: Seller[] = [
   seller("s22", "백승우", "바리스타 트럭 온", "123-45-10022", "c-coffee", { vehicleNo: "12타 3344" }),
 ];
 
+// 관심 지역 (지역 소식·새 행사 알림 범위)
+const INTEREST: Record<string, string[]> = {
+  s1: ["인천", "경기"],
+  s3: ["인천"],
+  s5: ["인천", "서울"],
+  s15: ["경기"],
+  ...Object.fromEntries(["s16", "s17", "s18", "s19", "s20", "s21", "s22"].map((id) => [id, ["서울"]])),
+};
+for (const s of sellers) if (INTEREST[s.id]) s.interestRegions = INTEREST[s.id];
+
 const docsFood: DocumentChecks = { businessLicense: true, healthCert: true, insurance: true, vehicleReg: true };
 const docsGeneral: DocumentChecks = { businessLicense: true, healthCert: false, insurance: true, vehicleReg: false };
 
@@ -557,6 +570,58 @@ const notices: Notice[] = [
   },
 ];
 
+notices.push(newEventNotice(events.find((e) => e.id === "e8")!, "n5", "2026-12-10T09:00:00.000Z"));
+const AUTHOR: Record<string, string> = { n1: "본사 김본부", n2: "서울 담당 이서울", n3: "인천 담당 박인천", n4: "인천 담당 박인천" };
+for (const n of notices) n.author ??= AUTHOR[n.id];
+
+// 운영자: 본사 + 지역 담당
+const admins: AdminUser[] = [
+  { id: "hq", name: "김본부", role: "HQ", regions: [], phone: "010-1234-5678" },
+  { id: "m-seoul", name: "이서울", role: "REGION", regions: ["서울"], phone: "010-2000-0001" },
+  { id: "m-gyeonggi", name: "최경기", role: "REGION", regions: ["경기"], phone: "010-2000-0002" },
+  { id: "m-incheon", name: "박인천", role: "REGION", regions: ["인천"], phone: "010-2000-0003" },
+];
+
+// 서류 보관함 (샘플은 파일 없이 목록만)
+const doc = (
+  id: string,
+  sellerId: string,
+  kind: SellerDocument["kind"],
+  status: SellerDocument["status"],
+  uploadedAt: string,
+  extra: Partial<SellerDocument> = {},
+): SellerDocument => ({
+  id,
+  sellerId,
+  kind,
+  fileName: `${kind}.jpg`,
+  status,
+  uploadedAt: `${uploadedAt}T09:00:00.000Z`,
+  reviewedAt: status === "PENDING" ? undefined : `${uploadedAt}T15:00:00.000Z`,
+  ...extra,
+});
+const documents: SellerDocument[] = [
+  doc("d1", "s1", "businessLicense", "VERIFIED", "2026-10-02"),
+  doc("d2", "s1", "healthCert", "VERIFIED", "2026-10-02", { expiresAt: "2027-06-30" }),
+  doc("d3", "s1", "insurance", "VERIFIED", "2026-10-02", { expiresAt: "2027-03-31" }),
+  doc("d4", "s1", "vehicleReg", "VERIFIED", "2026-10-02"),
+  doc("d5", "s5", "businessLicense", "VERIFIED", "2026-10-05"),
+  doc("d6", "s5", "healthCert", "PENDING", "2026-12-14", { expiresAt: "2027-08-31" }),
+  doc("d7", "s5", "insurance", "VERIFIED", "2026-10-05", { expiresAt: "2027-05-31" }),
+  doc("d8", "s2", "healthCert", "VERIFIED", "2026-01-05", { expiresAt: "2026-12-31" }),
+  doc("d9", "s2", "insurance", "PENDING", "2026-12-13", { expiresAt: "2027-12-31" }),
+  // 구름 크로플: 보건증이 1/10 만료 → 1/23 광교 행사 신청이 막힘
+  doc("d10", "s17", "businessLicense", "VERIFIED", "2026-11-02"),
+  doc("d11", "s17", "healthCert", "VERIFIED", "2026-01-11", { expiresAt: "2027-01-10" }),
+  doc("d12", "s17", "insurance", "VERIFIED", "2026-11-02", { expiresAt: "2027-10-31" }),
+  doc("d13", "s8", "insurance", "REJECTED", "2026-12-09", {
+    expiresAt: "2027-06-30",
+    reviewNote: "보험증권 사진이 흐려 보장 기간을 확인할 수 없습니다. 다시 촬영해 올려 주세요.",
+  }),
+  doc("d14", "s12", "healthCert", "PENDING", "2026-12-15", { expiresAt: "2027-04-30" }),
+  doc("d15", "s19", "businessLicense", "PENDING", "2026-12-15"),
+];
+
 const noticeReads: NoticeRead[] = [
   ...["s1", "s2", "s4", "s8", "s12", "s13", "s16", "s18"].map((sellerId) => ({
     noticeId: "n1", sellerId, readAt: "2026-12-02T09:00:00.000Z",
@@ -579,5 +644,7 @@ export function createSeedDatabase(): Database {
     waitlist,
     notices,
     noticeReads,
+    documents,
+    admins,
   });
 }

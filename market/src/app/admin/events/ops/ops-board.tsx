@@ -14,14 +14,15 @@ import {
 } from "@/lib/domain/ops";
 import { formatDateKo, formatEventPeriod, getBooth, getSeller, quotaUsage } from "@/lib/domain/rules";
 import type { Application, Database, MarketEvent } from "@/lib/domain/types";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
 import { cancelEvent, markNoShows, rescheduleEvent, setAttendance, today } from "@/lib/services";
 
 /** 기본 선택: 오늘 진행 중 → 가장 가까운 예정 행사 */
-function defaultEvent(db: Database): MarketEvent | undefined {
+function defaultEvent(all: MarketEvent[]): MarketEvent | undefined {
   const t = today();
-  const live = db.events.filter((e) => e.status !== "DRAFT" && e.status !== "CANCELLED");
+  const live = all.filter((e) => e.status !== "DRAFT" && e.status !== "CANCELLED");
   return (
     live.find((e) => e.startDate <= t && t <= e.endDate) ??
     [...live].filter((e) => e.startDate >= t).sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ??
@@ -33,9 +34,10 @@ export function OpsBoard() {
   const db = useDb();
   const params = useSearchParams();
   const router = useRouter();
+  const scope = useAdmin(db);
   if (!db) return <Loading />;
-  const event = db.events.find((e) => e.id === params.get("id")) ?? defaultEvent(db);
-  const events = [...db.events].filter((e) => e.status !== "DRAFT").sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const event = scope.events.find((e) => e.id === params.get("id")) ?? defaultEvent(scope.events);
+  const events = [...scope.events].filter((e) => e.status !== "DRAFT").sort((a, b) => a.startDate.localeCompare(b.startDate));
 
   return (
     <div>
