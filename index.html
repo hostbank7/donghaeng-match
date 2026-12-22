@@ -1204,6 +1204,48 @@ tbody tr:hover td{background:var(--soft)}
 .aflist li p{grid-column:1/-1;margin:0 0 0 28px}
 .aflist li.done b{text-decoration:line-through;color:var(--mute)}
 .aflist .check{margin:0}
+.keepchk{margin:2px 0}
+.consents{display:grid;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:border-color .2s}
+.consents.need{border-color:var(--sealred);box-shadow:0 0 0 3px color-mix(in srgb,var(--sealred) 18%,transparent)}
+.allagree{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.keepbox{display:grid;gap:6px}
+.keepbox p,.keepbox h3{margin:0}
+.pnext{background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:8px;padding:8px 10px;margin:0}
+.dispatch{display:grid;gap:0;padding:0;overflow:hidden;margin-bottom:14px;border-left:3px solid var(--line)}
+.dispatch.on{border-left-color:var(--gold)}
+.dph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 18px 6px}
+.dph h2{margin:0;font-size:17px}
+.dprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line)}
+.dprow>div:first-child{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.dprow p{margin:0}
+.dpact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dpact select{width:auto}
+.dpwarn{margin:0;padding:10px 18px;background:color-mix(in srgb,var(--sealred) 12%,transparent);color:var(--fg);border-top:1px solid var(--line)}
+.dpwarn::before{content:"⚠ ";color:var(--sealred)}
+.tdact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.alim{background:#fee500;color:#191600;border-radius:14px;padding:14px;display:grid;gap:6px}
+.alim p{margin:0;font-size:14px}
+.alim .btn{background:#fff;color:#191600;border-color:#fff}
+.linkline{word-break:break-all;margin:0}
+.prolecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.prolecards .panel{display:grid;gap:2px;padding:12px 14px}
+.stafflist li.off b{color:var(--mute)}
+.stafflist .sr{flex-wrap:wrap;gap:6px}
+.stafflist select{width:auto}
+.staffadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin:14px 0}
+.staffadd h2{grid-column:1/-1;margin:0}
+.staffadd>div{display:grid;gap:4px}
+.staffadd .err{grid-column:1/-1;margin:0}
+.fate{margin:0}
+.fate.seen{color:var(--gold-ink)}
+.fate.lost{color:var(--fg)}
+.whybox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:grid;gap:8px}
+.whychips{display:flex;flex-wrap:wrap;gap:6px}
+.whychips label{position:relative}
+.whychips input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.whychips span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.whychips input:checked+span{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.whychips input:focus-visible+span{outline:2px solid var(--gold-ink);outline-offset:2px}
 </style>
 
 <header class="top">
@@ -1529,7 +1571,7 @@ function reqCard(r,forPartner){
     <p class="condline">${condLine(r)}</p>${(r.extras||[]).length?`<div class="conds">${r.extras.map(e=>`<span class="chip">${F.extras.o[e]}</span>`).join('')}</div>`:''}
     <p class="memo">${esc(r.memo)}</p>
     <div class="foot"><span>${r.who}님 · 제안 <b class="num">${r.offers.length}</b>건 · ${ago(sinceMin(r))}${r.edited?' · 조건 수정됨':''}</span>
-    ${forPartner?(r.status!=='open'?`<span class="chip n">${{matched:'매칭 완료',closed:'마감',cancelled:'고객 취소'}[r.status]||'마감'}</span>`:mine?'<span class="chip">제안함</span>':partner.billHold?'<span class="chip u">미납으로 제안 제한</span>':!covers(partner,r.sido)?'<span class="chip n">활동 지역 밖</span>':r.timing==='urgent'&&!partner.avail?'<span class="chip n">출동 불가 상태</span>':`<button class="btn sm" type="button" data-propose="${r.id}">${r.timing==='urgent'?`제안하기 · 약 ${etaOf(partner,r.sido)}분`:'제안하기'}</button>`):''}</div>
+    ${forPartner?(r.status!=='open'?`<span class="chip n">${{matched:'매칭 완료',closed:'마감',cancelled:'고객 취소'}[r.status]||'마감'}</span>`:mine?'<span class="chip">제안함</span>':!pCanPropose()?'<span class="chip n">제안은 대표·장례지도사만</span>':partner.billHold?'<span class="chip u">미납으로 제안 제한</span>':!covers(partner,r.sido)?'<span class="chip n">활동 지역 밖</span>':r.timing==='urgent'&&!partner.avail?'<span class="chip n">출동 불가 상태</span>':`<button class="btn sm" type="button" data-propose="${r.id}">${r.timing==='urgent'?`제안하기 · 약 ${etaOf(partner,r.sido)}분`:'제안하기'}</button>`):''}</div>
   </article>`;
 }
 const HCATS=[['nobinso','무빈소장','빈소 없이 간소하게'],['family','가족장 2일장','가까운 가족·지인과'],['general','일반 3일장','조문객을 맞는 장례'],['home','자택장','집에서 모시는 장례'],['oneday','1일장','하루에 마치는 장례'],['relig','종교 장례','기독교·천주교·불교'],['nature','수목장·해양장','자연으로 돌아가는 장법'],['memorial','추모 영상·공연','고인을 기억하는 시간']];
@@ -1552,12 +1594,12 @@ function renderNav(){
   $('#hcats').innerHTML=role==='customer'?HCATS.map(([k,l])=>`<button type="button" data-hcat="${k}">${l}</button>`).join(''):'';
   const items=role==='admin'?[['admin','운영 관리']]:role==='customer'
     ?[['request','장례 요청하기'],['partners','검증 파트너'],['ranking','업체 순위']]
-    :[['pdash','대시보드'],['board','요청 게시판'],['ptalk','내 제안·채팅'],['psettle','정산·수수료'],['perf','내 실적'],['prices','내 단가표'],['pinfo','업체 정보']];
+    :[['pdash','대시보드'],['board','요청 게시판'],['ptalk','내 제안·채팅'],['psettle','정산·수수료'],['perf','내 실적'],['prices','내 단가표'],['pinfo','업체 정보'],['pstaff','직원 계정']].filter(([k])=>!pAuth?k!=='pstaff':pCan(k));
   $('#nav').innerHTML=items.map(([k,v])=>`<a href="#${k}" class="${h===k||h.startsWith(k+'-')||(k==='my'&&h.startsWith('myreq-'))?'on':''}">${v}</a>`).join('');
   document.querySelectorAll('.roles button[data-role]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===role));
   const myOn=h==='my'||h==='mynoti'||h==='myacct'||h.startsWith('myreq-'); const nUn=user?myNotis().filter(n=>!NREAD.has(n.k)).length:0;
   $('#pLoginLink').hidden=role!=='customer';
-  $('#acct').innerHTML=role==='partner'?`<span class="who"><span class="av sm">${partner.code}</span><span class="small"><b>${partner.name}</b></span></span><button class="btn sm ghost" type="button" data-plogout>로그아웃</button>`
+  $('#acct').innerHTML=role==='partner'?`<span class="who"><span class="av sm">${partner.code}</span><span class="small"><b>${partner.name}</b>${pAuth&&pUser?` · ${esc(pUser.name)} <span class="mute">(${PROLE[pUser.role].name})</span>`:''}</span></span><button class="btn sm ghost" type="button" data-plogout>로그아웃</button>`
     :role==='admin'?`<span class="small whoname"><b>${adminUser?esc(adminUser.name):'호상 운영팀'}</b>${adminUser?` · ${AROLE[adminUser.role].name}`:''}</span>${adminUser?'<button class="btn sm ghost" type="button" data-alogout>로그아웃</button>':''}`
     :`<a class="pill urgent" href="#urgent">긴급 출동</a><a class="toplink${myOn?' on':''}" href="#my">내 문의${user?` <b class="num">${myList().length}</b>`:''}${nUn?`<i class="ndot" aria-label="새 알림 ${nUn}개"></i>`:''}</a>`+
      (user?`<span class="small whoname"><b>${esc(user.name)}</b>님</span><button class="btn sm ghost" type="button" data-logout>로그아웃</button>`
@@ -1814,12 +1856,14 @@ function auth(mode,after){
     <div class="money"><input class="txt num" id="aPhone" value="${isUp?demoPhone():'010-1234-5678'}" inputmode="tel" autocomplete="tel"><button class="btn sm ghost" type="button" id="aSend">인증번호 받기</button></div>
     <div id="aCodeBox" hidden><label class="small" for="aCode">인증번호 6자리</label><input class="txt num" id="aCode" inputmode="numeric" maxlength="6" placeholder="123456"><p class="small mute">시연 화면에서는 123456을 입력하세요.</p></div>
     </div>
-    ${isUp?`<label class="check"><input type="checkbox" id="c0" checked> <span>[필수] 만 14세 이상이며, 이용약관에 동의합니다.</span></label>
-    <label class="check"><input type="checkbox" id="c5" checked> <span>[필수] 개인정보 수집·이용에 동의합니다. <span class="mute">(이름·휴대폰 번호·이메일, 장례 요청과 매칭 중개 목적, 탈퇴할 때까지 보관)</span></span></label>
+    <label class="check keepchk"><input type="checkbox" id="aKeep" checked> <span>이 기기에서 로그인 유지 (${KEEPDAYS}일) <span class="small mute">· 여러 사람이 쓰는 기기라면 해제해 주세요</span></span></label>
+    ${isUp?`<div class="consents" id="aCons"><label class="check allagree"><input type="checkbox" id="cAll"> <span><b>필수 항목에 모두 동의합니다</b> <span class="small mute">(아래 4개 · 하나씩 바꿀 수도 있어요)</span></span></label>
+    <label class="check"><input type="checkbox" id="c0"> <span>[필수] 만 14세 이상이며, 이용약관에 동의합니다.</span></label>
+    <label class="check"><input type="checkbox" id="c5"> <span>[필수] 개인정보 수집·이용에 동의합니다. <span class="mute">(이름·휴대폰 번호·이메일, 장례 요청과 매칭 중개 목적, 탈퇴할 때까지 보관)</span></span></label>
     <details class="small termsum"><summary>약관 주요 내용 보기</summary><ul><li>호상은 중개 플랫폼이며, 장례 서비스 계약은 매칭을 확정한 검증 파트너와 맺습니다.</li><li>결제는 장례를 마친 뒤 확정 견적서 금액으로 하며, 승인하지 않은 추가 비용은 청구되지 않습니다.</li><li>이름과 연락처는 매칭 확정 전까지 업체에 공개되지 않고, 확정 시 해당 업체에만 제공됩니다.</li><li>전문은 사이트 하단의 이용약관과 개인정보 처리방침에서 볼 수 있습니다.</li></ul></details>
-    <label class="check"><input type="checkbox" id="c1" checked> <span>[필수] 매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락하는 데 동의합니다.</span></label>
-    <label class="check"><input type="checkbox" id="c2" checked> <span>[필수] 장례 후 만족도 조사 전화(해피콜)를 받는 데 동의합니다.</span></label>
-    <label class="check"><input type="checkbox" id="c3"> <span>[선택] 사후 행정 안내 알림을 받겠습니다.</span></label>`:''}
+    <label class="check"><input type="checkbox" id="c1"> <span>[필수] 매칭 확정 전에는 사이트 채팅과 050 안심번호로만 연락하는 데 동의합니다.</span></label>
+    <label class="check"><input type="checkbox" id="c2"> <span>[필수] 장례 후 만족도 조사 전화(해피콜)를 받는 데 동의합니다.</span></label>
+    </div><label class="check"><input type="checkbox" id="c3"> <span>[선택] 사후 행정 안내 알림을 받겠습니다.</span></label>`:''}
     <p class="err" id="aErr" hidden></p>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit">${isUp?'가입하고 계속하기':'로그인'}</button></div></form>`;
   m.hidden=false; auth.after=after||null; auth.mode=mode; auth.method='phone'; auth.social=null;
@@ -1831,7 +1875,7 @@ function setMethod(k){auth.method=k; const up=auth.mode==='signup';
   const f=k==='email'?$('#aEmail'):$('#aPhone'); if(f) f.focus();}
 const consentOK=()=>auth.mode!=='signup'||($('#c0').checked&&$('#c5').checked&&$('#c1').checked&&$('#c2').checked);
 function social(k){const up=auth.mode==='signup', err=$('#aErr'), nm={kakao:'카카오',naver:'네이버',google:'구글'}[k];
-  if(!consentOK()){err.hidden=false; err.textContent='아래 필수 항목에 동의한 뒤 시작해 주세요.'; return}
+  if(!consentOK()){err.hidden=false; err.textContent='아래 필수 항목에 동의한 뒤 시작해 주세요.'; const cb=$('#aCons'); if(cb){cb.classList.add('need'); cb.scrollIntoView({block:'center',behavior:'smooth'}); $('#cAll').focus()} return}
   if(k==='google'&&up){auth.social='구글'; setMethod('phone'); ['#aSocial','#aOr','#aMethod'].forEach(s=>$(s).hidden=true); $('#aGnote').hidden=false; if($('#aName')&&$('#aName').value==='김동행') $('#aName').value='구글 사용자'; return}
   let ph='010-1234-5678';
   if(up){const v=$('#aPhone')&&$('#aPhone').value; ph=v&&pdig(v).length>=10&&!memByPhone(v)?v.trim():demoPhone()}
@@ -1847,7 +1891,7 @@ function finishAuth(u){
     if(m&&m.status==='정지'){const e=$('#aErr'); if(e){e.hidden=false; e.textContent=`이용이 정지된 계정이에요. (사유: ${m.reason}) 고객센터 1600-0000으로 문의해 주세요.`} return}
     if(m){if(u.email&&!m.email) m.email=u.email; if(!m.links) m.links=new Set(['카카오','네이버','구글'].filter(k=>(m.via||'').startsWith(k)));}}
   if(!m){m=addMember(u,{mkt:!!($('#c3')&&$('#c3').checked)}); const pv=['카카오','네이버','구글'].find(k=>(u.via||'').startsWith(k)); if(pv) SOCIALID[pv]=m.phone;}
-  user=m; $('#modal').hidden=true;
+  const keep=$('#aKeep')&&$('#aKeep').checked; user=m; $('#modal').hidden=true; if(keep) kset('hs_keep_u',{phone:m.phone}); else kdel('hs_keep_u');
   if(auth.mode==='login'){loadHistory(); myNotis().forEach(n=>NREAD.add(n.k));}
   toast(auth.mode==='login'?`${u.name}님, 다시 오셨네요. 문의 내역 ${myList().length}건을 불러왔어요.`:`${u.name}님, 가입을 환영합니다.`);
   const after=auth.after; auth.after=null; if(after) return after();
@@ -2017,7 +2061,7 @@ function urgentChecklist(place){
 function vUrgent(){
   const r=urgentId&&R.find(x=>x.id===urgentId);
   if(r){
-    const el=Math.floor(sinceMin(r)), left=Math.max(0,30-el), offers=[...r.offers].sort((a,b)=>(a.eta||99)-(b.eta||99));
+    markSeen(r); const el=Math.floor(sinceMin(r)), left=Math.max(0,30-el), offers=[...r.offers].sort((a,b)=>(a.eta||99)-(b.eta||99));
     const needC=r.counselor||(offers.length===0&&el>=30);
     return `<div class="two"><div style="display:grid;gap:14px;min-width:0">
       <div class="urgenthead"><span class="chip u">긴급 출동 요청 접수</span><h1 style="font-size:clamp(22px,3vw,28px);margin-top:6px">${r.sido} ${r.gu} 근처 출동 가능 파트너를 찾고 있어요</h1>
@@ -2145,6 +2189,7 @@ function shareModal(r){
 /* ---------- 고객: 내 요청 ---------- */
 const STAGES=['요청 등록','채팅 협의','매칭 확정','장례 진행','발인 후 정산','해피콜 만족도 조사','리뷰 작성'];
 function vMy(){
+  markSeen(myReq);
   if(!myReq) return `<div class="panel" style="margin-block:30px;text-align:center;display:grid;gap:12px;justify-items:center"><h2>아직 올린 요청이 없어요</h2><p class="mute">요청서를 올리면 상조회사 제안이 이곳에 모입니다.</p><a class="btn" href="#request">장례 요청하기</a></div>`;
   const r=myReq, matched=r.offers.find(o=>o.status==='matched');
   return `<div class="two"><div style="display:grid;gap:14px;min-width:0">
@@ -2288,7 +2333,7 @@ function vChat(oid){
       <button class="btn sm ghost" type="button" data-call="${o.id}">050 안심번호로 통화</button></div>
     <div class="msgs" id="msgs">
       <div class="m sys">매칭 확정 전에는 이 채팅과 050 안심번호로만 연락할 수 있어요. 전화번호, 카톡 아이디, 계좌번호, 상호는 자동으로 가려집니다.</div>
-      ${o.msgs.map(m=>m.from==='sys'?`<div class="m sys">${esc(m.text)}</div>`:`<div class="mrow ${m.from===me?'me':''}">${m.from!==me?`<span class="av xs">${m.from==='p'?c.code:'고객'}</span>`:''}<div class="m ${m.from===me?'me':''}"><span class="who">${m.from==='p'?dn(c,matched||role==='partner'):r.who+'님'}</span>${esc(m.text)}</div></div>`).join('')}
+      ${o.msgs.map(m=>m.from==='sys'?`<div class="m sys">${esc(m.text)}</div>`:`<div class="mrow ${m.from===me?'me':''}">${m.from!==me?`<span class="av xs">${m.from==='p'?c.code:'고객'}</span>`:''}<div class="m ${m.from===me?'me':''}"><span class="who">${m.from==='p'?dn(c,matched||role==='partner')+(role==='partner'&&m.by?` · ${esc(m.by)}`:''):r.who+'님'}</span>${esc(m.text)}</div></div>`).join('')}
     </div>
     <form class="send" id="sendForm"><input class="txt" id="msgIn" placeholder="메시지를 입력하세요" aria-label="메시지" autocomplete="off"><button class="btn" type="submit">보내기</button></form>
   </div>
@@ -2314,7 +2359,7 @@ const AUTO=['네, 확인했습니다. 그 부분도 금액 안에서 맞춰 드�
 function sendMsg(o,text){
   const me=role==='customer'?'u':'p';
   const {t,hit}=maskText(text);
-  o.msgs.push({from:me,text:t});
+  o.msgs.push({from:me,text:t,by:me==='p'&&pUser?pUser.name:undefined}); if(me==='p') pact('고객 채팅 답장');
   if(hit) EV.unshift({id:++EVID,type:'mask',cid:o.cid,actor:me==='p'?'업체':'고객',text:`채팅 자동 가림: "${t.slice(0,40)}"`,when:nowStr(),status:'open'});
   if(hit) o.msgs.push({from:'sys',text:'연락처나 상호로 보이는 내용을 가렸어요. 매칭 확정 전 직접 연락을 유도하면 업체는 단계별 제재를 받습니다.'});
   route();
@@ -2343,6 +2388,7 @@ function confirmMatch(o){
       <dl class="small tpdl"><dt>받는 곳</dt><dd>${c.name}</dd><dt>제공 항목</dt><dd>이름, 휴대폰 번호, 장례 장소, 요청 내용${r.religion!=='none'?', 종교(민감정보)':''}</dd><dt>이용 목적</dt><dd>장례 서비스 계약 체결과 이행, 정산</dd><dt>보유 기간</dt><dd>장례를 마친 뒤 5년 (전자상거래법상 계약 기록 보관), 이후 파기</dd></dl>
       <p class="small mute">동의하지 않을 수 있지만, 그러면 매칭을 확정할 수 없어요.</p>
       <label class="check"><input type="checkbox" id="tpAgree"> <span>위 내용을 확인했고, 개인정보 제3자 제공에 동의합니다.</span></label><p class="err small" id="tpErr" hidden></p></div>
+    ${whyBox(r,o)}
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>다시 생각할게요</button><button class="btn" type="button" data-domatch="${o.id}">동의하고 매칭 확정</button></div></div>`;
   m.hidden=false;
 }
@@ -2376,8 +2422,7 @@ function vBoard(){
     <div class="sechead"><div><h2>고객 요청 게시판</h2></div>
       <div class="filters" role="group" aria-label="지역 필터">${['전체','내 지역','긴급'].map(f=>`<button type="button" data-bf="${f}" aria-pressed="${boardFilter===f}">${f}</button>`).join('')}<select class="txt bfsel" id="bfSido" aria-label="시·도 선택"><option value="">시·도 선택</option>${Object.keys(SIDO).map(k=>`<option ${boardFilter===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
     <p class="mute small" style="margin:-4px 0 12px">전국 요청을 모두 볼 수 있어요. 제안은 내 활동 지역(${partner.cov.join('·')}) 요청에만 보낼 수 있어요.</p>
-    <div class="availbox ${partner.avail?'on':''}"><div><b>${partner.avail?'지금 출동 가능':'지금 출동 불가'}</b><p class="small mute">출동 가능 상태일 때만 긴급 요청 알림을 받고 긴급 제안을 보낼 수 있어요. 예상 도착: ${Object.entries(partner.eta||{}).map(([k,v])=>`${k} ${v}분`).join(' · ')}</p></div>
-      <button class="btn sm ${partner.avail?'ghost':''}" type="button" data-avail>${partner.avail?'출동 불가로 바꾸기':'출동 가능으로 바꾸기'}</button></div>
+    ${dispatchBox(partner)}
     <p class="mute small" style="margin-bottom:14px">제안은 무료예요. 요청 조건의 최소 금액보다 낮게는 보낼 수 없어요.</p>
     <div class="reqs">${list.map(r=>reqCard(r,true)).join('')||'<div class="waiting">이 조건의 요청이 없어요.</div>'}</div></section>`;
 }
@@ -2412,14 +2457,14 @@ function proposeModal(rid){
   ['pHelp','pAdj','pWhy'].forEach(id=>$('#'+id).oninput=calc); calc();
   $('#propForm').onsubmit=e=>{e.preventDefault(); const v=calc(); if(!v.ok) return;
     const why=v.h!==cp.helpers?`도우미 ${cp.helpers}명 → ${v.h}명. ${maskText($('#pWhy').value.trim()).t}`:'';
-    const o=addOffer(r,partner.id,v.adj,maskText($('#pNote').value).t,Object.assign(v.h!==cp.helpers?{helpers:v.h,why}:{},r.timing==='urgent'?{eta:etaOf(partner,r.sido)}:{})); m.hidden=true; toast('제안을 보냈어요. 고객이 채팅을 시작하면 알림을 드려요.'); location.hash='chat-'+o.id;};
+    pact(`제안 보냄 (${r.sido} ${r.gu})`); const o=addOffer(r,partner.id,v.adj,maskText($('#pNote').value).t,Object.assign(v.h!==cp.helpers?{helpers:v.h,why}:{},r.timing==='urgent'?{eta:etaOf(partner,r.sido)}:{})); m.hidden=true; toast('제안을 보냈어요. 고객이 채팅을 시작하면 알림을 드려요.'); location.hash='chat-'+o.id;};
 }
 function vPtalk(){
   const mine=allOffers().filter(o=>o.cid===partner.id);
   return `<section class="blk"><div class="sechead"><h1 style="font-size:clamp(22px,3vw,28px)">내 제안·채팅</h1><span class="chip">${partner.name}</span></div>
-  <div class="reqs">${mine.map(o=>{const r=RIDX()[o.rid];return `<article class="req"><div class="top"><span>${timingChip(r)} <b>${r.sido} ${r.gu}</b></span>${o.status==='matched'?'<span class="chip">매칭 확정</span>':r.status!=='open'?`<span class="chip n">${r.status==='cancelled'?'고객 취소':'마감'}</span>`:'<span class="chip w">협의 중</span>'}</div>
+  <div class="reqs">${mine.map(o=>{const r=RIDX()[o.rid];return `<article class="req"><div class="top"><span>${timingChip(r)} <b>${r.sido} ${r.gu}</b></span>${o.status==='matched'?'<span class="chip">매칭 확정</span>':r.status==='matched'?'<span class="chip n">다른 업체 선택</span>':r.status!=='open'?`<span class="chip n">${r.status==='cancelled'?'고객 취소':'마감'}</span>`:o.seenAt?'<span class="chip w">고객 확인함</span>':'<span class="chip w">협의 중</span>'}</div>
     <div class="price num">${man(o.price)} <span class="small mute" style="font-weight:400">제안</span></div><div class="conds">${condChips(r)}</div>
-    <div class="foot"><span>${r.who}님 · 메시지 ${o.msgs.length}개</span><a class="btn sm" href="#chat-${o.id}">채팅 열기</a></div></article>`}).join('')||'<div class="waiting">아직 보낸 제안이 없어요. 요청 게시판에서 제안을 보내 보세요.</div>'}</div></section>`;
+    ${offerFate(o,r)}<div class="foot"><span>${r.who}님 · 메시지 ${o.msgs.length}개</span><a class="btn sm" href="#chat-${o.id}">채팅 열기</a></div></article>`}).join('')||'<div class="waiting">아직 보낸 제안이 없어요. 요청 게시판에서 제안을 보내 보세요.</div>'}</div></section>`;
 }
 
 /* ---------- 파트너: 내 실적 ---------- */
@@ -2739,12 +2784,14 @@ function vPLogin(){
   return `<div class="loginwrap"><form class="panel loginbox" id="ploginForm" novalidate>
     <span class="eyebrow">파트너센터</span><h1>파트너 로그인</h1>
     <p class="small mute">호상이 검증을 마친 상조회사만 로그인할 수 있어요. 아이디는 승인 때 발급된 파트너 코드예요.</p>
-    <label class="small" for="pId">파트너 아이디</label><input class="txt" id="pId" placeholder="예) A-17" autocomplete="username">
+    ${pNext?'<p class="small pnext">알림 링크로 오셨어요. 로그인하면 바로 그 화면이 열려요.</p>':''}
+    <label class="small" for="pId">파트너 아이디 <span class="mute">(대표: 파트너 코드 · 직원: 대표가 만든 아이디)</span></label><input class="txt" id="pId" placeholder="예) A-17 또는 A-17-01" autocomplete="username">
     <label class="small" for="pPw">비밀번호</label><input class="txt" id="pPw" type="password" autocomplete="current-password">
+    <label class="check keepchk"><input type="checkbox" id="pKeep" checked> <span>이 기기에서 로그인 유지 (${KEEPDAYS}일)</span></label>
     <p class="err" id="pErr" hidden></p>
     <button class="btn block" type="submit">로그인</button>
     <p class="small" style="text-align:right;margin:0"><button type="button" class="linkbtn" id="pFind">비밀번호를 잊으셨나요?</button></p>
-    <p class="small mute demohint">시연 계정: A-17 / hosang1234</p></form>
+    <p class="small mute demohint">시연 계정: A-17 (대표) · A-17-01 (장례지도사) · A-17-02 (상담) · A-17-03 (사무) / hosang1234</p></form>
   <aside class="panel loginside"><h2>아직 파트너가 아니신가요?</h2>
     <ol class="lsteps small"><li><b>입점 신청</b><span>업체 정보와 단가표를 보내요.</span></li><li><b>호상 검증</b><span>서류 심사, 현장 실사, 대면 면접을 거쳐요.</span></li><li><b>아이디 발급</b><span>승인되면 파트너 코드와 임시 비밀번호를 대표 번호로 보내 드려요.</span></li><li><b>첫 로그인</b><span>비밀번호를 새로 정하면 바로 고객 요청을 볼 수 있어요.</span></li></ol>
     <a class="btn ghost block" href="#join">입점 신청하기</a><a class="linkbtn small" href="#appstatus" style="text-align:center">이미 신청했다면 신청 현황 조회</a></aside></div>`;
@@ -2752,12 +2799,17 @@ function vPLogin(){
 function pLogin(){
   const id=$('#pId').value.trim().toUpperCase(), pw=$('#pPw').value, err=$('#pErr'), fail=m=>{err.hidden=false;err.textContent=m};
   if(pFail>=5) return fail('비밀번호를 5번 틀려 잠시 잠겼어요. 10분 뒤에 다시 시도하거나 비밀번호 찾기를 이용해 주세요.');
-  const c=C.find(x=>x.code===id), a=PACC[id];
   if(!id||!pw) return fail('아이디와 비밀번호를 입력해 주세요.');
-  if(!c||!a||a.pw!==pw){pFail++; return fail(`아이디 또는 비밀번호가 맞지 않아요. (${pFail}/5)`)}
+  const f=pFind(id), a=f&&(f.s||PACC[id]);
+  if(!f||!a||a.pw!==pw){pFail++; return fail(`아이디 또는 비밀번호가 맞지 않아요. (${pFail}/5)`)}
+  const c=f.c;
+  if(f.s&&!f.s.on) return fail('대표가 사용을 멈춘 직원 계정이에요. 대표에게 문의해 주세요.');
   if(c.warn>=4) return fail('계약 해지 검토 중인 계정이라 로그인이 제한됐어요. 운영팀(1600-0000)에 문의해 주세요.');
-  pFail=0; partner=c; pAuth=true; role='partner'; (PLOG[c.id]=PLOG[c.id]||[]).unshift(nowStr()+' · 이 기기');
-  go('pdash'); if(a.temp) pwModal(); else toast(`${c.name}님, 파트너센터에 오신 걸 환영해요.`);
+  pFail=0; pStart(c,f.s); if(f.s) f.s.last=nowStr(); (PLOG[c.id]=PLOG[c.id]||[]).unshift(nowStr()+' · 이 기기'+(f.s?' · '+f.s.name:''));
+  if($('#pKeep')&&$('#pKeep').checked) kset('hs_keep_p',{id}); else kdel('hs_keep_p');
+  const nx=pNext; pNext=null; pact('로그인');
+  if(nx){location.hash=nx} else go('pdash');
+  if(a.temp) pwModal(); else toast(`${c.name}${f.s?' '+f.s.name:''}님, 파트너센터에 오신 걸 환영해요.`);
 }
 function pwModal(){
   const m=$('#modal');
@@ -2769,7 +2821,7 @@ function pwModal(){
   m.dataset.lock='1'; m.hidden=false; setTimeout(()=>{const i=$('#nPw'); i&&i.focus()},0);
 }
 function savePw(inline){
-  const p=inline?'#ip':'#n', pw=$(p+'Pw').value, pw2=$(p+'Pw2').value, err=$(p+'Err'), fail=m=>{err.hidden=false;err.textContent=m}, a=PACC[partner.code];
+  const p=inline?'#ip':'#n', pw=$(p+'Pw').value, pw2=$(p+'Pw2').value, err=$(p+'Err'), fail=m=>{err.hidden=false;err.textContent=m}, a=pUser&&pUser.role!=='owner'?(PSTAFF[partner.id]||[]).find(x=>x.id===pUser.id):PACC[partner.code];
   if(inline&&$('#ipCur').value!==a.pw) return fail('현재 비밀번호가 맞지 않아요.');
   const e=pwOK(pw); if(e) return fail(e);
   if(pw!==pw2) return fail('새 비밀번호 확인이 일치하지 않아요.');
@@ -2794,7 +2846,7 @@ function vPDash(){
   const month=(PERFH[c.id]||[0,0,0,0,0,0])[5]+mm.length;
   const xp=mine.flatMap(o=>(o.extrasReq||[]).filter(x=>x.status==='pending'));
   const todo=[];
-  if(urg.length&&c.avail) todo.push(['u',`긴급 요청 ${urg.length}건이 있어요`,'임종 직후 요청이에요. 먼저 제안하면 고객에게 먼저 보여요.','#board','요청 보기']);
+  if(urg.length&&c.avail) todo.push(['u',`긴급 요청 ${urg.length}건이 있어요`,'임종 직후 요청이에요. 먼저 제안하면 고객에게 먼저 보여요.','#board','요청 보기',urg[0].id]);
   if(!c.avail) todo.push(['n','지금 출동 불가 상태예요','출동 가능으로 바꿔야 긴급 요청 알림을 받을 수 있어요.','#board','상태 바꾸기']);
   if(xp.length) todo.push(['w',`고객 승인을 기다리는 추가 비용 ${xp.length}건`,'고객이 승인해야 정산서에 넣을 수 있어요.','#ptalk','채팅 보기']);
   pdocs(c).filter(d=>d.state==='갱신 필요'||d.state==='만료').forEach(d=>todo.push(['w',`${d.name} ${d.left<0?'만료됨':'만료 D-'+d.left}`,'만료 전에 새 서류를 올려야 검증 상태가 유지돼요.','#pinfo','서류 올리기']));
@@ -2803,7 +2855,8 @@ function vPDash(){
   return `<section class="blk">
     <div class="pwelcome"><div><span class="eyebrow">파트너센터</span><h1>안녕하세요, ${c.name}님</h1><p class="small mute">검증 파트너 ${c.code} · 종합 ${score(c)??'신규'}점 · ${c.avail?'지금 출동 가능':'지금 출동 불가'} · 오픈 기념 수수료 0원</p></div>
       <div class="pwk num"><div><b>${fresh.length}</b><span>새 요청 (내 지역)</span></div><div><b>${talk.length}</b><span>협의 중</span></div><div><b>${month}</b><span>이번 달 매칭</span></div></div></div>
-    <div class="dgrid"><div class="panel"><h2>오늘 할 일</h2>${todo.length?`<ul class="todo">${todo.map(([k,t,d,h,b])=>`<li class="${k}"><div><b>${t}</b><p class="small mute">${d}</p></div><a class="btn sm ghost" href="${h}">${b}</a></li>`).join('')}</ul>`:'<p class="small mute">지금 처리할 일이 없어요.</p>'}</div>
+    ${dispatchBox(c)}
+    <div class="dgrid"><div class="panel"><h2>오늘 할 일</h2>${todo.length?`<ul class="todo">${todo.map(([k,t,d,h,b,al])=>`<li class="${k}"><div><b>${t}</b><p class="small mute">${d}</p></div><div class="tdact">${al?`<button class="btn sm ghost" type="button" data-alim="${al}">알림톡 보기</button>`:''}<a class="btn sm ghost" href="${h}">${b}</a></div></li>`).join('')}</ul>`:'<p class="small mute">지금 처리할 일이 없어요.</p>'}</div>
       <div class="panel"><h2>호상 공지</h2><ul class="pnotice small">${PNOTICE.map(([d,t])=>`<li><span class="num">${d}</span><span>${t}</span></li>`).join('')}</ul></div></div>
     <div class="sechead"><div><h2>내 지역 새 요청</h2></div><a class="btn sm ghost" href="#board">게시판 전체 보기</a></div>
     <div class="reqs">${fresh.slice(0,3).map(r=>reqCard(r,true)).join('')||'<div class="waiting">지금 새 요청이 없어요.</div>'}</div></section>`;
@@ -2896,6 +2949,7 @@ function vMyAcct(){
       <label class="small" for="acName">이름</label><input class="txt" id="acName" value="${esc(user.name)}" autocomplete="name">
       <label class="small" for="acEmail">이메일${user.email?'':' (등록하면 알림을 이메일로도 받을 수 있어요)'}</label><input class="txt" id="acEmail" type="email" value="${esc(user.email||'')}" placeholder="name@example.com" autocomplete="email">
       <div><button class="btn sm" type="submit">저장</button></div></form>
+    ${(()=>{const k=kget('hs_keep_u'); return k&&k.phone===user.phone?`<div class="panel keepbox"><h3>로그인 유지</h3><p class="small">이 기기에서 <b class="num">${fmtD(new Date(k.until))}</b>까지 로그인이 유지돼요. 알림 링크를 누르면 인증 없이 바로 열려요.</p><div><button class="btn sm ghost" type="button" data-keepoff>이 기기 로그인 유지 해제</button></div></div>`:''})()}
     <div class="panel"><h3>휴대폰 번호</h3><p class="small"><b class="num">${pmask(user.phone)}</b></p><p class="small mute">업체에는 번호가 공개되지 않고 050 안심번호로만 연결돼요.</p>
       <div><button class="btn sm ghost" type="button" id="phChange">번호 변경</button></div>
       <div id="phBox" class="phbox" hidden><label class="small" for="phNew">새 휴대폰 번호</label><div class="money"><input class="txt num" id="phNew" placeholder="010-0000-0000" inputmode="tel"><button class="btn sm ghost" type="button" id="phSend">인증번호 받기</button></div>
@@ -3157,7 +3211,7 @@ function custEsc(r){
     <p class="small mute" style="margin:0">급하시면 24시간 고객센터 <b class="num">1600-0000</b>으로 바로 전화 주세요.</p></div>`;
 }
 function nightPanel(c){
-  return `<div class="panel"><h2>야간 출동 설정</h2><p class="small mute">밤 10시부터 다음 날 아침 6시까지 긴급 요청에 응답할 수 있는 날을 정해 주세요. 당번인 날에는 10분 안에 제안이 없을 때 자동 전화(ARS)가 먼저 가요.</p>
+  return `<div class="panel"><h2>야간 당번 요일</h2><p class="small mute" style="margin:0">지금 출동 상태와 오늘 밤 당번은 대시보드의 '출동 상태'에서 바로 바꿀 수 있어요.</p><p class="small mute">밤 10시부터 다음 날 아침 6시까지 긴급 요청에 응답할 수 있는 날을 정해 주세요. 당번인 날에는 10분 안에 제안이 없을 때 자동 전화(ARS)가 먼저 가요.</p>
     <label class="check"><input type="checkbox" id="nOn"${c.night.on?' checked':''}> <span>야간 긴급 출동 가능</span></label>
     <div class="wdays" role="group" aria-label="야간 당번 요일">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="nd" value="${d}"${c.night.days.includes(d)?' checked':''}><span>${WD[d]}</span></label>`).join('')}</div>
     <div><button class="btn sm" type="button" data-nightsave>저장</button></div></div>`;
@@ -3202,8 +3256,111 @@ function vAfter(){
     <p class="small mute">기한은 일반적인 기준이에요. 상황에 따라 달라질 수 있으니 정확한 내용은 각 기관이나 전문가에게 확인해 주세요.</p></section>`;
 }
 
+/* ---------- 로그인 유지 · 알림 바로가기 · 직원 계정 · 출동 상태 · 제안 확인 ---------- */
+const KEEPDAYS=30;
+const kset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(Object.assign({until:Date.now()+KEEPDAYS*864e5},v)))}catch(e){}};
+const kget=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null'); if(v&&v.until>Date.now()) return v; localStorage.removeItem(k)}catch(e){} return null};
+const kdel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let pNext=null, pUser=null;
+
+/* 상조회사 직원 계정 */
+const PROLE={
+  owner:{name:'대표',nav:null,propose:true,desc:'모든 메뉴, 직원 계정 관리'},
+  director:{name:'장례지도사',nav:['pdash','board','ptalk','perf'],propose:true,desc:'요청 보기, 제안 보내기, 채팅'},
+  chat:{name:'상담·채팅',nav:['pdash','board','ptalk'],propose:false,desc:'요청 보기, 채팅 (제안은 못 보냄)'},
+  office:{name:'사무·정산',nav:['pdash','psettle','prices','pinfo'],propose:false,desc:'정산·수수료, 단가표, 업체 정보'}};
+const PSTAFF={1:[
+  {id:'A-17-01',name:'김지도',role:'director',pw:'hosang1234',on:true,last:'12.21 22:14',phone:'010-2231-4410'},
+  {id:'A-17-02',name:'이상담',role:'chat',pw:'hosang1234',on:true,last:'12.21 15:02',phone:'010-3342-5521'},
+  {id:'A-17-03',name:'박사무',role:'office',pw:'hosang1234',on:true,last:'12.19 10:30',phone:'010-4453-6632'},
+  {id:'A-17-04',name:'최퇴사',role:'director',pw:'hosang1234',on:false,last:'11.30 18:00',phone:'010-5564-7743'}]};
+const PACT={1:[['12.21 22:16','김지도','긴급 요청 제안 보냄 (서울 강서구)'],['12.21 15:04','이상담','고객 채팅 답장'],['12.19 10:31','박사무','단가표 확인']]};
+const pRole=()=>pUser?pUser.role:'owner';
+const pCan=k=>{const n=PROLE[pRole()].nav; return k==='pstaff'?pRole()==='owner':(!n||n.includes(k))};
+const pCanPropose=()=>PROLE[pRole()].propose;
+const pact=t=>{if(!partner) return; (PACT[partner.id]=PACT[partner.id]||[]).unshift([nowStr(),pUser?pUser.name:'대표',t])};
+function pFind(id){
+  const mm=id.match(/^([A-Z]-\d+)-(\d+)$/);
+  if(mm){const c=C.find(x=>x.code===mm[1]), s=c&&(PSTAFF[c.id]||[]).find(x=>x.id===id); return c&&s?{c,s}:null}
+  const c=C.find(x=>x.code===id); return c&&PACC[id]?{c,s:null}:null;
+}
+function pStart(c,s){partner=c; pAuth=true; role='partner'; pUser=s?{id:s.id,name:s.name,role:s.role}:{id:c.code,name:'대표',role:'owner'}}
+function vPStaff(){
+  const c=partner, list=PSTAFF[c.id]=PSTAFF[c.id]||[], act=PACT[c.id]||[];
+  return `<section class="blk"><div class="sechead"><div><span class="eyebrow">파트너센터</span><h1 style="font-size:clamp(22px,3vw,28px)">직원 계정</h1></div></div>
+    <p class="small mute">직원마다 따로 로그인하게 하면 비밀번호를 돌려 쓰지 않아도 되고, 누가 고객에게 답했는지 남아요. 직원이 그만두면 그 계정만 멈추면 돼요.</p>
+    <div class="prolecards">${Object.entries(PROLE).map(([k,v])=>`<div class="panel"><b>${v.name}</b><span class="small mute">${v.desc}</span></div>`).join('')}</div>
+    <ul class="slist stafflist">${list.map(s=>`<li class="${s.on?'':'off'}"><div><b>${esc(s.name)} ${s.on?'':'<span class="chip n">사용 중지</span>'}</b><span class="small mute num">${s.id} · ${pmask(s.phone)} · 최근 로그인 ${s.last||'-'}</span></div>
+      <div class="sr"><select class="txt" data-psrole="${s.id}" aria-label="${esc(s.name)} 권한">${['director','chat','office'].map(k=>`<option value="${k}"${s.role===k?' selected':''}>${PROLE[k].name}</option>`).join('')}</select>
+      <button class="btn sm ghost" type="button" data-psreset="${s.id}">비밀번호 초기화</button><button class="btn sm ghost" type="button" data-pson="${s.id}">${s.on?'사용 중지':'다시 사용'}</button></div></li>`).join('')||'<li class="waiting">아직 직원 계정이 없어요.</li>'}</ul>
+    <form class="panel staffadd" id="pstaffForm" novalidate><h2>직원 추가</h2>
+      <div><label class="small" for="psName">이름</label><input class="txt" id="psName" autocomplete="off"></div>
+      <div><label class="small" for="psPhone">휴대폰 (임시 비밀번호를 문자로 보내요)</label><input class="txt num" id="psPhone" inputmode="tel" placeholder="010-0000-0000"></div>
+      <div><label class="small" for="psRole">권한</label><select class="txt" id="psRole">${['director','chat','office'].map(k=>`<option value="${k}">${PROLE[k].name}</option>`).join('')}</select></div>
+      <div class="sfbtn"><button class="btn sm" type="submit">추가하고 임시 비밀번호 보내기</button></div><p class="err small" id="psErr" hidden></p></form>
+    <h2>최근 활동</h2><ul class="pnotice small">${act.slice(0,8).map(([t,w,x])=>`<li><span class="num">${t}</span><span><b>${esc(w)}</b> · ${esc(x)}</span></li>`).join('')||'<li><span>기록이 없어요.</span></li>'}</ul></section>`;
+}
+
+/* 출동 상태 (지금 출동 + 오늘 밤 당번) */
+const hhmm=t=>{const d=new Date(t); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function availSweep(){let ch=false; C.forEach(c=>{if(c.avail&&c.availUntil&&Date.now()>c.availUntil){c.avail=false; c.availUntil=null; ch=true}}); return ch}
+function dispatchBox(c){
+  const wd=new Date().getDay(), duty=c.night&&c.night.on&&c.night.days.includes(wd), warn=duty&&!c.avail;
+  return `<div class="panel dispatch ${c.avail?'on':''}"><div class="dph"><h2>출동 상태</h2><a class="small" href="#pinfo">요일별 당번 설정 →</a></div>
+    <div class="dprow"><div><b>${c.avail?'지금 출동 가능':'지금 출동 불가'}</b><p class="small mute">${c.avail?(c.availUntil?`${hhmm(c.availUntil)}에 자동으로 출동 불가로 바뀌어요.`:'직접 끌 때까지 출동 가능으로 유지돼요.')+' 긴급 요청 알림을 받고 있어요.':'긴급 요청 알림을 받지 않아요.'}</p></div>
+      <div class="dpact">${c.avail?'':`<select class="txt" id="availFor" aria-label="출동 가능 유지 시간"><option value="0">계속 유지</option><option value="3">3시간 동안</option><option value="night">내일 아침 6시까지</option></select>`}
+      <button class="btn sm ${c.avail?'ghost':''}" type="button" data-avail>${c.avail?'출동 불가로 바꾸기':'출동 가능으로 바꾸기'}</button></div></div>
+    <div class="dprow"><div><b>${duty?`오늘(${WD[wd]}) 밤 당번이에요`:`오늘(${WD[wd]})은 당번이 아니에요`}</b><p class="small mute">밤 10시~아침 6시 · 당번이면 10분 안에 제안이 없을 때 자동 전화(ARS)가 먼저 가요.</p></div>
+      <div class="dpact"><button class="btn sm ghost" type="button" data-dutytoday>${duty?'오늘 밤 당번 빼기':'오늘 밤 당번 하기'}</button></div></div>
+    ${warn?`<p class="small dpwarn" role="alert">오늘 밤 당번인데 지금 출동 불가 상태예요. 밤 10시 전에 출동 가능으로 바꿔 주세요.</p>`:''}</div>`;
+}
+
+/* 알림톡 미리보기 (업체용 바로가기 링크) */
+function alimModal(rid){
+  const r=R.find(x=>x.id===rid), m=$('#modal'), link=location.href.split('#')[0]+'#pr-'+rid;
+  m.innerHTML=`<div class="box" style="max-width:400px"><span class="label">알림톡 미리보기</span>
+    <div class="alim"><b>[호상] ${r.timing==='urgent'?'긴급 출동 요청':'새 장례 요청'}</b><p>${r.sido} ${r.gu} · ${F.place.o[r.place]} · ${F.type.o[r.type]}</p><p>${r.timing==='urgent'?'지금 제안하면 고객에게 먼저 보여요.':'요청 조건을 확인하고 제안을 보내 주세요.'}</p><button class="btn block" type="button" data-deeplink="pr-${rid}">요청 바로 보기</button></div>
+    <p class="small mute">버튼을 누르면 로그인 유지 중일 때 바로 제안 작성 화면이 열려요. 로그인이 풀려 있으면 로그인한 뒤 같은 화면으로 이어져요.</p>
+    <p class="small num linkline">${esc(link)}</p>
+    <div style="display:flex;justify-content:flex-end"><button class="btn ghost" type="button" data-close>닫기</button></div></div>`;
+  m.hidden=false;
+}
+function openDeep(rid){
+  const r=R.find(x=>x.id===rid);
+  if(!r) return toast('요청을 찾을 수 없어요.');
+  const mine=r.offers.find(o=>o.cid===partner.id);
+  if(mine){location.hash='chat-'+mine.id; return toast('이미 제안한 요청이에요. 채팅을 열었어요.')}
+  if(r.status!=='open') return toast('이미 마감되거나 다른 업체와 매칭된 요청이에요.');
+  if(!covers(partner,r.sido)) return toast('활동 지역 밖 요청이라 제안할 수 없어요.');
+  if(partner.billHold) return toast('미납 수수료가 있어 새 요청 제안이 제한됐어요.');
+  if(!pCanPropose()) return toast(`${PROLE[pRole()].name} 권한은 제안을 보낼 수 없어요. 대표나 장례지도사에게 요청해 주세요.`);
+  if(r.timing==='urgent'&&!partner.avail) return toast('지금 출동 불가 상태예요. 출동 가능으로 바꾼 뒤 제안해 주세요.');
+  proposeModal(rid);
+}
+
+/* 제안 확인 표시 · 선택 결과 */
+const WHY=['가격','도착 시간','구성·품질','평점·리뷰','상담 응대'];
+allOffers().forEach((o,i)=>{if(i%3!==2) o.seenAt=`${today().slice(5)} ${String(8+i%3).padStart(2,'0')}:${String(10+(i*7)%50).padStart(2,'0')}`});
+function markSeen(r){if(role==='customer'&&r&&user&&r.owner===user.phone) r.offers.forEach(o=>{if(!o.seenAt) o.seenAt=nowStr()})}
+function offerFate(o,r){
+  if(o.status==='matched') return '';
+  if(r.status==='matched') return `<p class="small fate lost">고객이 다른 업체를 선택했어요.${r.lostWhy&&r.lostWhy.length?` 고객이 알려 준 이유: <b>${r.lostWhy.join(', ')}</b>`:''}</p>`;
+  if(r.status!=='open') return '';
+  return o.seenAt?`<p class="small fate seen">✓ 고객이 제안을 확인했어요 <span class="mute num">(${o.seenAt})</span></p>`:'<p class="small fate">고객이 아직 제안을 확인하지 않았어요.</p>';
+}
+function whyBox(r,o){
+  if(r.offers.length<2) return '';
+  return `<fieldset class="whybox"><legend class="small"><b>다른 업체를 고르지 않은 이유 (선택)</b></legend><div class="whychips">${WHY.map(w=>`<label><input type="checkbox" name="why" value="${w}"><span>${w}</span></label>`).join('')}</div>
+    <p class="small mute" style="margin:0">선택하지 않은 업체에 이유만 알려 드려요. 고객님 정보는 전달되지 않아요.</p></fieldset>`;
+}
+
 function route(){
   let h=location.hash.slice(1)||(role==='customer'?'home':role==='admin'?'admin':'pdash');
+  if(h.startsWith('pr-')){const rid=+h.slice(3); if(!pAuth){pNext=h; role='customer'; location.replace('#plogin'); return} role='partner'; location.replace('#board'); setTimeout(()=>openDeep(rid),30); return}
+  if(availSweep()) toast('정해 둔 시간이 지나 출동 불가로 바뀌었어요.');
+  if((PROUTES.includes(h)||h==='pstaff')&&pAuth&&role!=='partner') role='partner';
+  if(h==='pstaff'&&!(pAuth&&pCan('pstaff'))) h=pAuth?'pdash':'plogin';
+  if(PROUTES.includes(h)&&pAuth&&!pCan(h)){toast(`${PROLE[pRole()].name} 권한으로는 열 수 없는 메뉴예요.`); h='pdash'}
   if(h==='plogin'&&role==='partner'&&pAuth) h='pdash';
   if(h==='alogin'&&adminUser){role='admin'; h='admin';}
   if(PROUTES.includes(h)&&!(role==='partner'&&pAuth)) h='plogin';
@@ -3222,7 +3379,7 @@ function route(){
   else if(h==='my') html=vMyList();
   else if(h==='mynoti') html=vMyNoti();
   else if(h==='myacct') html=vMyAcct();
-  else html=({admin:vAdmin,urgent:vUrgent,perf:vPerf,prices:vPrices,home:vHome,partners:vPartners,request:vRequest,my:vMy,board:vBoard,ptalk:vPtalk,ranking:vRanking,join:vJoin,plogin:vPLogin,alogin:vALogin,appstatus:vAppStatus,after:vAfter,pdash:vPDash,psettle:vPSettle,pinfo:vPInfo}[h]||vHome)();
+  else html=({admin:vAdmin,urgent:vUrgent,perf:vPerf,prices:vPrices,home:vHome,partners:vPartners,request:vRequest,my:vMy,board:vBoard,ptalk:vPtalk,ranking:vRanking,join:vJoin,plogin:vPLogin,alogin:vALogin,appstatus:vAppStatus,after:vAfter,pstaff:vPStaff,pdash:vPDash,psettle:vPSettle,pinfo:vPInfo}[h]||vHome)();
   const keep=h===route.last; route.last=h;
   app.innerHTML=html; renderNav();
   if(h==='request'){updateFloor(); if(pendingAI){const q=pendingAI; pendingAI=null; $('#aiText').value=q; $('#aiBtn').click();}}
@@ -3241,9 +3398,9 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-login')){auth('login');return}
   if(t.hasAttribute('data-signup')){auth('signup');return}
   if(d.authmode){auth(d.authmode,auth.after);return}
-  if(t.hasAttribute('data-logout')){user=null; myReq=null; histLoaded=histLoaded; toast('로그아웃했어요.'); location.hash='home'; route(); return}
+  if(t.hasAttribute('data-logout')){kdel('hs_keep_u'); user=null; myReq=null; histLoaded=histLoaded; toast('로그아웃했어요.'); location.hash='home'; route(); return}
   if(d.myf){myFilter=d.myf; route(); return}
-  if(t.hasAttribute('data-plogout')){pAuth=false; role='customer'; toast('파트너센터에서 로그아웃했어요.'); location.hash='plogin'; route(); return}
+  if(t.hasAttribute('data-plogout')){kdel('hs_keep_p'); pUser=null; pAuth=false; role='customer'; toast('파트너센터에서 로그아웃했어요.'); location.hash='plogin'; route(); return}
   if(t.hasAttribute('data-alogout')){alog('로그아웃'); adminUser=null; role='customer'; toast('운영자 계정에서 로그아웃했어요.'); location.hash='alogin'; route(); return}
   if(t.id==='pFind'){toast('등록된 대표 번호로 임시 비밀번호를 보냈어요. (시연)'); return}
   if(d.nopen){NREAD.add(d.nopen); location.hash=d.href||'my'; route(); return}
@@ -3253,7 +3410,7 @@ document.addEventListener('click',e=>{
   if(t.id==='phSend'){if($('#phNew').value.replace(/[^0-9]/g,'').length<10){acctMsg('새 휴대폰 번호를 확인해 주세요.',1);return} {const dp=memByPhone($('#phNew').value); if(dp&&dp!==user){acctMsg('이미 다른 계정에 등록된 번호예요. 한 번호로는 한 계정만 쓸 수 있어요.',1);return}} $('#phCodeBox').hidden=false; toast('인증번호를 보냈어요. (시연: 123456)'); return}
   if(t.id==='phSave'){if($('#phCode').value.trim()!=='123456'){acctMsg('인증번호가 맞지 않아요. 시연 화면에서는 123456입니다.',1);return} changePhone($('#phNew').value.trim()); return}
   if(t.hasAttribute('data-withdraw')){withdrawModal(); return}
-  if(t.hasAttribute('data-dowithdraw')){const n=user.name; withdrawMember(user); user=null; myReq=null; $('#modal').hidden=true; toast(`${n}님, 그동안 이용해 주셔서 감사합니다. 탈퇴가 완료됐어요.`); location.hash='home'; route(); return}
+  if(t.hasAttribute('data-dowithdraw')){kdel('hs_keep_u');const n=user.name; withdrawMember(user); user=null; myReq=null; $('#modal').hidden=true; toast(`${n}님, 그동안 이용해 주셔서 감사합니다. 탈퇴가 완료됐어요.`); location.hash='home'; route(); return}
   if(d.docup!==undefined){const x=pdocs(partner)[+d.docup]; DOCUP[partner.id+':'+d.docup]=true; toast(`${x.name} 새 파일을 올렸어요. 운영팀이 확인하면 상태가 바뀌어요. (시연)`); route(); return}
   if(t.hasAttribute('data-inforeq')){toast('정보 변경 요청을 보냈어요. 운영팀 확인 후 반영돼요.'); return}
   if(t.hasAttribute('data-covreq')){const v=[...document.querySelectorAll('input[name="covreq"]:checked')].map(i=>i.value); if(!v.length){toast('활동 지역을 하나 이상 골라 주세요.');return} COVREQ[partner.id]=v; toast('활동 지역 변경 요청을 보냈어요. 출동 거점 확인 후 반영돼요.'); route(); return}
@@ -3287,7 +3444,19 @@ document.addEventListener('click',e=>{
     return}
   if(d.vote){const [rid,oid]=d.vote.split(':').map(Number); const r=R.find(x=>x.id===rid); r.votes=r.votes||{}; const a=(r.votes[oid]=r.votes[oid]||[]);
     Object.keys(r.votes).forEach(k=>{r.votes[k]=r.votes[k].filter(x=>x!==famName)}); if(!a.includes(famName)) r.votes[oid].push(famName); toast('추천을 반영했어요. 요청한 가족에게 보입니다.'); route(); return}
-  if(t.hasAttribute('data-avail')){partner.avail=!partner.avail; toast(partner.avail?'출동 가능 상태로 바꿨어요. 긴급 요청 알림을 받습니다.':'출동 불가 상태로 바꿨어요. 긴급 요청 알림을 받지 않습니다.'); route(); return}
+  if(t.hasAttribute('data-avail')){const c=partner; if(c.avail){c.avail=false; c.availUntil=null; toast('출동 불가로 바꿨어요. 긴급 요청 알림을 받지 않아요.')}
+    else{const v=$('#availFor')?$('#availFor').value:'0', n=new Date(); c.avail=true;
+      c.availUntil=v==='3'?Date.now()+3*36e5:v==='night'?new Date(n.getFullYear(),n.getMonth(),n.getDate()+(n.getHours()>=6?1:0),6,0).getTime():null;
+      toast(c.availUntil?`출동 가능으로 바꿨어요. ${hhmm(c.availUntil)}에 자동으로 꺼져요.`:'출동 가능으로 바꿨어요. 직접 끌 때까지 유지돼요.')}
+    pact(c.avail?'출동 가능으로 변경':'출동 불가로 변경'); route(); return}
+  if(t.hasAttribute('data-dutytoday')){const c=partner, wd=new Date().getDay(), on=c.night.on&&c.night.days.includes(wd);
+    if(on){c.night.days=c.night.days.filter(x=>x!==wd); toast('오늘 밤 당번에서 뺐어요.')} else {c.night.on=true; if(!c.night.days.includes(wd)) c.night.days.push(wd); toast(c.avail?'오늘 밤 당번으로 등록했어요.':'오늘 밤 당번으로 등록했어요. 출동 가능으로도 바꿔 주세요.')}
+    pact(on?'오늘 밤 당번 해제':'오늘 밤 당번 등록'); route(); return}
+  if(d.deeplink){$('#modal').hidden=true; location.hash=d.deeplink; return}
+  if(d.alim){alimModal(+d.alim); return}
+  if(t.hasAttribute('data-keepoff')){kdel('hs_keep_u'); toast('이 기기의 로그인 유지를 해제했어요. 다음에는 인증 후 로그인돼요.'); route(); return}
+  if(d.psreset){const s2=PSTAFF[partner.id].find(x=>x.id===d.psreset), tp='hs'+(1000+Math.floor(Math.random()*9000)); s2.pw=tp; s2.temp=true; pact(`${s2.name} 비밀번호 초기화`); toast(`${s2.name}님 휴대폰으로 임시 비밀번호를 보냈어요. (시연: ${tp})`); return}
+  if(d.pson){const s2=PSTAFF[partner.id].find(x=>x.id===d.pson); s2.on=!s2.on; pact(`${s2.name} 계정 ${s2.on?'다시 사용':'사용 중지'}`); toast(s2.on?`${s2.name}님 계정을 다시 쓸 수 있어요.`:`${s2.name}님 계정을 멈췄어요. 바로 로그인할 수 없어요.`); route(); return}
   if(d.assign){const r=R.find(x=>x.id===+d.assign); r.assigned='김OO 상담사'; r.counselor='상담사 배정'; toast(`${r.sido} ${r.gu} 긴급 요청에 상담사를 배정했어요.`); route(); return}
   if(t.id==='uSend'){const ph=$('#uPhone').value.replace(/[^0-9]/g,''); const e=$('#uErr'); if(ph.length<10){e.hidden=false;e.textContent='휴대폰 번호를 확인해 주세요.';return} e.hidden=true; $('#uCodeBox').hidden=false; t.textContent='다시 받기'; toast('인증번호를 보냈어요. (시연: 123456)'); $('#uCode').focus(); return}
   if(d.edit){startEdit(+d.edit); return}
@@ -3311,7 +3480,7 @@ document.addEventListener('click',e=>{
     const {d:nd,got,ask}=aiParse(txt); const memo=$('#memo').value||txt; draft={...nd,memo};
     route(); $('#aiText').value=txt; const out=$('#aiOut'); out.hidden=false;
     out.innerHTML=`<b>이렇게 정리했어요.</b> ${got.map(esc).join(', ')||'인식한 조건이 없어요'}${ask.length?`<br><span class="mute">아래에서 직접 골라 주세요: ${ask.join(', ')}</span>`:''}`; return}
-  if(d.propose){if(partner.billHold){toast('미납 수수료가 있어 새 요청 제안이 제한됐어요. 정산·수수료에서 확인해 주세요.');return} proposeModal(+d.propose);return}
+  if(d.propose){if(!pCanPropose()){toast(`${PROLE[pRole()].name} 권한은 제안을 보낼 수 없어요.`);return} if(partner.billHold){toast('미납 수수료가 있어 새 요청 제안이 제한됐어요. 정산·수수료에서 확인해 주세요.');return} proposeModal(+d.propose);return}
   if(d.billnag){const i=INV.find(x=>x.cid===+d.billnag), c=CID[i.cid]; i.sent++; alog(`수수료 독촉 알림 · ${c.name}`); toast(`${c.name}에 독촉 알림톡과 이메일을 보냈어요. (${i.sent}회째)`); route(); return}
   if(d.billhold){const c=CID[+d.billhold]; c.billHold=!c.billHold; alog(`${c.billHold?'제안 제한':'제안 제한 해제'} · ${c.name} (수수료 미납)`); toast(c.billHold?`${c.name}의 신규 제안을 제한했어요. 진행 중인 장례는 그대로예요.`:`${c.name}의 제안 제한을 풀었어요.`); route(); return}
   if(d.billpaid){const i=INV.find(x=>x.cid===+d.billpaid), c=CID[i.cid]; i.status='납부 완료'; i.od=0; c.billHold=false; alog(`수수료 납부 확인 · ${c.name}`); toast(`${c.name} 납부를 확인했어요. 제안 제한도 풀렸어요.`); route(); return}
@@ -3321,6 +3490,8 @@ document.addEventListener('click',e=>{
   if(d.match){confirmMatch(allOffers().find(o=>o.id===+d.match));return}
   if(d.domatch){if($('#tpAgree')&&!$('#tpAgree').checked){const er=$('#tpErr'); er.hidden=false; er.textContent='개인정보 제3자 제공에 동의해야 매칭을 확정할 수 있어요.'; return}
     const o=allOffers().find(x=>x.id===+d.domatch), r=RIDX()[o.rid]; o.tpConsent=nowStr(); o.status='matched'; r.status='matched'; r.stage=2;
+    r.lostWhy=[...document.querySelectorAll('#modal input[name="why"]:checked')].map(x=>x.value);
+    r.offers.filter(x=>x!==o).forEach(x=>x.msgs.push({from:'sys',text:`고객이 다른 업체와 매칭을 확정했어요.${r.lostWhy.length?` 고객이 알려 준 이유: ${r.lostWhy.join(', ')}`:''} 다음 요청에 참고해 주세요.`}));
     o.msgs.push({from:'sys',text:'매칭이 확정되었어요. 확정 견적서가 만들어졌고, 050 안심번호는 정산이 끝날 때까지 유지됩니다.'});
     $('#modal').hidden=true; toast('매칭을 확정했어요. 확정 견적서가 만들어졌습니다.'); route(); return}
   if(t.hasAttribute('data-advance')){myReq.stage=(myReq.stage||2)+1;
@@ -3362,6 +3533,9 @@ document.addEventListener('click',e=>{
     o.price=v; o.adj=v-o.base; o.msgs.push({from:'sys',text:`업체가 제안 금액을 ${man(v)}으로 변경했어요.`}); route(); return}
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='cAll'){['#c0','#c5','#c1','#c2'].forEach(k=>{const x=$(k); if(x) x.checked=e.target.checked}); const cb=$('#aCons'); if(cb) cb.classList.remove('need'); const er=$('#aErr'); if(er&&e.target.checked) er.hidden=true; return}
+  if(['c0','c5','c1','c2'].includes(e.target.id)){const all=['#c0','#c5','#c1','#c2'].every(k=>$(k)&&$(k).checked); if($('#cAll')) $('#cAll').checked=all; return}
+  if(e.target.dataset&&e.target.dataset.psrole){const s2=PSTAFF[partner.id].find(x=>x.id===e.target.dataset.psrole); s2.role=e.target.value; pact(`${s2.name} 권한 → ${PROLE[s2.role].name}`); toast(`${s2.name}님 권한을 ${PROLE[s2.role].name}(으)로 바꿨어요.`); return}
   if(e.target.dataset&&e.target.dataset.afdone){const k=e.target.dataset.afdone; e.target.checked?AFTER.done.add(k):AFTER.done.delete(k); route(); return}
   if(e.target.id==='afDate'){const v=e.target.value; if(v){const [y,m,d]=v.split('-').map(Number); AFTER.date=new Date(y,m-1,d)} route(); return}
   if(e.target.id==='afNoti'&&user){user.cons=user.cons||{}; user.cons.mkt=e.target.checked; toast(e.target.checked?'기한 7일 전에 알림톡으로 알려 드릴게요.':'기한 알림을 껐어요.'); return}
@@ -3404,6 +3578,11 @@ document.addEventListener('submit',e=>{
     if(!a){er.hidden=false; er.textContent='신청 번호나 연락처가 맞지 않아요. 다시 확인해 주세요.'; return} appView=a; route(); return}
   if(e.target.id==='billForm'){e.preventDefault(); const v=Math.min(30,Math.max(0,+$('#billRate').value||0)); BILL.rate=v; alog(`수수료율(가정) 변경 → ${v}%`); toast(`수수료율 ${v}%로 다시 계산했어요.`); route(); return}
   if(e.target.id==='payForm'){e.preventDefault(); const v=$('#payV').value.replace(/[^0-9]/g,''); if(v.length!==4){toast('카드·계좌 뒤 4자리를 적어 주세요.');return} const m=$('#payM').value; partner.pay={m,v:`****-${v}`}; partner.taxMail=$('#payMail').value.trim()||partner.taxMail; toast(`${m}을 등록했어요. 무료 기간이 끝난 뒤 첫 청구부터 자동으로 납부돼요.`); route(); return}
+  if(e.target.id==='pstaffForm'){e.preventDefault(); const nm=$('#psName').value.trim(), ph=$('#psPhone').value.trim(), er=$('#psErr'), fl=m=>{er.hidden=false; er.textContent=m};
+    if(!nm) return fl('이름을 적어 주세요.'); if(pdig(ph).length<10) return fl('휴대폰 번호를 확인해 주세요.');
+    const L=PSTAFF[partner.id]=PSTAFF[partner.id]||[], id=`${partner.code}-${String(L.length+1).padStart(2,'0')}`, tp='hs'+(1000+L.length*137);
+    L.push({id,name:nm,role:$('#psRole').value,pw:tp,temp:true,on:true,last:'',phone:ph}); pact(`직원 ${nm} 추가 (${PROLE[$('#psRole').value].name})`);
+    toast(`${nm}님 계정을 만들었어요. 아이디 ${id}, 임시 비밀번호 ${tp}를 문자로 보냈어요. (시연)`); route(); return}
   if(e.target.id==='memForm'){e.preventDefault(); memQ=$('#mq').value; route(); return}
   if(e.target.id==='ploginForm'){e.preventDefault(); pLogin(); return}
   if(e.target.id==='aloginForm'){e.preventDefault(); aLogin(); return}
@@ -3444,6 +3623,8 @@ document.addEventListener('mouseout',e=>{const w=e.target.closest&&e.target.clos
 setInterval(()=>{const ch=sweep(); document.querySelectorAll('[data-ct]').forEach(el=>{const r=R.find(x=>x.id===+el.dataset.ct); if(r) el.textContent=Math.max(0,30-Math.floor(sinceMin(r)))+'분'}); document.querySelectorAll('[data-dl]').forEach(el=>{const r=R.find(x=>x.id===+el.dataset.dl); if(r) el.textContent=dlText(r)}); if(ch&&$('#modal').hidden&&location.hash!=='#request') route();},30000);
 if(['board','ptalk','join','prices','perf'].includes(location.hash.slice(1))) role='partner';
 if(location.hash==='#admin') role='admin';
+(()=>{const ku=kget('hs_keep_u'); if(ku){const m=memByPhone(ku.phone); if(m&&m.status==='정상'){if(!m.links) m.links=new Set(['카카오','네이버','구글'].filter(k=>(m.via||'').startsWith(k))); user=m; loadHistory(); myNotis().forEach(n=>NREAD.add(n.k))} else kdel('hs_keep_u')}
+  const kp=kget('hs_keep_p'); if(kp){const f=pFind(kp.id); if(f&&(!f.s||f.s.on)&&f.c.warn<4){pStart(f.c,f.s); const h=location.hash.slice(1); if(!(PROUTES.includes(h)||h==='pstaff'||h.startsWith('pr-')||h.startsWith('chat-'))) role='customer'} else kdel('hs_keep_p')}})();
 route();
 })();
 </script>
