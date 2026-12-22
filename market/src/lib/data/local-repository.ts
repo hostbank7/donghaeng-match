@@ -1,4 +1,5 @@
-import type { Booth, Database, MarketEvent, PenaltyType } from "../domain/types";
+import type { RescheduleInput } from "../domain/ops";
+import type { Booth, Database, MarketEvent, Notice, PenaltyType } from "../domain/types";
 import { today } from "../util";
 import * as cmd from "./commands";
 import type { Repository, SubmitApplicationInput } from "./repository";
@@ -115,6 +116,36 @@ export class LocalStorageRepository implements Repository {
   }
   deleteEvent(eventId: string) {
     return this.mutate((db) => cmd.deleteEvent(db, eventId));
+  }
+  joinWaitlist(sellerId: string, eventId: string, categoryId: string) {
+    return this.mutate((db) => cmd.joinWaitlist(db, sellerId, eventId, categoryId, today()));
+  }
+  leaveWaitlist(entryId: string, sellerId: string) {
+    return this.mutate((db) => cmd.leaveWaitlist(db, entryId, sellerId));
+  }
+  ackGuide(applicationId: string, sellerId: string) {
+    return this.mutate((db) => cmd.ackGuide(db, applicationId, sellerId));
+  }
+  markNoticeRead(noticeId: string, sellerId: string) {
+    return this.mutate((db) => cmd.markNoticeRead(db, noticeId, sellerId));
+  }
+  rescheduleEvent(eventId: string, input: RescheduleInput) {
+    return this.mutate((db) => cmd.rescheduleEvent(db, eventId, input));
+  }
+  cancelEvent(eventId: string, reason: string) {
+    return this.mutate((db) => cmd.cancelEvent(db, eventId, reason));
+  }
+  setAttendance(applicationId: string, checkedIn: boolean) {
+    return this.mutate((db) => cmd.setAttendance(db, applicationId, checkedIn, today()));
+  }
+  markNoShows(eventId: string) {
+    return this.mutate((db) => cmd.markNoShows(db, eventId, today()));
+  }
+  saveNotice(notice: Notice) {
+    return this.mutate((db) => cmd.saveNotice(db, notice));
+  }
+  deleteNotice(noticeId: string) {
+    return this.mutate((db) => cmd.deleteNotice(db, noticeId));
   }
   addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string) {
     return this.mutate((db) => cmd.addPenalty(db, sellerId, type, memo, eventId, today()));

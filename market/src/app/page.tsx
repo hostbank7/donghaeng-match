@@ -14,6 +14,7 @@ import {
   soldOutCategories,
 } from "@/lib/domain/rules";
 import type { Database, MarketEvent } from "@/lib/domain/types";
+import { categoryName, myWaitlist, unreadNotices, waitlistStatus } from "@/lib/domain/ops";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { today } from "@/lib/services";
@@ -72,6 +73,8 @@ export default function HomePage() {
         )}
       </section>
 
+      {me && <Alerts db={db} sellerId={me.id} />}
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {regions.map((r) => (
           <button
@@ -111,6 +114,35 @@ export default function HomePage() {
   );
 }
 
+/** 안 읽은 긴급 공지 · 대기 순번 도래 알림 */
+function Alerts({ db, sellerId }: { db: Database; sellerId: string }) {
+  const urgent = unreadNotices(db, sellerId, today()).filter((n) => n.urgent);
+  const ready = myWaitlist(db, sellerId).filter((w) => w.canApplyNow);
+  if (!urgent.length && !ready.length) return null;
+  return (
+    <div className="mb-5 space-y-2">
+      {ready.map((w) => (
+        <Link
+          key={w.entry.id}
+          href={routes.event(w.entry.eventId)}
+          className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
+        >
+          🔔 대기하던 &lsquo;{getEvent(db, w.entry.eventId)?.name}&rsquo; {categoryName(db, w.entry.categoryId)} 자리가 났어요! 지금 신청하세요 →
+        </Link>
+      ))}
+      {urgent.map((n) => (
+        <Link
+          key={n.id}
+          href={routes.notices}
+          className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900 hover:bg-rose-100"
+        >
+          🚨 긴급 공지: {n.title} <span className="ml-auto shrink-0 text-xs font-medium">확인하기 →</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; sellerId: string }) {
   const { byZone } = boothSummary(db, event.id);
   const soldOut = soldOutCategories(db, event);
@@ -126,6 +158,9 @@ function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; 
       (v) => v.code === "CATEGORY_SOLD_OUT" || v.code === "CATEGORY_NOT_ALLOWED",
     );
   const open = event.status === "OPEN" && event.applyDeadline >= today();
+  const cancelled = event.status === "CANCELLED";
+  const waiting = db.waitlist.find((w) => w.eventId === event.id && w.sellerId === sellerId);
+  const wait = waiting && waitlistStatus(db, waiting);
 
   return (
     <Link
@@ -134,8 +169,17 @@ function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; 
     >
       <div className="flex items-start justify-between gap-2">
         <Badge tone="slate">📍 {event.region}</Badge>
-        <Badge tone={open ? "orange" : "slate"}>{open ? `모집 ${dday(event.applyDeadline)}` : "모집 마감"}</Badge>
+        {cancelled ? (
+          <Badge tone="rose">행사 취소</Badge>
+        ) : (
+          <Badge tone={open ? "orange" : "slate"}>{open ? `모집 ${dday(event.applyDeadline)}` : "모집 마감"}</Badge>
+        )}
       </div>
+      {event.postponedFrom && !cancelled && (
+        <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+          📆 일정 변경 — 기존 {formatDateKo(event.postponedFrom)}
+        </p>
+      )}
       <h3 className="mt-2 text-lg font-bold leading-snug group-hover:text-orange-700">{event.name}</h3>
       <dl className="mt-2 space-y-1 text-sm text-slate-600">
         <div className="flex gap-2">
@@ -167,13 +211,19 @@ function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; 
       )}
 
       <div className="mt-auto pt-3 text-xs">
-        {myApp ? (
+        {cancelled ? (
+          <p className="rounded-lg bg-rose-50 px-2.5 py-1.5 font-medium text-rose-700">행사가 취소되었습니다{event.cancelReason ? ` — ${event.cancelReason}` : ""}</p>
+        ) : myApp ? (
           <p className="rounded-lg bg-indigo-50 px-2.5 py-1.5 font-semibold text-indigo-700">
             ✔ 내가 신청한 행사 ({myApp.status === "APPROVED" ? "입점 확정" : "승인 대기"})
           </p>
         ) : conflict ? (
           <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 font-medium text-amber-800">
             ⚠ 같은 날 &lsquo;{getEvent(db, conflict.eventId)?.name}&rsquo;에 신청되어 있어 중복 신청 불가
+          </p>
+        ) : wait ? (
+          <p className={`rounded-lg px-2.5 py-1.5 font-semibold ${wait.canApplyNow ? "bg-emerald-50 text-emerald-800" : "bg-sky-50 text-sky-800"}`}>
+            {wait.canApplyNow ? "🔔 자리가 났어요 — 지금 신청 가능" : `⏳ ${categoryName(db, waiting.categoryId)} 대기 ${wait.position}순위`}
           </p>
         ) : myCatIssue ? (
           <p className="rounded-lg bg-rose-50 px-2.5 py-1.5 font-medium text-rose-700">⛔ 내 업종 {myCatIssue.code === "CATEGORY_SOLD_OUT" ? "마감" : "미모집"}</p>

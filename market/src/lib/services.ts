@@ -6,7 +6,8 @@
  */
 import { repository } from "./data";
 import type { SubmitApplicationInput } from "./data/repository";
-import type { Booth, MarketEvent, PenaltyType } from "./domain/types";
+import type { RescheduleInput } from "./domain/ops";
+import type { Booth, MarketEvent, Notice, PenaltyType } from "./domain/types";
 
 export { DomainError } from "./domain/errors";
 export { validateEventDraft } from "./data/commands";
@@ -25,6 +26,11 @@ export const dataSource = repository.kind;
 // 셀러
 export const submitApplication = (input: SubmitApplicationInput) => repository.submitApplication(input);
 export const cancelMyApplication = (appId: string, sellerId: string) => repository.cancelMyApplication(appId, sellerId);
+export const joinWaitlist = (sellerId: string, eventId: string, categoryId: string) =>
+  repository.joinWaitlist(sellerId, eventId, categoryId);
+export const leaveWaitlist = (entryId: string, sellerId: string) => repository.leaveWaitlist(entryId, sellerId);
+export const ackGuide = (appId: string, sellerId: string) => repository.ackGuide(appId, sellerId);
+export const markNoticeRead = (noticeId: string, sellerId: string) => repository.markNoticeRead(noticeId, sellerId);
 
 // 운영자: 신청 처리
 export const approveApplication = (appId: string, adminMemo?: string) => repository.approveApplication(appId, adminMemo);
@@ -37,7 +43,16 @@ export const reassignBooth = (appId: string, boothId: string) => repository.reas
 // 운영자: 행사
 export const saveEvent = (event: MarketEvent, booths: Booth[]) => repository.saveEvent(event, booths);
 export const deleteEvent = (eventId: string) => repository.deleteEvent(eventId);
+/** 일정 변경(우천 연기 등) → 날짜가 겹치게 된 신청 id 목록 */
+export const rescheduleEvent = (eventId: string, input: RescheduleInput) => repository.rescheduleEvent(eventId, input);
+export const cancelEvent = (eventId: string, reason: string) => repository.cancelEvent(eventId, reason);
 export const uploadFloorPlan = (eventId: string, image: Blob) => repository.uploadFloorPlan(eventId, image);
+
+// 운영자: 현장 · 공지
+export const setAttendance = (appId: string, checkedIn: boolean) => repository.setAttendance(appId, checkedIn);
+export const markNoShows = (eventId: string) => repository.markNoShows(eventId);
+export const saveNotice = (notice: Notice) => repository.saveNotice(notice);
+export const deleteNotice = (noticeId: string) => repository.deleteNotice(noticeId);
 
 // 운영자: 패널티
 export const addPenalty = (sellerId: string, type: PenaltyType, memo: string, eventId?: string) =>

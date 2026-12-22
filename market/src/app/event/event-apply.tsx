@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { BoothLegend, FloorPlan } from "@/components/floor-plan";
+import { NoticeCard } from "@/components/notice-card";
 import { Badge, Button, Card, Empty, ErrorList, Field, inputCls, Loading, StatusBadge, errorText, useToast } from "@/components/ui";
 import {
   BOOTH_STATE_LABEL,
@@ -21,10 +22,11 @@ import {
   validateForm,
   ZONE_LABEL,
 } from "@/lib/domain/rules";
+import { categoryName, checkJoinWaitlist, noticesForEvent, waitlistStatus } from "@/lib/domain/ops";
 import type { Booth, Database, DocumentChecks, MarketEvent, Seller } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
-import { submitApplication, today } from "@/lib/services";
+import { joinWaitlist, leaveWaitlist, submitApplication, today } from "@/lib/services";
 
 const EMPTY_DOCS: DocumentChecks = { businessLicense: false, healthCert: false, insurance: false, vehicleReg: false };
 
@@ -72,6 +74,28 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
       )
     : [];
   const blocked = eventLevel.length > 0;
+  const notices = noticesForEvent(db, event, seller.id, today());
+  const myWait = db.waitlist.find((w) => w.eventId === event.id && w.sellerId === seller.id);
+  const wait = myWait ? waitlistStatus(db, myWait) : null;
+  const canWait = !myWait && checkJoinWaitlist(db, { sellerId: seller.id, eventId: event.id, categoryId, today: today() }).length === 0;
+
+  const onJoinWaitlist = async () => {
+    try {
+      await joinWaitlist(seller.id, event.id, categoryId);
+      toast(`'${category?.name}' 대기 등록 완료! 자리가 나면 순번대로 알려 드려요.`);
+    } catch (err) {
+      toast(errorText(err), "error");
+    }
+  };
+  const onLeaveWaitlist = async () => {
+    if (!myWait || !confirm("대기 등록을 취소할까요? 순번이 사라집니다.")) return;
+    try {
+      await leaveWaitlist(myWait.id, seller.id);
+      toast("대기 등록을 취소했습니다.");
+    } catch (err) {
+      toast(errorText(err), "error");
+    }
+  };
   const required = requiredDocs(category);
 
   const pickBooth = (b: Booth) => {
@@ -126,7 +150,25 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
           {event.feeNote && <p>💳 {event.feeNote}</p>}
         </div>
         {event.description && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{event.description}</p>}
+        {event.status === "CANCELLED" && (
+          <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+            ⛔ 이 행사는 취소되었습니다{event.cancelReason ? ` — ${event.cancelReason}` : ""}. 신청 내역은 패널티 없이 정리되었습니다.
+          </p>
+        )}
+        {event.postponedFrom && event.status !== "CANCELLED" && (
+          <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+            📆 일정이 변경되었습니다: {formatDateKo(event.postponedFrom)} → {formatEventPeriod(event)}
+          </p>
+        )}
       </Card>
+
+      {notices.length > 0 && (
+        <section aria-label="행사 공지" className="space-y-2">
+          {notices.map((n) => (
+            <NoticeCard key={n.id} db={db} notice={n} sellerId={seller.id} defaultOpen={n.urgent && n.eventId === event.id} />
+          ))}
+        </section>
+      )}
 
       {/* 업종 쿼터 */}
       <Card>
@@ -233,11 +275,38 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
           ) : (
             <Card>
               <h2 className="font-bold">입점 신청서</h2>
+              {wait && (
+                <div
+                  className={`mt-3 rounded-xl px-3 py-2.5 text-sm ${wait.canApplyNow ? "bg-emerald-50 text-emerald-900" : "bg-sky-50 text-sky-900"}`}
+                >
+                  <p className="font-semibold">
+                    {wait.canApplyNow
+                      ? `🔔 '${categoryName(db, wait.entry.categoryId)}' 자리가 났어요! 대기 ${wait.position}순위 — 지금 신청하세요.`
+                      : `⏳ '${categoryName(db, wait.entry.categoryId)}' 대기 ${wait.position}순위 (전체 ${wait.total}명)`}
+                  </p>
+                  <p className="mt-0.5 text-xs opacity-80">
+                    자리가 나면 순번대로 안내드려요. 다른 셀러도 신청할 수 있으니 안내를 받으면 바로 신청해 주세요.
+                  </p>
+                  <button type="button" onClick={onLeaveWaitlist} className="mt-1 text-xs font-semibold underline">
+                    대기 취소
+                  </button>
+                </div>
+              )}
               {blocked ? (
                 <div className="mt-3">
                   <ErrorList errors={eventLevel.map((v) => v.message)} />
                   {eventLevel.some((v) => v.code === "CATEGORY_SOLD_OUT") && (
-                    <p className="mt-2 text-xs text-slate-500">위 업종별 모집 현황에서 다른 업종을 선택하거나, 다른 지점 행사를 확인해 보세요.</p>
+                    <>
+                      {canWait && (
+                        <Button type="button" className="mt-3 w-full" onClick={onJoinWaitlist}>
+                          ⏳ &lsquo;{category?.name}&rsquo; 대기 등록하기
+                        </Button>
+                      )}
+                      <p className="mt-2 text-xs text-slate-500">
+                        {canWait ? "대기 등록하면 취소·반려로 자리가 날 때 순번대로 알려 드려요. " : ""}
+                        위 업종별 모집 현황에서 다른 업종을 선택하거나, 다른 지점 행사를 확인해 보세요.
+                      </p>
+                    </>
                   )}
                 </div>
               ) : (

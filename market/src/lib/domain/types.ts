@@ -29,7 +29,8 @@ export interface CategoryQuota {
  */
 export type QuotaCountMode = "OCCUPIED" | "APPROVED";
 
-export type EventStatus = "DRAFT" | "OPEN" | "CLOSED";
+/** DRAFT 작성 중 · OPEN 모집 중 · CLOSED 모집 마감 · CANCELLED 행사 취소 */
+export type EventStatus = "DRAFT" | "OPEN" | "CLOSED" | "CANCELLED";
 
 /** 기본 샘플 도면 종류 */
 export type SampleFloorPlan = "waterfront" | "park" | "apartment" | "street" | "blank";
@@ -61,6 +62,12 @@ export interface MarketEvent {
   quotaCountMode: QuotaCountMode;
   /** 부스 이용료 안내 문구 (결제 기능은 MVP 범위 밖 — 안내만) */
   feeNote?: string;
+  /** 입점 확정 셀러에게 보여 줄 안내문 (입차 시간·주차·준비물 등) */
+  guide?: string;
+  /** 일정이 바뀐 경우 원래 시작일 */
+  postponedFrom?: string;
+  /** 행사 취소 사유 */
+  cancelReason?: string;
   createdAt: string;
 }
 
@@ -109,6 +116,52 @@ export interface Application {
   adminMemo?: string;
   createdAt: string;
   decidedAt?: string;
+  /** 셀러가 확정 안내문을 확인한 시각 */
+  guideAckAt?: string;
+  /** 당일 출석: 체크인 / 노쇼 처리 */
+  attendance?: Attendance;
+  checkedInAt?: string;
+}
+
+export type Attendance = "CHECKED_IN" | "NO_SHOW";
+
+/** 마감 업종 대기 등록 (행사당 1건, 등록 순서대로 안내) */
+export interface WaitlistEntry {
+  id: string;
+  eventId: string;
+  categoryId: string;
+  sellerId: string;
+  createdAt: string;
+}
+
+/** 공지 범위: 전체 / 지역(예: 서울) / 특정 행사 */
+export type NoticeScope = "ALL" | "REGION" | "EVENT";
+/** 행사 공지의 대상: 신청자 전체(대기+확정+대기 등록) / 신청자(대기+확정) / 확정 셀러만 */
+export type NoticeAudience = "ALL" | "APPLICANTS" | "APPROVED";
+
+export interface Notice {
+  id: string;
+  title: string;
+  body: string;
+  scope: NoticeScope;
+  /** scope=REGION: 지역 첫 단어 (서울/경기/인천 …) */
+  region?: string;
+  /** scope=EVENT */
+  eventId?: string;
+  audience: NoticeAudience;
+  pinned: boolean;
+  urgent: boolean;
+  /** 받는 셀러를 고정할 때 (행사 취소 공지 등). 없으면 범위·대상으로 계산 */
+  recipientIds?: string[];
+  /** 이 날짜까지 게시 (포함). 없으면 계속 */
+  expiresAt?: string;
+  createdAt: string;
+}
+
+export interface NoticeRead {
+  noticeId: string;
+  sellerId: string;
+  readAt: string;
 }
 
 export type PenaltyType = "WARNING" | "NO_SHOW" | "LATE_CANCEL" | "RESTRICT" | "UNRESTRICT";
@@ -155,6 +208,9 @@ export interface Database {
   booths: Booth[];
   applications: Application[];
   sellers: Seller[];
+  waitlist: WaitlistEntry[];
+  notices: Notice[];
+  noticeReads: NoticeRead[];
 }
 
 /** 화면 표시용 부스 상태 */

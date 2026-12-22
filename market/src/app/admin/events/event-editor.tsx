@@ -39,6 +39,7 @@ export function newEventDraft(): MarketEvent {
     ],
     quotaCountMode: "OCCUPIED",
     feeNote: "",
+    guide: "▶ 입차: 행사 시작 1시간 전까지\n▶ 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투\n▶ 철수: 종료 후 30분 안에 완료",
     createdAt: new Date().toISOString(),
   };
 }
@@ -181,6 +182,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
               <option value="OPEN">모집중 (공개)</option>
               <option value="CLOSED">모집 마감</option>
               <option value="DRAFT">임시저장 (비공개)</option>
+              {ev.status === "CANCELLED" && <option value="CANCELLED">행사 취소됨</option>}
             </select>
           </Field>
           <Field label="장소명">
@@ -212,6 +214,11 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
           <div className="sm:col-span-2">
             <Field label="설명">
               <textarea className={inputCls} rows={2} value={ev.description} onChange={(e) => set("description", e.target.value)} />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="확정 셀러 안내문" hint="입점이 확정된 셀러의 '내 신청' 화면에 보이고, 셀러가 '확인했어요'를 누르면 현장 운영 화면에 표시됩니다.">
+              <textarea className={inputCls} rows={4} value={ev.guide ?? ""} onChange={(e) => set("guide", e.target.value)} placeholder="입차 시간, 주차 위치, 준비물, 철수 안내 등" />
             </Field>
           </div>
         </div>

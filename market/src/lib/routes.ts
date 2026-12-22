@@ -5,6 +5,7 @@
 export const routes = {
   home: "/",
   my: "/my",
+  notices: "/notices",
   event: (id: string) => `/event?id=${encodeURIComponent(id)}`,
   admin: "/admin",
   adminApplications: (eventId?: string, status?: string) => {
@@ -20,4 +21,6 @@ export const routes = {
   adminPrint: (id: string) => `/admin/events/print?id=${encodeURIComponent(id)}`,
   adminRecruit: (eventId?: string) => `/admin/recruit${eventId ? `?event=${encodeURIComponent(eventId)}` : ""}`,
   adminSellers: "/admin/sellers",
+  adminNotices: (eventId?: string) => `/admin/notices${eventId ? `?event=${encodeURIComponent(eventId)}` : ""}`,
+  adminOps: (eventId?: string) => `/admin/events/ops${eventId ? `?id=${encodeURIComponent(eventId)}` : ""}`,
 };
