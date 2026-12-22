@@ -195,7 +195,7 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
     it("샘플 데이터에 운영 기능 데이터가 있다", async () => {
       const db = await snap();
       expect(db.waitlist.map((w) => w.id).sort()).toEqual(["w1", "w2", "w3"]);
-      expect(db.notices.map((n) => n.id).sort()).toEqual(["n1", "n2", "n3", "n4"]);
+      expect(db.notices.map((n) => n.id).sort()).toEqual(["n1", "n2", "n3", "n4", "n5"]);
       expect(db.noticeReads).toHaveLength(12);
       expect(db.applications.filter((a) => a.attendance === "CHECKED_IN")).toHaveLength(3);
       expect(getEvent(db, "e1")!.guide).toMatch(/입차/);
@@ -303,6 +303,69 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       await expect(
         repo.submitApplication({ sellerId: "s5", eventId: "e4", boothId: "e4-F4", categoryId: "c-dessert", form: foodForm("x") }),
       ).rejects.toThrow(/모집 중인 행사가 아닙니다/);
+    });
+  });
+
+  describe(`${label}: 서류 보관함 · 관심 지역 · 새 행사 알림`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const snap = () => repo.getSnapshot();
+    const file = () => new Blob([]);
+
+    it("샘플 데이터에 서류·운영자·관심 지역이 있다", async () => {
+      const db = await snap();
+      expect(db.documents).toHaveLength(15);
+      expect(db.admins.map((a) => a.id)).toEqual(["hq", "m-seoul", "m-gyeonggi", "m-incheon"]);
+      expect(db.sellers.find((s) => s.id === "s5")!.interestRegions).toEqual(["인천", "서울"]);
+      expect(db.notices.find((n) => n.id === "n5")).toMatchObject({ scope: "REGION", region: "경기", eventId: "e8", author: "자동 알림" });
+    });
+
+    it("서류 등록은 유효기간을 검사하고, 운영자가 확인/반려한다", async () => {
+      await expect(repo.uploadSellerDocument({ sellerId: "s5", kind: "healthCert", fileName: "a.jpg" }, file())).rejects.toThrow(/유효기간을 입력/);
+      await expect(
+        repo.uploadSellerDocument({ sellerId: "s5", kind: "insurance", fileName: "a.jpg", expiresAt: "2026-12-01" }, file()),
+      ).rejects.toThrow(/이미 유효기간이 지난/);
+      const doc = await repo.uploadSellerDocument({ sellerId: "s5", kind: "vehicleReg", fileName: "car.jpg" }, file());
+      expect(doc).toMatchObject({ sellerId: "s5", kind: "vehicleReg", status: "PENDING", fileName: "car.jpg" });
+      await expect(repo.reviewSellerDocument(doc.id, "REJECTED", " ")).rejects.toThrow(/반려 사유/);
+      await repo.reviewSellerDocument(doc.id, "VERIFIED", "");
+      expect((await snap()).documents.find((d) => d.id === doc.id)).toMatchObject({ status: "VERIFIED" });
+    });
+
+    it("보관함 서류가 행사 마지막 날 전에 만료되면 신청이 막히고, 새 서류를 올리면 풀린다", async () => {
+      const input = { sellerId: "s17", eventId: "e7", boothId: "e7-F3", categoryId: "c-dessert", form: foodForm("구름 크로플") };
+      await expect(repo.submitApplication(input)).rejects.toThrow(/보건증\(위생교육 이수증\)' 유효기간\(2027-01-10\)/);
+      await repo.uploadSellerDocument({ sellerId: "s17", kind: "healthCert", fileName: "new.jpg", expiresAt: "2027-12-31" }, file());
+      await expect(repo.submitApplication(input)).resolves.toMatchObject({ status: "PENDING" });
+    });
+
+    it("관심 지역에 따라 지역 공지가 보인다", async () => {
+      await repo.setInterestRegions("s5", ["경기"]);
+      let db = await snap();
+      expect(db.sellers.find((s) => s.id === "s5")!.interestRegions).toEqual(["경기"]);
+      let ids = visibleNotices(db, "s5", "2026-12-16").map((n) => n.id);
+      expect(ids).toContain("n5");
+      expect(ids).not.toContain("n2");
+      await repo.setInterestRegions("s5", []);
+      db = await snap();
+      ids = visibleNotices(db, "s5", "2026-12-16").map((n) => n.id);
+      expect(ids).toEqual(expect.arrayContaining(["n2", "n5"]));
+    });
+
+    it("행사가 처음 모집을 시작하면 지역 공지가 한 번만 자동으로 올라간다", async () => {
+      const db = await snap();
+      const base = { ...getEvent(db, "e3")!, id: "e-ujb", name: "의정부 테스트 장터", region: "경기 의정부시", status: "DRAFT" as const };
+      const booths = [{ ...db.booths.find((b) => b.id === "e3-G1")!, id: "e-ujb-g1", eventId: "e-ujb" }];
+      await repo.saveEvent(base, booths);
+      expect((await snap()).notices.some((n) => n.eventId === "e-ujb")).toBe(false);
+      await repo.saveEvent({ ...base, status: "OPEN" }, booths);
+      await repo.saveEvent({ ...base, status: "OPEN", name: "의정부 테스트 장터" }, booths);
+      const created = (await snap()).notices.filter((n) => n.eventId === "e-ujb");
+      expect(created).toHaveLength(1);
+      expect(created[0]).toMatchObject({ title: "[새 행사] 의정부 테스트 장터", scope: "REGION", region: "경기", expiresAt: base.applyDeadline });
     });
   });
 }

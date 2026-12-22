@@ -40,7 +40,7 @@ export function NoticeCard({
             <Badge>{noticeTargetLabel(db, notice)}</Badge>
           </span>
           <span className={`mt-1 block ${read ? "font-semibold text-slate-700" : "font-bold text-slate-900"}`}>{notice.title}</span>
-          <span className="text-xs text-slate-400">{notice.createdAt.slice(0, 10)}{notice.expiresAt ? ` · ${notice.expiresAt}까지 게시` : ""}</span>
+          <span className="text-xs text-slate-400">{notice.author ? `${notice.author} · ` : ""}{notice.createdAt.slice(0, 10)}{notice.expiresAt ? ` · ${notice.expiresAt}까지 게시` : ""}</span>
         </span>
         <span className="text-slate-400">{open ? "▲" : "▼"}</span>
       </button>

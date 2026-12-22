@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 3,
+  "version": 4,
   "categories": [
     {
       "id": "c-bunsik",
@@ -3396,7 +3396,11 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "12가 3456"
+      "vehicleNo": "12가 3456",
+      "interestRegions": [
+        "인천",
+        "경기"
+      ]
     },
     {
       "id": "s2",
@@ -3428,7 +3432,10 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "56다 7890"
+      "vehicleNo": "56다 7890",
+      "interestRegions": [
+        "인천"
+      ]
     },
     {
       "id": "s4",
@@ -3459,7 +3466,11 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "78라 1234"
+      "vehicleNo": "78라 1234",
+      "interestRegions": [
+        "인천",
+        "서울"
+      ]
     },
     {
       "id": "s6",
@@ -3646,7 +3657,10 @@ select public.reset_demo_data($seed${
         "restricted": false,
         "history": []
       },
-      "createdAt": "2026-10-01T00:00:00.000Z"
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "interestRegions": [
+        "경기"
+      ]
     },
     {
       "id": "s16",
@@ -3662,7 +3676,10 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "45자 6677"
+      "vehicleNo": "45자 6677",
+      "interestRegions": [
+        "서울"
+      ]
     },
     {
       "id": "s17",
@@ -3678,7 +3695,10 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "67차 8899"
+      "vehicleNo": "67차 8899",
+      "interestRegions": [
+        "서울"
+      ]
     },
     {
       "id": "s18",
@@ -3694,7 +3714,10 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "89카 1122"
+      "vehicleNo": "89카 1122",
+      "interestRegions": [
+        "서울"
+      ]
     },
     {
       "id": "s19",
@@ -3709,7 +3732,10 @@ select public.reset_demo_data($seed${
         "restricted": false,
         "history": []
       },
-      "createdAt": "2026-10-01T00:00:00.000Z"
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "interestRegions": [
+        "서울"
+      ]
     },
     {
       "id": "s20",
@@ -3724,7 +3750,10 @@ select public.reset_demo_data($seed${
         "restricted": false,
         "history": []
       },
-      "createdAt": "2026-10-01T00:00:00.000Z"
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "interestRegions": [
+        "서울"
+      ]
     },
     {
       "id": "s21",
@@ -3739,7 +3768,10 @@ select public.reset_demo_data($seed${
         "restricted": false,
         "history": []
       },
-      "createdAt": "2026-10-01T00:00:00.000Z"
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "interestRegions": [
+        "서울"
+      ]
     },
     {
       "id": "s22",
@@ -3755,7 +3787,10 @@ select public.reset_demo_data($seed${
         "history": []
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
-      "vehicleNo": "12타 3344"
+      "vehicleNo": "12타 3344",
+      "interestRegions": [
+        "서울"
+      ]
     }
   ],
   "waitlist": [
@@ -3790,7 +3825,8 @@ select public.reset_demo_data($seed${
       "audience": "ALL",
       "pinned": true,
       "urgent": false,
-      "createdAt": "2026-12-01T09:00:00.000Z"
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "author": "본사 김본부"
     },
     {
       "id": "n2",
@@ -3802,7 +3838,8 @@ select public.reset_demo_data($seed${
       "pinned": false,
       "urgent": false,
       "expiresAt": "2027-02-28",
-      "createdAt": "2026-12-10T09:00:00.000Z"
+      "createdAt": "2026-12-10T09:00:00.000Z",
+      "author": "서울 담당 이서울"
     },
     {
       "id": "n3",
@@ -3813,7 +3850,8 @@ select public.reset_demo_data($seed${
       "audience": "APPLICANTS",
       "pinned": false,
       "urgent": true,
-      "createdAt": "2026-12-15T09:00:00.000Z"
+      "createdAt": "2026-12-15T09:00:00.000Z",
+      "author": "인천 담당 박인천"
     },
     {
       "id": "n4",
@@ -3824,7 +3862,22 @@ select public.reset_demo_data($seed${
       "audience": "APPROVED",
       "pinned": false,
       "urgent": false,
-      "createdAt": "2026-12-14T09:00:00.000Z"
+      "createdAt": "2026-12-14T09:00:00.000Z",
+      "author": "인천 담당 박인천"
+    },
+    {
+      "id": "n5",
+      "title": "[새 행사] 분당 율동공원 로컬 장터",
+      "body": "경기 성남시 지역에 새 행사가 열렸어요.\n\n▶ 일시: 1월 30일(토) 10:00~16:00\n▶ 장소: 율동공원 잔디광장\n▶ 신청 마감: 1월 26일(화)\n\n행사 보드에서 도면을 보고 바로 신청하세요.",
+      "scope": "REGION",
+      "region": "경기",
+      "eventId": "e8",
+      "audience": "ALL",
+      "pinned": false,
+      "urgent": false,
+      "expiresAt": "2027-01-26",
+      "author": "자동 알림",
+      "createdAt": "2026-12-10T09:00:00.000Z"
     }
   ],
   "noticeReads": [
@@ -3887,6 +3940,186 @@ select public.reset_demo_data($seed${
       "noticeId": "n4",
       "sellerId": "s11",
       "readAt": "2026-12-14T12:00:00.000Z"
+    }
+  ],
+  "documents": [
+    {
+      "id": "d1",
+      "sellerId": "s1",
+      "kind": "businessLicense",
+      "fileName": "businessLicense.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-10-02T09:00:00.000Z",
+      "reviewedAt": "2026-10-02T15:00:00.000Z"
+    },
+    {
+      "id": "d2",
+      "sellerId": "s1",
+      "kind": "healthCert",
+      "fileName": "healthCert.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-10-02T09:00:00.000Z",
+      "reviewedAt": "2026-10-02T15:00:00.000Z",
+      "expiresAt": "2027-06-30"
+    },
+    {
+      "id": "d3",
+      "sellerId": "s1",
+      "kind": "insurance",
+      "fileName": "insurance.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-10-02T09:00:00.000Z",
+      "reviewedAt": "2026-10-02T15:00:00.000Z",
+      "expiresAt": "2027-03-31"
+    },
+    {
+      "id": "d4",
+      "sellerId": "s1",
+      "kind": "vehicleReg",
+      "fileName": "vehicleReg.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-10-02T09:00:00.000Z",
+      "reviewedAt": "2026-10-02T15:00:00.000Z"
+    },
+    {
+      "id": "d5",
+      "sellerId": "s5",
+      "kind": "businessLicense",
+      "fileName": "businessLicense.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-10-05T09:00:00.000Z",
+      "reviewedAt": "2026-10-05T15:00:00.000Z"
+    },
+    {
+      "id": "d6",
+      "sellerId": "s5",
+      "kind": "healthCert",
+      "fileName": "healthCert.jpg",
+      "status": "PENDING",
+      "uploadedAt": "2026-12-14T09:00:00.000Z",
+      "expiresAt": "2027-08-31"
+    },
+    {
+      "id": "d7",
+      "sellerId": "s5",
+      "kind": "insurance",
+      "fileName": "insurance.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-10-05T09:00:00.000Z",
+      "reviewedAt": "2026-10-05T15:00:00.000Z",
+      "expiresAt": "2027-05-31"
+    },
+    {
+      "id": "d8",
+      "sellerId": "s2",
+      "kind": "healthCert",
+      "fileName": "healthCert.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-01-05T09:00:00.000Z",
+      "reviewedAt": "2026-01-05T15:00:00.000Z",
+      "expiresAt": "2026-12-31"
+    },
+    {
+      "id": "d9",
+      "sellerId": "s2",
+      "kind": "insurance",
+      "fileName": "insurance.jpg",
+      "status": "PENDING",
+      "uploadedAt": "2026-12-13T09:00:00.000Z",
+      "expiresAt": "2027-12-31"
+    },
+    {
+      "id": "d10",
+      "sellerId": "s17",
+      "kind": "businessLicense",
+      "fileName": "businessLicense.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-11-02T09:00:00.000Z",
+      "reviewedAt": "2026-11-02T15:00:00.000Z"
+    },
+    {
+      "id": "d11",
+      "sellerId": "s17",
+      "kind": "healthCert",
+      "fileName": "healthCert.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-01-11T09:00:00.000Z",
+      "reviewedAt": "2026-01-11T15:00:00.000Z",
+      "expiresAt": "2027-01-10"
+    },
+    {
+      "id": "d12",
+      "sellerId": "s17",
+      "kind": "insurance",
+      "fileName": "insurance.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-11-02T09:00:00.000Z",
+      "reviewedAt": "2026-11-02T15:00:00.000Z",
+      "expiresAt": "2027-10-31"
+    },
+    {
+      "id": "d13",
+      "sellerId": "s8",
+      "kind": "insurance",
+      "fileName": "insurance.jpg",
+      "status": "REJECTED",
+      "uploadedAt": "2026-12-09T09:00:00.000Z",
+      "reviewedAt": "2026-12-09T15:00:00.000Z",
+      "expiresAt": "2027-06-30",
+      "reviewNote": "보험증권 사진이 흐려 보장 기간을 확인할 수 없습니다. 다시 촬영해 올려 주세요."
+    },
+    {
+      "id": "d14",
+      "sellerId": "s12",
+      "kind": "healthCert",
+      "fileName": "healthCert.jpg",
+      "status": "PENDING",
+      "uploadedAt": "2026-12-15T09:00:00.000Z",
+      "expiresAt": "2027-04-30"
+    },
+    {
+      "id": "d15",
+      "sellerId": "s19",
+      "kind": "businessLicense",
+      "fileName": "businessLicense.jpg",
+      "status": "PENDING",
+      "uploadedAt": "2026-12-15T09:00:00.000Z"
+    }
+  ],
+  "admins": [
+    {
+      "id": "hq",
+      "name": "김본부",
+      "role": "HQ",
+      "regions": [],
+      "phone": "010-1234-5678"
+    },
+    {
+      "id": "m-seoul",
+      "name": "이서울",
+      "role": "REGION",
+      "regions": [
+        "서울"
+      ],
+      "phone": "010-2000-0001"
+    },
+    {
+      "id": "m-gyeonggi",
+      "name": "최경기",
+      "role": "REGION",
+      "regions": [
+        "경기"
+      ],
+      "phone": "010-2000-0002"
+    },
+    {
+      "id": "m-incheon",
+      "name": "박인천",
+      "role": "REGION",
+      "regions": [
+        "인천"
+      ],
+      "phone": "010-2000-0003"
     }
   ]
 }$seed$::jsonb);

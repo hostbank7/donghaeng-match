@@ -1,5 +1,6 @@
+import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
-import type { Booth, Database, MarketEvent, Notice, PenaltyType } from "../domain/types";
+import type { Booth, Database, DocStatus, MarketEvent, Notice, PenaltyType, SellerDocument } from "../domain/types";
 import { today } from "../util";
 import * as cmd from "./commands";
 import type { Repository, SubmitApplicationInput } from "./repository";
@@ -147,18 +148,27 @@ export class LocalStorageRepository implements Repository {
   deleteNotice(noticeId: string) {
     return this.mutate((db) => cmd.deleteNotice(db, noticeId));
   }
+  setInterestRegions(sellerId: string, regions: string[]) {
+    return this.mutate((db) => cmd.setInterestRegions(db, sellerId, regions));
+  }
+  /** 로컬에서는 data URL로 보관 (localStorage 용량에 주의) */
+  async uploadSellerDocument(input: DocUploadInput, file: Blob) {
+    const url = await readAsDataUrl(file);
+    return this.mutate((db) => cmd.addSellerDocument(db, input, url, today(), file.size));
+  }
+  async openSellerDocument(doc: SellerDocument) {
+    return doc.fileUrl || null;
+  }
+  reviewSellerDocument(docId: string, status: DocStatus, note: string) {
+    return this.mutate((db) => cmd.reviewSellerDocument(db, docId, status, note));
+  }
   addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string) {
     return this.mutate((db) => cmd.addPenalty(db, sellerId, type, memo, eventId, today()));
   }
 
   /** 로컬에서는 data URL로 보관 (localStorage 용량에 주의) */
   uploadFloorPlan(_eventId: string, image: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("이미지를 읽을 수 없습니다."));
-      reader.readAsDataURL(image);
-    });
+    return readAsDataUrl(image);
   }
 
   reset() {
@@ -166,4 +176,16 @@ export class LocalStorageRepository implements Repository {
       Object.assign(db, createSeedDatabase());
     });
   }
+}
+
+function readAsDataUrl(file: Blob): Promise<string> {
+  // 테스트(Node)처럼 FileReader가 없으면 Blob → base64로 직접 변환
+  if (typeof FileReader === "undefined")
+    return file.arrayBuffer().then((b) => `data:${file.type || "application/octet-stream"};base64,${Buffer.from(b).toString("base64")}`);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("파일을 읽을 수 없습니다."));
+    reader.readAsDataURL(file);
+  });
 }

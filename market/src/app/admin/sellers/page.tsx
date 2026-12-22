@@ -4,6 +4,8 @@ import { Fragment, useState } from "react";
 import { Badge, Button, Card, Field, inputCls, Loading, Modal, PageHeader, errorText, useToast } from "@/components/ui";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
 import type { PenaltyType, Seller } from "@/lib/domain/types";
+import { DocChips } from "@/components/doc-review";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { addPenalty, NO_SHOW_RESTRICT_THRESHOLD, PENALTY_LABEL, today, WARNING_RESTRICT_THRESHOLD } from "@/lib/services";
 
@@ -14,6 +16,7 @@ export default function SellersPage() {
   const [target, setTarget] = useState<{ seller: Seller; type: PenaltyType } | null>(null);
   const [memo, setMemo] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const { hq } = useAdmin(db);
 
   if (!db) return <Loading />;
   const sellers = db.sellers
@@ -24,7 +27,7 @@ export default function SellersPage() {
     <div>
       <PageHeader
         title="셀러·패널티 관리"
-        desc={`노쇼 ${NO_SHOW_RESTRICT_THRESHOLD}회 또는 경고 ${WARNING_RESTRICT_THRESHOLD}회 누적 시 자동으로 90일 입점 제한됩니다.`}
+        desc={`노쇼 ${NO_SHOW_RESTRICT_THRESHOLD}회 또는 경고 ${WARNING_RESTRICT_THRESHOLD}회 누적 시 자동으로 90일 입점 제한됩니다.${hq ? "" : " 수동 제한·해제는 본사만 할 수 있습니다."}`}
       />
       <input className={`${inputCls} mb-4 sm:max-w-sm`} placeholder="상호·대표자·사업자번호 검색" value={q} onChange={(e) => setQ(e.target.value)} />
 
@@ -67,7 +70,7 @@ export default function SellersPage() {
                       <div className="flex justify-end gap-1">
                         <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "WARNING" })}>경고</Button>
                         <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "NO_SHOW" })}>노쇼</Button>
-                        {restricted ? (
+                        {!hq ? null : restricted ? (
                           <Button size="sm" variant="ghost" onClick={() => setTarget({ seller: s, type: "UNRESTRICT" })}>제한 해제</Button>
                         ) : (
                           <Button size="sm" variant="danger" onClick={() => setTarget({ seller: s, type: "RESTRICT" })}>제한</Button>
@@ -78,6 +81,9 @@ export default function SellersPage() {
                   {open === s.id && (
                     <tr className="bg-slate-50">
                       <td colSpan={7} className="px-4 py-2 text-xs text-slate-600">
+                        <div className="mb-2">
+                          <DocChips db={db} sellerId={s.id} />
+                        </div>
                         {s.penalty.history.length === 0
                           ? "패널티 이력 없음"
                           : s.penalty.history.map((h) => (

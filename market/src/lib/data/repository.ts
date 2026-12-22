@@ -8,8 +8,20 @@
  * - 규칙 위반은 DomainError(messages[])로 던집니다.
  */
 import type { ApplicationFormInput } from "../domain/rules";
+import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
-import type { Application, Booth, Database, MarketEvent, Notice, PenaltyType, Seller, WaitlistEntry } from "../domain/types";
+import type {
+  Application,
+  Booth,
+  Database,
+  DocStatus,
+  MarketEvent,
+  Notice,
+  PenaltyType,
+  Seller,
+  SellerDocument,
+  WaitlistEntry,
+} from "../domain/types";
 
 export interface SubmitApplicationInput {
   sellerId: string;
@@ -36,6 +48,12 @@ export interface Repository {
   /** 확정 안내문 확인 */
   ackGuide(applicationId: string, sellerId: string): Promise<void>;
   markNoticeRead(noticeId: string, sellerId: string): Promise<void>;
+  /** 관심 지역 저장 (지역 첫 단어 목록, 빈 배열이면 모든 지역) */
+  setInterestRegions(sellerId: string, regions: string[]): Promise<void>;
+  /** 서류 보관함에 파일 + 유효기간 등록 (운영자 확인 대기) */
+  uploadSellerDocument(input: DocUploadInput, file: Blob): Promise<SellerDocument>;
+  /** 서류 파일을 열 수 있는 URL (Supabase: 짧은 서명 URL). 샘플처럼 파일이 없으면 null */
+  openSellerDocument(doc: SellerDocument): Promise<string | null>;
 
   // 운영자: 신청 처리
   approveApplication(applicationId: string, adminMemo?: string): Promise<void>;
@@ -65,6 +83,9 @@ export interface Repository {
   // 운영자: 공지
   saveNotice(notice: Notice): Promise<void>;
   deleteNotice(noticeId: string): Promise<void>;
+
+  // 운영자: 서류 확인
+  reviewSellerDocument(docId: string, status: DocStatus, note: string): Promise<void>;
 
   // 운영자: 패널티
   addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string): Promise<Seller>;

@@ -4,14 +4,17 @@ import Link from "next/link";
 import { Badge, Card, Loading, PageHeader } from "@/components/ui";
 import { boothSummary, formatEventPeriod, quotaUsage } from "@/lib/domain/rules";
 import type { Database, MarketEvent } from "@/lib/domain/types";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
 
 export default function AdminDashboard() {
   const db = useDb();
+  const scope = useAdmin(db);
   if (!db) return <Loading />;
-  const events = [...db.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const pendingTotal = db.applications.filter((a) => a.status === "PENDING").length;
+  const events = [...scope.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const ids = new Set(events.map((e) => e.id));
+  const pendingTotal = db.applications.filter((a) => a.status === "PENDING" && ids.has(a.eventId)).length;
   const totals = events.reduce(
     (acc, e) => {
       const s = boothSummary(db, e.id).all;
@@ -31,8 +34,8 @@ export default function AdminDashboard() {
   return (
     <div>
       <PageHeader
-        title="다지점 통합 관제"
-        desc="진행 중인 모든 지점 행사의 모집 현황을 비교합니다."
+        title={scope.hq ? "다지점 통합 관제" : `${scope.admin?.regions.join("·")} 지역 관제`}
+        desc={scope.hq ? "진행 중인 모든 지점 행사의 모집 현황을 비교합니다." : `${scope.label}님이 담당하는 지역 행사의 모집 현황입니다.`}
         actions={
           <Link href="/admin/events/new" className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             + 새 행사 등록

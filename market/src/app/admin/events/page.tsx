@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Badge, Card, Loading, PageHeader } from "@/components/ui";
 import { boothSummary, formatEventPeriod, soldOutCategories } from "@/lib/domain/rules";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
 
@@ -10,8 +11,9 @@ const STATUS = { OPEN: ["모집중", "green"], CLOSED: ["모집 마감", "slate"
 
 export default function AdminEventsPage() {
   const db = useDb();
+  const scope = useAdmin(db);
   if (!db) return <Loading />;
-  const events = [...db.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const events = [...scope.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
   return (
     <div>
       <PageHeader

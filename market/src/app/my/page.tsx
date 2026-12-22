@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DocAlertBanner, InterestRegionsCard } from "@/components/interest-regions";
 import { Badge, Button, Card, Empty, Loading, PageHeader, StatusBadge, errorText, useToast } from "@/components/ui";
 import { formatEventPeriod, getBooth, getCategory, getEvent, isRestricted } from "@/lib/domain/rules";
 import { useDb } from "@/lib/hooks/use-db";
@@ -46,6 +47,11 @@ export default function MyPage() {
         title="내 신청 현황"
         desc={`${seller.businessName} · ${seller.ownerName} 대표 · 사업자 ${seller.businessNumber}`}
       />
+
+      <div className="mb-5">
+        <DocAlertBanner db={db} sellerId={seller.id} />
+      </div>
+      <InterestRegionsCard db={db} seller={seller} />
 
       {/* 패널티 안내 */}
       <Card className={`mb-5 ${restricted ? "border-rose-300 bg-rose-50" : p.warningCount || p.noShowCount ? "border-amber-300 bg-amber-50" : ""}`}>

@@ -22,10 +22,12 @@ import {
   validateForm,
   ZONE_LABEL,
 } from "@/lib/domain/rules";
+import { docsOnFile } from "@/lib/domain/docs";
 import { categoryName, checkJoinWaitlist, noticesForEvent, waitlistStatus } from "@/lib/domain/ops";
 import type { Booth, Database, DocumentChecks, MarketEvent, Seller } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
+import { routes } from "@/lib/routes";
 import { joinWaitlist, leaveWaitlist, submitApplication, today } from "@/lib/services";
 
 const EMPTY_DOCS: DocumentChecks = { businessLicense: false, healthCert: false, insurance: false, vehicleReg: false };
@@ -56,7 +58,8 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
   const [businessName, setBusinessName] = useState(seller.businessName);
   const [menus, setMenus] = useState<string[]>(["", "", ""]);
   const [vehicleMemo, setVehicleMemo] = useState(seller.vehicleNo ? `차량번호 ${seller.vehicleNo}` : "");
-  const [docs, setDocs] = useState<DocumentChecks>(EMPTY_DOCS);
+  // 서류 보관함에 있는(만료·반려 제외) 서류는 자동으로 체크
+  const [docs, setDocs] = useState<DocumentChecks>(() => ({ ...EMPTY_DOCS, ...docsOnFile(db, seller.id, today()) }));
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const usage = useMemo(() => quotaUsage(db, event), [db, event]);
@@ -295,6 +298,11 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
               {blocked ? (
                 <div className="mt-3">
                   <ErrorList errors={eventLevel.map((v) => v.message)} />
+                  {eventLevel.some((v) => v.code === "DOC_EXPIRED") && (
+                    <Link href={routes.myDocs} className="mt-2 inline-block text-sm font-semibold text-orange-700 underline">
+                      📎 내 서류에서 새 서류 올리기
+                    </Link>
+                  )}
                   {eventLevel.some((v) => v.code === "CATEGORY_SOLD_OUT") && (
                     <>
                       {canWait && (
@@ -368,6 +376,9 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
                   </Field>
                   <fieldset>
                     <legend className="mb-1 text-sm font-semibold text-slate-700">기본 서류 확인</legend>
+                    <p className="mb-1.5 text-xs text-slate-500">
+                      <Link href={routes.myDocs} className="font-semibold text-orange-700 underline">내 서류</Link>에 올려 둔 서류는 자동으로 체크됩니다.
+                    </p>
                     <div className="space-y-1.5">
                       {(Object.keys(DOC_LABEL) as (keyof DocumentChecks)[]).map((k) => {
                         const req = required.includes(k);
