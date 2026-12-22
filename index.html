@@ -1246,6 +1246,7 @@ tbody tr:hover td{background:var(--soft)}
 .whychips span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
 .whychips input:checked+span{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
 .whychips input:focus-visible+span{outline:2px solid var(--gold-ink);outline-offset:2px}
+.brokerbox{border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px}.brokerbox b{color:var(--gold-ink)}.brokerbox p{margin:0}
 </style>
 
 <header class="top">
@@ -1275,7 +1276,7 @@ tbody tr:hover td{background:var(--soft)}
 <footer>
   <div class="wrap">
   <div class="corp">
-    <div><b>호상(護喪)</b><p style="margin-top:6px">호상은 통신판매중개자로서 장례 서비스의 당사자가 아니며, 확정 견적서와 다른 청구가 확인되면 운영 정책에 따라 보상을 지원합니다.</p></div>
+    <div><b>호상(護喪)</b><p style="margin-top:6px">호상은 고객과 상조회사를 연결하는 통신판매중개 플랫폼이며, 장례 서비스 계약의 당사자가 아닙니다. 장례 서비스의 이행·품질·추가 비용·정산 등 계약에 관한 책임은 계약한 상조회사와 고객에게 있습니다. 호상은 장례식장 견적을 하지 않습니다.</p></div>
     <div><b>회사 정보</b><ul><li>상호 (주)호상 · 대표 OOO</li><li>사업자등록번호 000-00-00000</li><li>통신판매중개업 신고 제0000-서울OO-0000호</li><li>서울특별시 OO구 OO로 00</li></ul></div>
     <div><b>고객센터 (24시간)</b><ul><li class="num">1600-0000</li><li><a href="#terms">이용약관</a> · <a href="#privacy">개인정보 처리방침</a></li><li><a href="#after">장례 후 할 일 안내</a></li><li><a href="#policy">파트너 운영정책 · 검증 기준</a></li><li><a href="#plogin">파트너 로그인</a> · <a href="#alogin">운영자 로그인</a></li></ul></div>
   </div>
@@ -1332,19 +1333,6 @@ const STAFF={
  family:{days:1,rows:[[1,0,1],[1,0,2],[1,0,3],[1,1,4]]},
  general:{days:2,rows:[[1,0,2],[1,0,2],[1,1,4],[2,1,6]]},
 };
-// 장례식장 비용 예시 (만원) — 실제 서비스에서는 e하늘 장사정보시스템 공시 가격으로 계산
-const HALL={서울:{room:[35,45,75,120],ice:8,meal:1.6,crem:12},경기:{room:[30,38,62,100],ice:7,meal:1.5,crem:10},인천:{room:[28,36,58,95],ice:7,meal:1.5,crem:10},부산:{room:[28,36,60,98],ice:7,meal:1.5,crem:10},대구:{room:[26,34,56,92],ice:7,meal:1.4,crem:9},광주:{room:[24,32,52,86],ice:6,meal:1.4,crem:9},대전:{room:[25,33,54,88],ice:6,meal:1.4,crem:9},울산:{room:[26,34,56,92],ice:7,meal:1.4,crem:9},세종:{room:[25,33,54,88],ice:6,meal:1.4,crem:9},강원:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},충북:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},충남:{room:[22,30,50,82],ice:6,meal:1.3,crem:8},전북:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},전남:{room:[20,28,46,78],ice:6,meal:1.3,crem:8},경북:{room:[22,30,48,80],ice:6,meal:1.3,crem:8},경남:{room:[24,32,52,86],ice:6,meal:1.4,crem:9}};
-const GUESTN=[15,40,100,200], ROOMSZ=['소형','소형','중형','대형'];
-function hallCost(r){
-  const H=HALL[r.sido]||HALL['서울'], gi=GI.indexOf(r.guests), L=[];
-  const rd={general:2,family:1,oneday:1,nobinso:0,home:0}[r.type]??1, ic={general:3,family:2,oneday:1,nobinso:1,home:0}[r.type]??1;
-  if(rd&&r.place!=='home') L.push([`빈소 사용료 (${ROOMSZ[gi]}, ${rd}일)`,H.room[gi]*rd]);
-  if(ic&&r.place!=='home') L.push([`안치실 이용료 (${ic}일)`,H.ice*ic]);
-  if(rd) L.push([`접객 식음료 (약 ${GUESTN[gi]+(r.more?40:0)}명)`,Math.round((GUESTN[gi]+(r.more?40:0))*H.meal)]);
-  if(r.burial!=='grave') L.push(['화장장 이용료 (관내 기준)',H.crem]);
-  const t=L.reduce((a,x)=>a+x[1],0);
-  return {lines:L,total:t,lo:Math.round(t*0.85),hi:Math.round(t*1.2)};
-}
 function comp(r){
   const [dir,assist,h0]=STAFF[r.type].rows[GI.indexOf(r.guests)];
   const helpers=h0+(r.more&&r.type!=='nobinso'?2:0);
@@ -1794,13 +1782,11 @@ function updateFloor(){
     <div class="v num">${man(fl.lo)} ~ ${man(fl.hi)}</div>
     <p class="small mute num">평균 ${man(fl.avg)} · 가장 낮은 금액 ${man(fl.min)}부터 요청할 수 있어요</p>
     <div class="meter" aria-hidden="true"><span style="left:${pos(fl.lo)}%;width:${Math.max(1,pos(fl.hi)-pos(fl.lo))}%"></span>${b?`<i style="left:${pos(b)}%"></i>`:''}</div>`;
-  const hc=hallCost(draft);
-  $('#totalBox').innerHTML=`<span class="label">장례식장 포함 총비용 (예상)</span>
-    <div class="v num" style="font-family:var(--display);font-size:22px;font-weight:700;margin-top:4px">${man(fl.lo+hc.lo)} ~ ${man(fl.hi+hc.hi)}</div>
-    <div class="brk num" style="margin-top:8px"><span>상조 서비스 (검증 파트너 단가)</span><span>${man(fl.lo)} ~ ${man(fl.hi)}</span>
-      ${hc.lines.map(x=>`<span class="mute">${x[0]}</span><span>${man(x[1])}</span>`).join('')}
-      ${hc.lines.length?`<span><b>장례식장 등 소계</b></span><span><b>${man(hc.lo)} ~ ${man(hc.hi)}</b></span>`:'<span class="mute">장례식장 비용</span><span>없음</span>'}</div>
-    <p class="small mute" style="margin-top:8px">${draft.sido} 지역 평균 기준 예시예요. 장지 사용료는 별도입니다.</p>`;
+  $('#totalBox').innerHTML=`<span class="label">견적에 들어가는 것 · 들어가지 않는 것</span>
+    <div class="brk num" style="margin-top:8px"><span>상조 서비스 (의전·인력·용품·차량)</span><span>${man(fl.lo)} ~ ${man(fl.hi)}</span>
+      <span class="mute">장례식장 비용 (빈소·안치실·식음료)</span><span class="mute">견적 제외</span>
+      <span class="mute">화장장·장지 사용료</span><span class="mute">견적 제외</span></div>
+    <p class="small mute" style="margin-top:8px">장례식장 비용(빈소·안치실·접객 식음료)과 화장장·장지 사용료는 상조 견적에 들어가지 않아요. 고객이 장례식장·시설에 직접 결제합니다.</p>`;
   const msg=$('#budgetMsg'), btn=$('#submitReq');
   if(!b){msg.className='small mute';msg.textContent=`${man(fl.min)} 이상 입력할 수 있어요.`;btn.disabled=true}
   else if(b<fl.min){msg.className='err';msg.textContent=`이 조건은 검증 파트너 단가 기준 최소 ${man(fl.min)}부터 요청할 수 있어요. 금액을 올리거나 원하는 수준, 차량, 추가 서비스를 조정해 주세요.`;btn.disabled=true}
@@ -2137,8 +2123,7 @@ function cmpTable(r,mode){
     ${keys.map(k=>`<tr><td>${k}</td>${os.map(o=>cell(o,k)).join('')}</tr>`).join('')}
     ${os.some(o=>o.adj)?`<tr><td>업체 조정</td>${os.map(o=>`<td class="r">${o.adj?`${o.adj>0?'+':''}${man(o.adj)}`:'-'}</td>`).join('')}</tr>`:''}
     <tr class="sum"><td><b>합계 (발인 후 결제)</b></td>${os.map(o=>`<td class="r"${o.price===low?' style="color:var(--seal)"':''}><b>${man(o.price)}</b>${o.price===low?'<br><span class="small">가장 낮음</span>':''}</td>`).join('')}</tr>
-    ${(()=>{const hc=hallCost(r);return hc.lines.length?`<tr><td>장례식장 등 별도 비용 (예상)<br><span class="small mute">빈소·안치·식음료·화장장, 모든 업체 같음</span></td>${os.map(()=>`<td class="r">${man(hc.lo)} ~ ${man(hc.hi)}</td>`).join('')}</tr>
-    <tr class="sum"><td><b>총 예상 비용</b></td>${os.map(o=>`<td class="r"><b>${man(o.price+hc.lo)} ~ ${man(o.price+hc.hi)}</b></td>`).join('')}</tr>`:''})()}
+    <tr><td>장례식장·화장장 비용</td>${os.map(()=>`<td class="r small mute">견적 제외 (직접 결제)</td>`).join('')}</tr>
     <tr><td>인원 조정</td>${os.map(o=>`<td class="r small">${o.staffNote?esc(o.staffNote):'권장 구성 그대로'}</td>`).join('')}</tr>
     <tr><td>상태</td>${os.map(o=>`<td class="r small">${o.status==='matched'?'<span class="chip">매칭 확정</span>':o.stale?'<span class="chip w">재견적 대기</span>':r.status==='open'?'제안 중':'-'}</td>`).join('')}</tr>
     <tr><td>가족 추천</td>${os.map(o=>{const vs=v[o.id]||[];return `<td class="r small">${vs.length?`<b>${vs.length}명</b><br><span class="mute">${vs.map(esc).join(', ')}</span>`:'-'}</td>`}).join('')}</tr>
@@ -2203,7 +2188,7 @@ function vMy(){
     <div class="panel" style="display:grid;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${timingChip(r)} <b>${r.sido} ${r.gu}</b></span><span class="price num" style="font-family:var(--display);font-weight:700;font-size:20px">${r.budgetTBD?'금액 상담 후 결정':man(r.budget)+' 희망'}</span></div>
       <div class="conds" style="display:flex;flex-wrap:wrap;gap:4px">${condChips(r)}</div>${r.memo?`<p class="small mute">${esc(r.memo)}</p>`:''}
       ${r.ref&&instOf(r.ref)?`<p class="small"><span class="chip">소개 기관</span> ${instOf(r.ref).name}</p>`:''}
-      ${(()=>{const hc=hallCost(r), m=r.offers.find(o=>o.status==='matched'), base=m?{lo:m.price+xsum(m),hi:m.price+xsum(m)}:floorOf(r);return `<p class="small num">장례식장 포함 총 예상 <b>${man(base.lo+hc.lo)} ~ ${man(base.hi+hc.hi)}</b> <span class="mute">(${m?'확정 견적':'상조 예상'} + 장례식장 등 ${man(hc.lo)} ~ ${man(hc.hi)})</span></p>`})()}</div>
+      <p class="small mute">장례식장 비용(빈소·안치실·접객 식음료)과 화장장·장지 사용료는 상조 견적에 들어가지 않아요. 고객이 장례식장·시설에 직접 결제합니다.</p></div>
     ${matched&&r.stage>=3?`<div class="panel">${photoBlock(matched)}</div>`:''}
     ${matched&&r.stage>=3?`<div class="panel">${extraBlock(matched)}</div>`:''}
     ${matched&&r.stage>=4?`<div class="panel">${settleBlock(matched)}</div>`:''}
@@ -2382,8 +2367,8 @@ function confirmMatch(o){
   m.innerHTML=`<div class="box"><h2>매칭을 확정할까요?</h2>
     <p class="small mute">매칭을 확정하면 아래 업체와 장례 서비스 계약이 맺어집니다. 계약 전에 업체 정보를 확인해 주세요.</p>
     <dl class="contract num" style="background:var(--sunk);border-radius:10px;padding:12px 14px"><dt>상호</dt><dd><b>${c.name}</b> ${seal(c)}</dd><dt>대표자</dt><dd>${c.ceo}</dd><dt>사업자번호</dt><dd>${c.biz}</dd><dt>주소</dt><dd>${c.addr}</dd><dt>대표번호</dt><dd>${c.tel}</dd><dt>금액</dt><dd><b>${man(o.price)}</b> (발인 후 결제)</dd></dl>
-    <p class="small broker">호상은 통신판매중개자로서 장례 서비스 계약의 당사자가 아니에요. 계약 이행 책임은 위 업체에 있고, 호상은 분쟁 조정을 돕고 운영정책에 따라 보상을 지원해요.</p>
-    <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>채팅으로 협의한 조건이 확정 견적서가 됩니다.</li><li>견적서에 없는 비용은 고객이 승인해야만 청구됩니다.</li><li>장례 후 만족도 조사 전화를 드립니다.</li><li>이 창에서 처음 공개된 업체 정보로 사이트 밖에서 따로 계약하면 추가금 보상, 해피콜 관리를 받을 수 없습니다.</li></ul>
+    <div class="brokerbox"><b>꼭 확인해 주세요</b><p class="small">호상은 통신판매중개자(중개 플랫폼)예요. 장례 서비스 계약은 고객님과 상조회사(<b>${c.name}</b>)가 직접 맺고, 서비스 이행·품질·추가 비용·정산에 관한 책임은 계약 당사자에게 있어요. 호상은 기록(확정 견적서·채팅·추가 비용 승인)을 바탕으로 원만한 해결을 돕지만, 손해를 대신 보상하지는 않아요.</p><p class="small mute">장례식장 비용(빈소·안치실·식음료)과 화장장·장지 사용료는 이 견적에 없어요.</p><label class="check"><input type="checkbox" id="brAgree"> <span>호상이 계약 당사자가 아니라는 점을 확인했어요. (필수)</span></label></div>
+    <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>채팅으로 협의한 조건이 확정 견적서가 됩니다.</li><li>견적서에 없는 비용은 고객이 승인해야만 청구됩니다.</li><li>장례 후 만족도 조사 전화를 드립니다.</li><li>이 창에서 처음 공개된 업체 정보로 사이트 밖에서 따로 계약하면 확정 견적서·추가 비용 승인 기록과 해피콜 관리를 받을 수 없습니다.</li></ul>
     <div class="tpbox"><b class="small">개인정보 제3자 제공 동의 (필수)</b>
       <dl class="small tpdl"><dt>받는 곳</dt><dd>${c.name}</dd><dt>제공 항목</dt><dd>이름, 휴대폰 번호, 장례 장소, 요청 내용${r.religion!=='none'?', 종교(민감정보)':''}</dd><dt>이용 목적</dt><dd>장례 서비스 계약 체결과 이행, 정산</dd><dt>보유 기간</dt><dd>장례를 마친 뒤 5년 (전자상거래법상 계약 기록 보관), 이후 파기</dd></dl>
       <p class="small mute">동의하지 않을 수 있지만, 그러면 매칭을 확정할 수 없어요.</p>
@@ -2583,7 +2568,7 @@ function vJoin(){
     <fieldset class="fs"><legend>준비 서류</legend><div class="opts">
       <label><input type="checkbox" checked><span>사업자등록증</span></label><label><input type="checkbox" checked><span>장례지도사 자격증</span></label><label><input type="checkbox" checked><span>배상책임보험 증권</span></label><label><input type="checkbox"><span>최근 정산 내역 3건</span></label></div>
       <p class="small mute">서류는 담당자 연락 후 제출합니다. 검증은 보통 2주 안에 마칩니다.</p></fieldset>
-    <label class="check"><input type="checkbox" id="jAgree"> <span>[필수] 파트너 운영정책(하단 메뉴에서 전문 확인)과 현장 실사, 유족 레퍼런스 확인, 매칭 확정 전 직접 연락 금지와 단계별 제재 규정에 동의합니다.</span></label>
+    <label class="check"><input type="checkbox" id="jAgree"> <span>[필수] 호상은 중개 플랫폼으로 장례 서비스 계약의 당사자가 아니며, 고객과 맺은 계약의 이행·품질·정산 책임은 파트너에게 있다는 점, 파트너 운영정책(하단 메뉴에서 전문 확인)과 현장 실사, 유족 레퍼런스 확인, 매칭 확정 전 직접 연락 금지와 단계별 제재 규정에 동의합니다.</span></label>
     </section>
     <button class="btn block big" type="submit">입점신청서 제출</button></div></form>
     <aside class="side">
@@ -2718,7 +2703,8 @@ const DOCS={
  terms:{t:'이용약관',s:[
   ['제1조 목적','이 약관은 (주)호상(이하 "회사")가 운영하는 호상 서비스에서 이용자와 회사, 검증 파트너 사이의 권리와 의무, 이용 절차를 정합니다.'],
   ['제2조 용어',['"이용자"는 회원가입 후 장례 요청서를 올리는 고객을 말합니다.','"검증 파트너"는 회사가 서류 심사, 현장 실사, 대면 면접, 레퍼런스 확인을 거쳐 승인한 상조회사를 말합니다.','"요청서"는 이용자가 장례 조건과 희망 금액을 적어 올리는 문서를 말합니다.','"제안"은 검증 파트너가 요청서에 보내는 항목별 견적을 말합니다.','"확정 견적서"는 이용자가 매칭을 확정할 때 만들어지는 최종 견적과 계약 조건을 말합니다.']],
-  ['제3조 회사의 지위','회사는 이용자와 검증 파트너를 연결하는 통신판매중개자이며, 장례 서비스 계약의 당사자는 이용자와 매칭을 확정한 검증 파트너입니다. 회사는 매칭 확정 전에 해당 파트너의 상호, 대표자, 사업자등록번호, 주소, 연락처를 이용자에게 알립니다.'],
+  ['제3조 회사의 지위','회사는 이용자와 검증 파트너를 연결하는 통신판매중개자이며, 장례 서비스 계약의 당사자는 이용자와 매칭을 확정한 검증 파트너입니다. 회사는 매칭 확정 전에 해당 파트너의 상호, 대표자, 사업자등록번호, 주소, 연락처를 이용자에게 알립니다. 회사는 장례식장 비용(빈소·안치실·접객 식음료)과 화장장·장지 사용료를 견적하거나 중개하지 않으며, 이 비용은 이용자가 해당 시설에 직접 지급합니다.'],
+  ['제3조의2 책임의 범위','장례 서비스의 제공, 품질, 일정, 추가 비용, 정산과 그 밖에 이용자와 검증 파트너 사이의 계약에서 생긴 책임은 계약 당사자에게 있으며, 회사는 이를 보증하거나 대신 부담하지 않습니다. 다만 회사의 고의 또는 과실로 생긴 손해(사이트 오류, 개인정보 유출, 회사가 알린 판매자 정보의 오류 등)는 관계 법령에 따라 회사가 책임집니다.'],
   ['제4조 회원가입','만 14세 이상인 이용자는 카카오·네이버·구글 계정, 휴대폰 본인인증 또는 이메일로 가입할 수 있으며, 가입과 요청서 작성, 제안 받기는 무료입니다. 050 안심번호 연결을 위해 휴대폰 번호 인증이 필요합니다.'],
   ['제5조 요청서와 최소 금액','회사는 장례 형태와 조문객 수에 따른 표준 인력 기준과 검증 파트너 단가표로 예상 금액을 안내하고, 실제 제공이 어려운 금액의 요청은 받지 않습니다. 요청서는 시점에 따라 긴급 2시간, 임박 24시간, 사전 준비 7일 동안 제안을 받으며, 이용자는 한 번 연장할 수 있습니다.'],
   ['제6조 요청의 수정과 취소','이용자는 매칭 확정 전까지 요청서를 수정하거나 취소할 수 있습니다. 수정하면 기존 제안은 조건 변경 전 제안으로 표시되고, 검증 파트너가 바뀐 조건으로 다시 견적을 보내야 매칭을 확정할 수 있습니다. 매칭 확정 후의 취소와 환불은 확정 견적서와 해당 파트너의 취소 규정을 따릅니다.'],
@@ -2727,7 +2713,7 @@ const DOCS={
   ['제9조 해피콜과 리뷰',['회사는 장례 후 이용자에게 만족도 조사 전화를 드리며, 그 결과는 검증 파트너 순위에 반영됩니다.','리뷰는 매칭 확정과 정산을 마친 이용자만 쓸 수 있으며, 해당 검증 파트너와 회사에만 전달되어 서비스 개선과 순위 산정에 쓰입니다.','리뷰 글과 별점은 현재 다른 이용자에게 공개하지 않으며, 이용자 화면에는 해피콜 만족도, 견적 대비 정산 일치율, 매칭 건수 같은 집계 지표만 표시합니다.','검증 파트너는 자신이 받은 리뷰를 보고 답글을 남길 수 있습니다. 이용자의 이름과 연락처는 파트너에게 표시되지 않습니다.','회사는 욕설, 개인정보 노출, 허위 내용이 담긴 리뷰를 가릴 수 있습니다.','리뷰 공개 방식을 바꿀 경우 최소 30일 전에 공지하며, 공지 이전에 작성된 리뷰는 작성자의 동의 없이 공개하지 않습니다.']],
   ['제10조 금지 행위',['매칭 확정 전 사이트 밖에서 연락하거나 계약하도록 유도하는 행위','다른 사람의 정보로 가입하거나 허위 요청서를 올리는 행위','허위 리뷰를 쓰거나 대가를 받고 리뷰를 쓰는 행위']],
   ['제11조 매칭 확정과 판매자 정보','회사는 이용자가 매칭을 확정하기 전에 검증 파트너의 상호, 대표자, 주소, 사업자등록번호, 연락처를 보여 드리며, 이용자는 이를 확인한 뒤 개인정보 제3자 제공에 동의해야 매칭을 확정할 수 있습니다.'],
-  ['제12조 분쟁 처리','이용자는 고객센터(1600-0000, 24시간)로 불만과 분쟁을 접수할 수 있으며, 회사는 확정 견적서와 채팅, 추가 비용 승인 기록을 근거로 조정을 돕습니다.'],
+  ['제12조 분쟁 처리','이용자는 고객센터(1600-0000, 24시간)로 불만과 분쟁을 접수할 수 있으며, 회사는 확정 견적서와 채팅, 추가 비용 승인 기록을 제공하고 원만한 해결을 돕습니다. 당사자 사이에 해결되지 않으면 한국소비자원 또는 전자거래분쟁조정위원회에 조정을 신청할 수 있습니다.'],
   ['제13조 순위와 표시','검증 파트너 순위와 점수는 회사가 공개한 기준(해피콜, 리뷰, 정산 일치, 응답 속도)에 따른 자체 평가이며, 광고비나 수수료와 관계없이 산정합니다.'],
   ['부칙','이 약관은 서비스 정식 오픈일부터 시행합니다.']]},
  privacy:{t:'개인정보 처리방침',s:[
@@ -3488,7 +3474,7 @@ document.addEventListener('click',e=>{
   if(d.bf){boardFilter=d.bf;route();return}
   if(d.call){call050(allOffers().find(o=>o.id===+d.call));return}
   if(d.match){confirmMatch(allOffers().find(o=>o.id===+d.match));return}
-  if(d.domatch){if($('#tpAgree')&&!$('#tpAgree').checked){const er=$('#tpErr'); er.hidden=false; er.textContent='개인정보 제3자 제공에 동의해야 매칭을 확정할 수 있어요.'; return}
+  if(d.domatch){if($('#brAgree')&&!$('#brAgree').checked){const e=$('#tpErr');e.hidden=false;e.textContent='호상이 계약 당사자가 아니라는 안내를 확인하고 체크해 주세요.';$('#brAgree').focus();return}if($('#tpAgree')&&!$('#tpAgree').checked){const er=$('#tpErr'); er.hidden=false; er.textContent='개인정보 제3자 제공에 동의해야 매칭을 확정할 수 있어요.'; return}
     const o=allOffers().find(x=>x.id===+d.domatch), r=RIDX()[o.rid]; o.tpConsent=nowStr(); o.status='matched'; r.status='matched'; r.stage=2;
     r.lostWhy=[...document.querySelectorAll('#modal input[name="why"]:checked')].map(x=>x.value);
     r.offers.filter(x=>x!==o).forEach(x=>x.msgs.push({from:'sys',text:`고객이 다른 업체와 매칭을 확정했어요.${r.lostWhy.length?` 고객이 알려 준 이유: ${r.lostWhy.join(', ')}`:''} 다음 요청에 참고해 주세요.`}));
