@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LocalStorageRepository } from "../data/local-repository";
 import { createSeedDatabase } from "../data/seed";
-import { buildRecruitMessage, checkEligibility, getEvent, quotaUsage } from "../domain/rules";
+import { buildRecruitMessage, checkEligibility, getBooth, getEvent, quotaUsage } from "../domain/rules";
 import { defineRepositoryScenarios } from "./scenarios";
 
 const TODAY = "2026-12-16";
@@ -78,5 +78,40 @@ describe("공석 모집 안내", () => {
     expect(msg).toContain("F-03");
     expect(msg).toContain("닭꼬치/튀김");
     expect(msg).not.toContain("분식");
+  });
+});
+
+describe("샘플 데이터 정합성", () => {
+  const db = createSeedDatabase();
+  const active = db.applications.filter((a) => a.status === "PENDING" || a.status === "APPROVED");
+
+  it("같은 셀러가 같은 날 두 행사에 활성 신청을 갖지 않는다", () => {
+    for (const a of active) {
+      const ea = getEvent(db, a.eventId)!;
+      const clash = active.filter((b) => {
+        if (b.id === a.id || b.sellerId !== a.sellerId) return false;
+        const eb = getEvent(db, b.eventId)!;
+        return ea.startDate <= eb.endDate && eb.startDate <= ea.endDate;
+      });
+      expect(clash.map((b) => b.id), `${a.id}`).toEqual([]);
+    }
+  });
+
+  it("부스 구역·중복·쿼터가 규칙에 맞는다", () => {
+    const boothIds = new Set<string>();
+    for (const a of active) {
+      const booth = getBooth(db, a.boothId)!;
+      const cat = db.categories.find((c) => c.id === a.categoryId)!;
+      expect(booth, a.id).toBeDefined();
+      expect(booth.zone, a.id).toBe(cat.zone);
+      expect(booth.blocked, a.id).toBe(false);
+      expect(boothIds.has(a.boothId), a.id).toBe(false);
+      boothIds.add(a.boothId);
+    }
+    for (const ev of db.events) {
+      for (const q of quotaUsage(db, ev)) expect(q.used, `${ev.id} ${q.categoryId}`).toBeLessThanOrEqual(q.maxTeams);
+      for (const a of active.filter((x) => x.eventId === ev.id))
+        expect(ev.quotas.some((q) => q.categoryId === a.categoryId), a.id).toBe(true);
+    }
   });
 });

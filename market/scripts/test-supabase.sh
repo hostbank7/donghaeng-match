@@ -12,5 +12,6 @@ psql "$ADMIN_URL" -qX -v ON_ERROR_STOP=1 -c "drop database if exists ${DB_NAME} 
 psql "$TEST_URL" -qX -v ON_ERROR_STOP=1 \
   -c "set client_min_messages = error" \
   -f scripts/local-supabase-stub.sql \
-  -f supabase/migrations/20261216000001_init.sql
+  -f supabase/migrations/20261216000001_init.sql \
+  -f supabase/migrations/20261222000003_street_plan.sql
 TEST_DATABASE_URL="$TEST_URL" npx vitest run src/lib/__tests__/supabase.test.ts
