@@ -5,8 +5,11 @@ import { Badge, Button, Card, Empty, Loading, PageHeader, StatusBadge, errorText
 import { formatEventPeriod, getBooth, getCategory, getEvent, isRestricted } from "@/lib/domain/rules";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
+import { categoryName, myWaitlist } from "@/lib/domain/ops";
 import {
+  ackGuide,
   cancelMyApplication,
+  leaveWaitlist,
   NO_SHOW_RESTRICT_THRESHOLD,
   PENALTY_LABEL,
   today,
@@ -27,6 +30,15 @@ export default function MyPage() {
     .sort((a, b) => (getEvent(db, a.eventId)?.startDate ?? "").localeCompare(getEvent(db, b.eventId)?.startDate ?? ""));
   const restricted = isRestricted(seller, today());
   const p = seller.penalty;
+  const waits = myWaitlist(db, seller.id);
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
+    try {
+      await fn();
+      toast(ok);
+    } catch (err) {
+      toast(errorText(err), "error");
+    }
+  };
 
   return (
     <div>
@@ -60,6 +72,36 @@ export default function MyPage() {
           </ul>
         )}
       </Card>
+
+      {waits.length > 0 && (
+        <Card className="mb-5">
+          <h2 className="font-bold">대기 등록 ({waits.length})</h2>
+          <ul className="mt-2 divide-y divide-slate-100">
+            {waits.map((w) => {
+              const e = getEvent(db, w.entry.eventId);
+              return (
+                <li key={w.entry.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                  <Link href={routes.event(w.entry.eventId)} className="font-semibold hover:text-orange-700">
+                    {e?.name}
+                  </Link>
+                  <span className="text-slate-500">· {categoryName(db, w.entry.categoryId)}</span>
+                  {w.canApplyNow ? (
+                    <Badge tone="green">🔔 자리 났어요 — 지금 신청</Badge>
+                  ) : (
+                    <Badge tone="sky">{w.position}순위 / {w.total}명</Badge>
+                  )}
+                  <button
+                    className="ml-auto text-xs font-semibold text-slate-500 underline"
+                    onClick={() => confirm("대기 등록을 취소할까요?") && run(() => leaveWaitlist(w.entry.id, seller.id), "대기 등록을 취소했습니다.")}
+                  >
+                    대기 취소
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
 
       {apps.length === 0 ? (
         <Empty>
@@ -111,9 +153,32 @@ export default function MyPage() {
                   </div>
                 )}
                 {a.status === "APPROVED" && (
-                  <p className="mt-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
-                    🎉 입점 확정! {e?.feeNote ? `${e.feeNote}. ` : ""}행사 당일 시작 1시간 전까지 세팅을 마쳐 주세요. 무단 불참 시 노쇼로 기록됩니다.
-                  </p>
+                  <div className="mt-3 rounded-lg bg-indigo-50 px-3 py-2.5 text-sm text-indigo-900">
+                    <p className="font-semibold">
+                      🎉 입점 확정! {e?.feeNote ? `${e.feeNote}.` : ""}
+                      {a.attendance === "CHECKED_IN" && <Badge tone="green" className="ml-2">✔ 체크인 완료</Badge>}
+                      {a.attendance === "NO_SHOW" && <Badge tone="rose" className="ml-2">노쇼 처리됨</Badge>}
+                    </p>
+                    {e?.postponedFrom && (
+                      <p className="mt-1 font-semibold text-amber-800">📆 일정 변경: {formatEventPeriod(e)} (기존 {e.postponedFrom})</p>
+                    )}
+                    {e?.guide && (
+                      <div className="mt-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-slate-700">
+                        <p className="mb-1 text-xs font-bold text-indigo-700">행사 안내문</p>
+                        <p className="whitespace-pre-line text-sm leading-relaxed">{e.guide}</p>
+                      </div>
+                    )}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {a.guideAckAt ? (
+                        <span className="text-xs text-indigo-700">✔ 안내문 확인 완료 ({a.guideAckAt.slice(0, 10)})</span>
+                      ) : (
+                        <Button size="sm" onClick={() => run(() => ackGuide(a.id, seller.id), "안내문을 확인했습니다. 행사 당일 뵐게요!")}>
+                          안내문을 확인했어요
+                        </Button>
+                      )}
+                      <span className="text-xs text-indigo-700/80">무단 불참 시 노쇼로 기록됩니다.</span>
+                    </div>
+                  </div>
                 )}
                 {a.status === "REJECTED" && (
                   <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">

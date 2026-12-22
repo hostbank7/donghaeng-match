@@ -8,7 +8,8 @@ import pg from "pg";
 
 // PostgREST와 같은 표현으로: date는 문자열, timestamptz는 ISO 문자열, float8은 숫자
 pg.types.setTypeParser(1082, (v: string) => v);
-pg.types.setTypeParser(1184, (v: string) => new Date(v).toISOString());
+// PostgREST처럼 마이크로초까지 유지 (같은 밀리초에 쌓인 이력의 순서가 흔들리지 않도록)
+pg.types.setTypeParser(1184, (v: string) => v.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
 pg.types.setTypeParser(701, (v: string) => Number(v));
 
 type Result<T> = { data: T | null; error: { message: string; code?: string } | null };
@@ -77,8 +78,10 @@ export function createPgSupabaseShim(pool: pg.Pool, claims: Record<string, unkno
     const sql = `select * from public.${ident(fn)}(${names.map((n, i) => `${ident(n)} => $${i + 1}`).join(", ")})`;
     try {
       const r = await asAnon((c) => c.query(sql, values));
-      const voidResult = r.fields.length === 1 && r.fields[0].name === fn;
-      return { data: voidResult ? null : r.rows[0] ?? null, error: null };
+      // 스칼라 반환(int, text[] 등)은 값 그대로, void(oid 2278)는 null — PostgREST와 같게
+      const scalar = r.fields.length === 1 && r.fields[0].name === fn;
+      if (scalar) return { data: r.fields[0].dataTypeID === 2278 ? null : (r.rows[0]?.[fn] ?? null), error: null };
+      return { data: r.rows[0] ?? null, error: null };
     } catch (e) {
       return { data: null, error: toError(e) };
     }

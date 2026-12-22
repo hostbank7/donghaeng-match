@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 2,
+  "version": 3,
   "categories": [
     {
       "id": "c-bunsik",
@@ -111,7 +111,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "푸드트럭 5만원 · 일반부스 3만원 (현장 계좌이체, 확정 후 안내)",
-      "createdAt": "2026-11-20T09:00:00.000Z"
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "guide": "▶ 입차: 14:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 월미도 문화의거리 해안산책로 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 22:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e2",
@@ -165,7 +166,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "푸드트럭 8만원(2일) · 일반부스 5만원(2일)",
-      "createdAt": "2026-11-25T09:00:00.000Z"
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "guide": "▶ 입차: 11:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 송도 센트럴파크 잔디광장 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 20:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e3",
@@ -219,7 +221,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "일반부스 2만원 · 푸드트럭 4만원",
-      "createdAt": "2026-12-01T09:00:00.000Z"
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "guide": "▶ 입차: 09:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 일산호수공원 주차장 구역 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 17:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e4",
@@ -269,7 +272,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "푸드트럭 7만원 · 일반부스 4만원",
-      "createdAt": "2026-12-02T09:00:00.000Z"
+      "createdAt": "2026-12-02T09:00:00.000Z",
+      "guide": "▶ 입차: 10:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 서울숲 가족마당 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 18:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e5",
@@ -319,7 +323,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "일반부스 4만원 · 푸드트럭 6만원",
-      "createdAt": "2026-12-03T09:00:00.000Z"
+      "createdAt": "2026-12-03T09:00:00.000Z",
+      "guide": "▶ 입차: 12:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 경의선숲길 연남동 구간 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 20:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e6",
@@ -373,7 +378,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "푸드트럭 7만원 · 일반부스 4만원",
-      "createdAt": "2026-12-05T09:00:00.000Z"
+      "createdAt": "2026-12-05T09:00:00.000Z",
+      "guide": "▶ 입차: 10:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 올림픽공원 평화의광장 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 19:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e7",
@@ -427,7 +433,8 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "푸드트럭 9만원(2일) · 일반부스 6만원(2일)",
-      "createdAt": "2026-12-08T09:00:00.000Z"
+      "createdAt": "2026-12-08T09:00:00.000Z",
+      "guide": "▶ 입차: 10:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 광교호수공원 호숫가 산책로 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 18:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     },
     {
       "id": "e8",
@@ -477,7 +484,51 @@ select public.reset_demo_data($seed${
         }
       ],
       "feeNote": "일반부스 3만원 · 푸드트럭 5만원",
-      "createdAt": "2026-12-10T09:00:00.000Z"
+      "createdAt": "2026-12-10T09:00:00.000Z",
+      "guide": "▶ 입차: 09:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 율동공원 잔디광장 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 16:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
+    },
+    {
+      "id": "e9",
+      "name": "부평 문화의거리 연말 장터",
+      "region": "인천 부평구",
+      "venue": "부평 문화의거리 보행로",
+      "address": "인천 부평구 부평문화로 일대",
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-16",
+      "startTime": "14:00",
+      "endTime": "21:00",
+      "applyDeadline": "2026-12-11",
+      "description": "오늘 진행 중인 행사입니다. 운영 화면에서 체크인과 노쇼 처리를 시연할 수 있어요.",
+      "status": "CLOSED",
+      "floorPlan": {
+        "sample": "street"
+      },
+      "quotaCountMode": "OCCUPIED",
+      "quotas": [
+        {
+          "categoryId": "c-bunsik",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-coffee",
+          "maxTeams": 1
+        },
+        {
+          "categoryId": "c-craft",
+          "maxTeams": 4
+        },
+        {
+          "categoryId": "c-fashion",
+          "maxTeams": 2
+        },
+        {
+          "categoryId": "c-farm",
+          "maxTeams": 2
+        }
+      ],
+      "feeNote": "일반부스 3만원 · 푸드트럭 5만원",
+      "createdAt": "2026-11-15T09:00:00.000Z",
+      "guide": "▶ 입차: 13:00까지 (늦으면 차량 진입이 막힐 수 있어요)\n▶ 장소: 부평 문화의거리 보행로 — 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본\n▶ 철수: 21:00 종료 후 30분 안에 완료\n▶ 당일 문의: 현장 매니저 010-0000-0000"
     }
   ],
   "booths": [
@@ -2164,6 +2215,215 @@ select public.reset_demo_data($seed${
       "vehicleAccess": false,
       "blocked": true,
       "memo": "산책로 동선 확보"
+    },
+    {
+      "id": "e9-G1",
+      "eventId": "e9",
+      "number": "G-01",
+      "zone": "GENERAL",
+      "x": 4,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G2",
+      "eventId": "e9",
+      "number": "G-02",
+      "zone": "GENERAL",
+      "x": 16,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G3",
+      "eventId": "e9",
+      "number": "G-03",
+      "zone": "GENERAL",
+      "x": 28,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G4",
+      "eventId": "e9",
+      "number": "G-04",
+      "zone": "GENERAL",
+      "x": 40,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G5",
+      "eventId": "e9",
+      "number": "G-05",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G6",
+      "eventId": "e9",
+      "number": "G-06",
+      "zone": "GENERAL",
+      "x": 64,
+      "y": 22,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G7",
+      "eventId": "e9",
+      "number": "G-07",
+      "zone": "GENERAL",
+      "x": 4,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G8",
+      "eventId": "e9",
+      "number": "G-08",
+      "zone": "GENERAL",
+      "x": 16,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G9",
+      "eventId": "e9",
+      "number": "G-09",
+      "zone": "GENERAL",
+      "x": 28,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G10",
+      "eventId": "e9",
+      "number": "G-10",
+      "zone": "GENERAL",
+      "x": 40,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G11",
+      "eventId": "e9",
+      "number": "G-11",
+      "zone": "GENERAL",
+      "x": 52,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-G12",
+      "eventId": "e9",
+      "number": "G-12",
+      "zone": "GENERAL",
+      "x": 64,
+      "y": 66,
+      "w": 9,
+      "h": 12,
+      "hasPower": false,
+      "vehicleAccess": false,
+      "blocked": false
+    },
+    {
+      "id": "e9-F1",
+      "eventId": "e9",
+      "number": "F-01",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 12,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false,
+      "memo": "부평역 방향 진입"
+    },
+    {
+      "id": "e9-F2",
+      "eventId": "e9",
+      "number": "F-02",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 32,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e9-F3",
+      "eventId": "e9",
+      "number": "F-03",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 52,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
+    },
+    {
+      "id": "e9-F4",
+      "eventId": "e9",
+      "number": "F-04",
+      "zone": "FOOD_TRUCK",
+      "x": 81,
+      "y": 72,
+      "w": 16,
+      "h": 14,
+      "hasPower": true,
+      "vehicleAccess": true,
+      "blocked": false
     }
   ],
   "applications": [
@@ -2188,7 +2448,8 @@ select public.reset_demo_data($seed${
       },
       "status": "APPROVED",
       "createdAt": "2026-12-02T09:00:00.000Z",
-      "decidedAt": "2026-12-02T15:00:00.000Z"
+      "decidedAt": "2026-12-02T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T11:00:00.000Z"
     },
     {
       "id": "a2",
@@ -2255,7 +2516,8 @@ select public.reset_demo_data($seed${
       },
       "status": "APPROVED",
       "createdAt": "2026-12-04T09:00:00.000Z",
-      "decidedAt": "2026-12-04T15:00:00.000Z"
+      "decidedAt": "2026-12-04T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T11:00:00.000Z"
     },
     {
       "id": "a5",
@@ -2365,7 +2627,8 @@ select public.reset_demo_data($seed${
       },
       "status": "APPROVED",
       "createdAt": "2026-12-05T09:00:00.000Z",
-      "decidedAt": "2026-12-05T15:00:00.000Z"
+      "decidedAt": "2026-12-05T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T11:00:00.000Z"
     },
     {
       "id": "a10",
@@ -2452,7 +2715,8 @@ select public.reset_demo_data($seed${
       },
       "status": "APPROVED",
       "createdAt": "2026-12-07T09:00:00.000Z",
-      "decidedAt": "2026-12-07T15:00:00.000Z"
+      "decidedAt": "2026-12-07T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T11:00:00.000Z"
     },
     {
       "id": "a14",
@@ -2540,7 +2804,8 @@ select public.reset_demo_data($seed${
       },
       "status": "APPROVED",
       "createdAt": "2026-12-06T09:00:00.000Z",
-      "decidedAt": "2026-12-06T15:00:00.000Z"
+      "decidedAt": "2026-12-06T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T11:00:00.000Z"
     },
     {
       "id": "a18",
@@ -2563,7 +2828,8 @@ select public.reset_demo_data($seed${
       },
       "status": "APPROVED",
       "createdAt": "2026-12-07T09:00:00.000Z",
-      "decidedAt": "2026-12-07T15:00:00.000Z"
+      "decidedAt": "2026-12-07T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T11:00:00.000Z"
     },
     {
       "id": "a19",
@@ -2997,6 +3263,122 @@ select public.reset_demo_data($seed${
       },
       "status": "PENDING",
       "createdAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "a39",
+      "eventId": "e9",
+      "boothId": "e9-F1",
+      "sellerId": "s1",
+      "categoryId": "c-bunsik",
+      "businessName": "민준이네 떡볶이",
+      "menus": [
+        "국물떡볶이",
+        "어묵"
+      ],
+      "vehicleMemo": "12가 3456 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "decidedAt": "2026-11-28T15:00:00.000Z",
+      "guideAckAt": "2026-12-12T10:00:00.000Z",
+      "attendance": "CHECKED_IN",
+      "checkedInAt": "2026-12-16T12:40:00.000Z"
+    },
+    {
+      "id": "a40",
+      "eventId": "e9",
+      "boothId": "e9-F2",
+      "sellerId": "s9",
+      "categoryId": "c-coffee",
+      "businessName": "세진 레모네이드",
+      "menus": [
+        "레모네이드",
+        "핫초코"
+      ],
+      "vehicleMemo": "22사 3344 / 1톤 트럭, 전기 필요",
+      "docs": {
+        "businessLicense": true,
+        "healthCert": true,
+        "insurance": true,
+        "vehicleReg": true
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "decidedAt": "2026-11-29T15:00:00.000Z"
+    },
+    {
+      "id": "a41",
+      "eventId": "e9",
+      "boothId": "e9-G1",
+      "sellerId": "s4",
+      "categoryId": "c-craft",
+      "businessName": "유나공방",
+      "menus": [
+        "라탄 소품",
+        "키링"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "decidedAt": "2026-11-29T15:00:00.000Z",
+      "guideAckAt": "2026-12-13T10:00:00.000Z",
+      "attendance": "CHECKED_IN",
+      "checkedInAt": "2026-12-16T12:55:00.000Z"
+    },
+    {
+      "id": "a42",
+      "eventId": "e9",
+      "boothId": "e9-G2",
+      "sellerId": "s11",
+      "categoryId": "c-fashion",
+      "businessName": "바다빛 액세서리",
+      "menus": [
+        "은반지",
+        "헤어핀"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "decidedAt": "2026-11-30T15:00:00.000Z",
+      "guideAckAt": "2026-12-14T10:00:00.000Z"
+    },
+    {
+      "id": "a43",
+      "eventId": "e9",
+      "boothId": "e9-G3",
+      "sellerId": "s15",
+      "categoryId": "c-farm",
+      "businessName": "햇살농장",
+      "menus": [
+        "유기농 사과",
+        "쌀 조청"
+      ],
+      "docs": {
+        "businessLicense": true,
+        "healthCert": false,
+        "insurance": true,
+        "vehicleReg": false
+      },
+      "status": "APPROVED",
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "decidedAt": "2026-11-30T15:00:00.000Z",
+      "attendance": "CHECKED_IN",
+      "checkedInAt": "2026-12-16T13:05:00.000Z"
     }
   ],
   "sellers": [
@@ -3374,6 +3756,137 @@ select public.reset_demo_data($seed${
       },
       "createdAt": "2026-10-01T00:00:00.000Z",
       "vehicleNo": "12타 3344"
+    }
+  ],
+  "waitlist": [
+    {
+      "id": "w1",
+      "eventId": "e1",
+      "categoryId": "c-bunsik",
+      "sellerId": "s6",
+      "createdAt": "2026-12-10T10:00:00.000Z"
+    },
+    {
+      "id": "w2",
+      "eventId": "e4",
+      "categoryId": "c-coffee",
+      "sellerId": "s9",
+      "createdAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "w3",
+      "eventId": "e4",
+      "categoryId": "c-meal",
+      "sellerId": "s3",
+      "createdAt": "2026-12-15T11:00:00.000Z"
+    }
+  ],
+  "notices": [
+    {
+      "id": "n1",
+      "title": "마켓메이트 이용 안내 — 1인 1일 1행사",
+      "body": "같은 날짜에는 한 행사에만 신청할 수 있어요 (사업자번호 기준).\n\n- 업종 정원이 차면 자동 마감되며, 마감 업종은 '대기 등록'을 해 두면 자리가 났을 때 순번대로 알려 드려요.\n- 입점이 확정되면 '내 신청'에서 행사 안내문을 꼭 확인해 주세요.\n- 무단 불참(노쇼) 2회 누적 시 90일간 입점이 제한됩니다.",
+      "scope": "ALL",
+      "audience": "ALL",
+      "pinned": true,
+      "urgent": false,
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "n2",
+      "title": "서울 지역 겨울 행사 전기 사용 안내",
+      "body": "서울숲·올림픽공원·연남동 행사는 공원 관리 규정상 개인 발전기 사용이 불가합니다.\n전기가 필요한 셀러는 전기 제공(⚡) 부스를 신청해 주세요. 전열기구는 1kW 이하만 가능합니다.",
+      "scope": "REGION",
+      "region": "서울",
+      "audience": "ALL",
+      "pinned": false,
+      "urgent": false,
+      "expiresAt": "2027-02-28",
+      "createdAt": "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "id": "n3",
+      "title": "[강풍 대비] 송도 센트럴파크 크리스마스 마켓",
+      "body": "행사 기간 해안가 강풍 예보가 있습니다.\n\n- 텐트 다리마다 모래주머니(10kg 이상)를 꼭 준비해 주세요.\n- 가벼운 진열대·배너는 사용을 자제해 주세요.\n- 개최 여부는 12/25(금) 18시에 다시 안내드립니다.",
+      "scope": "EVENT",
+      "eventId": "e2",
+      "audience": "APPLICANTS",
+      "pinned": false,
+      "urgent": true,
+      "createdAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "n4",
+      "title": "[입차 안내] 월미도 연말 바다 야시장",
+      "body": "푸드트럭은 14시까지 월미문화로 해안 진입로로 입차해 주세요.\n일반 부스는 14시 30분까지 세팅을 마쳐 주세요. 주차는 월미공원 공영주차장을 이용해 주세요.",
+      "scope": "EVENT",
+      "eventId": "e1",
+      "audience": "APPROVED",
+      "pinned": false,
+      "urgent": false,
+      "createdAt": "2026-12-14T09:00:00.000Z"
+    }
+  ],
+  "noticeReads": [
+    {
+      "noticeId": "n1",
+      "sellerId": "s1",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s2",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s4",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s8",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s12",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s13",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s16",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n1",
+      "sellerId": "s18",
+      "readAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n2",
+      "sellerId": "s18",
+      "readAt": "2026-12-11T09:00:00.000Z"
+    },
+    {
+      "noticeId": "n3",
+      "sellerId": "s12",
+      "readAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "noticeId": "n4",
+      "sellerId": "s1",
+      "readAt": "2026-12-14T10:00:00.000Z"
+    },
+    {
+      "noticeId": "n4",
+      "sellerId": "s11",
+      "readAt": "2026-12-14T12:00:00.000Z"
     }
   ]
 }$seed$::jsonb);

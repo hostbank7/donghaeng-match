@@ -8,7 +8,8 @@
  * - 규칙 위반은 DomainError(messages[])로 던집니다.
  */
 import type { ApplicationFormInput } from "../domain/rules";
-import type { Application, Booth, Database, MarketEvent, PenaltyType, Seller } from "../domain/types";
+import type { RescheduleInput } from "../domain/ops";
+import type { Application, Booth, Database, MarketEvent, Notice, PenaltyType, Seller, WaitlistEntry } from "../domain/types";
 
 export interface SubmitApplicationInput {
   sellerId: string;
@@ -29,6 +30,12 @@ export interface Repository {
   // 셀러
   submitApplication(input: SubmitApplicationInput): Promise<Application>;
   cancelMyApplication(applicationId: string, sellerId: string): Promise<void>;
+  /** 마감 업종 대기 등록 / 취소 */
+  joinWaitlist(sellerId: string, eventId: string, categoryId: string): Promise<WaitlistEntry>;
+  leaveWaitlist(entryId: string, sellerId: string): Promise<void>;
+  /** 확정 안내문 확인 */
+  ackGuide(applicationId: string, sellerId: string): Promise<void>;
+  markNoticeRead(noticeId: string, sellerId: string): Promise<void>;
 
   // 운영자: 신청 처리
   approveApplication(applicationId: string, adminMemo?: string): Promise<void>;
@@ -43,6 +50,21 @@ export interface Repository {
   deleteEvent(eventId: string): Promise<void>;
   /** 도면 이미지를 저장하고 표시용 URL을 돌려줌 */
   uploadFloorPlan(eventId: string, image: Blob): Promise<string>;
+
+  /** 일정 변경(우천 연기 등) + 긴급 공지. 새 날짜에서 날짜가 겹치게 된 신청 id 목록을 돌려줌 */
+  rescheduleEvent(eventId: string, input: RescheduleInput): Promise<string[]>;
+  /** 행사 취소: 신청 전부 취소(패널티 없음) + 긴급 공지 */
+  cancelEvent(eventId: string, reason: string): Promise<void>;
+
+  // 운영자: 현장
+  /** 당일 체크인 / 체크인 취소 */
+  setAttendance(applicationId: string, checkedIn: boolean): Promise<void>;
+  /** 체크인하지 않은 확정 셀러를 노쇼 처리(패널티 기록). 처리 건수를 돌려줌 */
+  markNoShows(eventId: string): Promise<number>;
+
+  // 운영자: 공지
+  saveNotice(notice: Notice): Promise<void>;
+  deleteNotice(noticeId: string): Promise<void>;
 
   // 운영자: 패널티
   addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string): Promise<Seller>;

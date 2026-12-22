@@ -131,7 +131,7 @@ function EventSummaryCard({ db, event }: { db: Database; event: MarketEvent }) {
           <h3 className="font-bold leading-snug">{event.name}</h3>
           <p className="mt-0.5 text-xs text-slate-500">{formatEventPeriod(event)}</p>
         </div>
-        <Badge tone={event.status === "OPEN" ? "green" : "slate"}>{{ OPEN: "모집중", CLOSED: "마감", DRAFT: "임시저장" }[event.status]}</Badge>
+        <Badge tone={event.status === "OPEN" ? "green" : "slate"}>{{ OPEN: "모집중", CLOSED: "마감", DRAFT: "임시저장", CANCELLED: "취소" }[event.status]}</Badge>
       </div>
 
       <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-slate-100">

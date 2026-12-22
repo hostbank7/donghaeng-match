@@ -11,12 +11,15 @@ import type {
   Database,
   DocumentChecks,
   MarketEvent,
+  Notice,
+  NoticeRead,
   Seller,
   SellerPenalty,
+  WaitlistEntry,
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -130,6 +133,10 @@ patch(e7Booths, "e7-G5", { blocked: true, memo: "데크 보수 구간 — 이용
 const e8Booths = parkBooths("e8");
 patch(e8Booths, "e8-G1", { hasPower: true, memo: "전기 1구(500W)" });
 patch(e8Booths, "e8-G12", { blocked: true, memo: "산책로 동선 확보" });
+
+// e9 부평 문화의거리 — 보행로 (기준일 당일 진행 중: 체크인·노쇼 시연)
+const e9Booths = streetBooths("e9");
+patch(e9Booths, "e9-F1", { memo: "부평역 방향 진입" });
 
 const quotas = (q: Record<string, number>) =>
   Object.entries(q).map(([k, maxTeams]) => ({ categoryId: `c-${k}`, maxTeams }));
@@ -288,7 +295,38 @@ const events: MarketEvent[] = [
     feeNote: "일반부스 3만원 · 푸드트럭 5만원",
     createdAt: "2026-12-10T09:00:00.000Z",
   },
+  {
+    id: "e9",
+    name: "부평 문화의거리 연말 장터",
+    region: "인천 부평구",
+    venue: "부평 문화의거리 보행로",
+    address: "인천 부평구 부평문화로 일대",
+    startDate: "2026-12-16",
+    endDate: "2026-12-16",
+    startTime: "14:00",
+    endTime: "21:00",
+    applyDeadline: "2026-12-11",
+    description: "오늘 진행 중인 행사입니다. 운영 화면에서 체크인과 노쇼 처리를 시연할 수 있어요.",
+    status: "CLOSED",
+    floorPlan: { sample: "street" },
+    quotaCountMode: "OCCUPIED",
+    quotas: quotas({ bunsik: 1, coffee: 1, craft: 4, fashion: 2, farm: 2 }),
+    feeNote: "일반부스 3만원 · 푸드트럭 5만원",
+    createdAt: "2026-11-15T09:00:00.000Z",
+  },
 ];
+
+// 확정 셀러 안내문 (행사별 공통 틀)
+const minusHour = (t: string) => `${String(Math.max(0, Number(t.slice(0, 2)) - 1)).padStart(2, "0")}${t.slice(2)}`;
+for (const e of events) {
+  e.guide = [
+    `▶ 입차: ${minusHour(e.startTime)}까지 (늦으면 차량 진입이 막힐 수 있어요)`,
+    `▶ 장소: ${e.venue} — 도착하면 운영 부스에서 체크인`,
+    "▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본",
+    `▶ 철수: ${e.endTime} 종료 후 30분 안에 완료`,
+    "▶ 당일 문의: 현장 매니저 010-0000-0000",
+  ].join("\n");
+}
 
 const noPenalty = (): SellerPenalty => ({ warningCount: 0, noShowCount: 0, restricted: false, history: [] });
 
@@ -444,6 +482,89 @@ const applications: Application[] = [
   // e8 율동공원: 커피(1/1) 확정 마감
   app("e8", "F1", "s22", "c-coffee", ["아메리카노", "카페라떼"], "APPROVED", "2026-12-12T09:00:00.000Z"),
   app("e8", "G2", "s15", "c-farm", ["유기농 사과", "수제 잼", "들기름"], "PENDING", "2026-12-15T09:00:00.000Z"),
+  // e9 부평(오늘): 확정 5팀 중 3팀 체크인 완료
+  app("e9", "F1", "s1", "c-bunsik", ["국물떡볶이", "어묵"], "APPROVED", "2026-11-28T09:00:00.000Z", {
+    guideAckAt: "2026-12-12T10:00:00.000Z", attendance: "CHECKED_IN", checkedInAt: "2026-12-16T12:40:00.000Z",
+  }),
+  app("e9", "F2", "s9", "c-coffee", ["레모네이드", "핫초코"], "APPROVED", "2026-11-29T09:00:00.000Z"),
+  app("e9", "G1", "s4", "c-craft", ["라탄 소품", "키링"], "APPROVED", "2026-11-29T09:00:00.000Z", {
+    guideAckAt: "2026-12-13T10:00:00.000Z", attendance: "CHECKED_IN", checkedInAt: "2026-12-16T12:55:00.000Z",
+  }),
+  app("e9", "G2", "s11", "c-fashion", ["은반지", "헤어핀"], "APPROVED", "2026-11-30T09:00:00.000Z", {
+    guideAckAt: "2026-12-14T10:00:00.000Z",
+  }),
+  app("e9", "G3", "s15", "c-farm", ["유기농 사과", "쌀 조청"], "APPROVED", "2026-11-30T09:00:00.000Z", {
+    attendance: "CHECKED_IN", checkedInAt: "2026-12-16T13:05:00.000Z",
+  }),
+];
+
+// 확정 안내문 확인 (일부만 확인 → 운영자가 미확인 셀러를 챙기는 모습)
+for (const id of ["a1", "a4", "a9", "a13", "a17", "a18"]) {
+  applications.find((a) => a.id === id)!.guideAckAt = "2026-12-14T11:00:00.000Z";
+}
+
+// 마감 업종 대기 등록
+const waitlist: WaitlistEntry[] = [
+  { id: "w1", eventId: "e1", categoryId: "c-bunsik", sellerId: "s6", createdAt: "2026-12-10T10:00:00.000Z" },
+  { id: "w2", eventId: "e4", categoryId: "c-coffee", sellerId: "s9", createdAt: "2026-12-15T10:00:00.000Z" },
+  { id: "w3", eventId: "e4", categoryId: "c-meal", sellerId: "s3", createdAt: "2026-12-15T11:00:00.000Z" },
+];
+
+const notices: Notice[] = [
+  {
+    id: "n1",
+    title: "마켓메이트 이용 안내 — 1인 1일 1행사",
+    body: "같은 날짜에는 한 행사에만 신청할 수 있어요 (사업자번호 기준).\n\n- 업종 정원이 차면 자동 마감되며, 마감 업종은 '대기 등록'을 해 두면 자리가 났을 때 순번대로 알려 드려요.\n- 입점이 확정되면 '내 신청'에서 행사 안내문을 꼭 확인해 주세요.\n- 무단 불참(노쇼) 2회 누적 시 90일간 입점이 제한됩니다.",
+    scope: "ALL",
+    audience: "ALL",
+    pinned: true,
+    urgent: false,
+    createdAt: "2026-12-01T09:00:00.000Z",
+  },
+  {
+    id: "n2",
+    title: "서울 지역 겨울 행사 전기 사용 안내",
+    body: "서울숲·올림픽공원·연남동 행사는 공원 관리 규정상 개인 발전기 사용이 불가합니다.\n전기가 필요한 셀러는 전기 제공(⚡) 부스를 신청해 주세요. 전열기구는 1kW 이하만 가능합니다.",
+    scope: "REGION",
+    region: "서울",
+    audience: "ALL",
+    pinned: false,
+    urgent: false,
+    expiresAt: "2027-02-28",
+    createdAt: "2026-12-10T09:00:00.000Z",
+  },
+  {
+    id: "n3",
+    title: "[강풍 대비] 송도 센트럴파크 크리스마스 마켓",
+    body: "행사 기간 해안가 강풍 예보가 있습니다.\n\n- 텐트 다리마다 모래주머니(10kg 이상)를 꼭 준비해 주세요.\n- 가벼운 진열대·배너는 사용을 자제해 주세요.\n- 개최 여부는 12/25(금) 18시에 다시 안내드립니다.",
+    scope: "EVENT",
+    eventId: "e2",
+    audience: "APPLICANTS",
+    pinned: false,
+    urgent: true,
+    createdAt: "2026-12-15T09:00:00.000Z",
+  },
+  {
+    id: "n4",
+    title: "[입차 안내] 월미도 연말 바다 야시장",
+    body: "푸드트럭은 14시까지 월미문화로 해안 진입로로 입차해 주세요.\n일반 부스는 14시 30분까지 세팅을 마쳐 주세요. 주차는 월미공원 공영주차장을 이용해 주세요.",
+    scope: "EVENT",
+    eventId: "e1",
+    audience: "APPROVED",
+    pinned: false,
+    urgent: false,
+    createdAt: "2026-12-14T09:00:00.000Z",
+  },
+];
+
+const noticeReads: NoticeRead[] = [
+  ...["s1", "s2", "s4", "s8", "s12", "s13", "s16", "s18"].map((sellerId) => ({
+    noticeId: "n1", sellerId, readAt: "2026-12-02T09:00:00.000Z",
+  })),
+  { noticeId: "n2", sellerId: "s18", readAt: "2026-12-11T09:00:00.000Z" },
+  { noticeId: "n3", sellerId: "s12", readAt: "2026-12-15T10:00:00.000Z" },
+  { noticeId: "n4", sellerId: "s1", readAt: "2026-12-14T10:00:00.000Z" },
+  { noticeId: "n4", sellerId: "s11", readAt: "2026-12-14T12:00:00.000Z" },
 ];
 
 export function createSeedDatabase(): Database {
@@ -452,8 +573,11 @@ export function createSeedDatabase(): Database {
     version: DB_VERSION,
     categories,
     events,
-    booths: [...e1Booths, ...e2Booths, ...e3Booths, ...e4Booths, ...e5Booths, ...e6Booths, ...e7Booths, ...e8Booths],
+    booths: [...e1Booths, ...e2Booths, ...e3Booths, ...e4Booths, ...e5Booths, ...e6Booths, ...e7Booths, ...e8Booths, ...e9Booths],
     applications,
     sellers,
+    waitlist,
+    notices,
+    noticeReads,
   });
 }

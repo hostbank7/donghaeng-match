@@ -6,7 +6,7 @@ import { boothSummary, formatEventPeriod, soldOutCategories } from "@/lib/domain
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
 
-const STATUS = { OPEN: ["모집중", "green"], CLOSED: ["모집 마감", "slate"], DRAFT: ["임시저장", "amber"] } as const;
+const STATUS = { OPEN: ["모집중", "green"], CLOSED: ["모집 마감", "slate"], DRAFT: ["임시저장", "amber"], CANCELLED: ["행사 취소", "rose"] } as const;
 
 export default function AdminEventsPage() {
   const db = useDb();
@@ -41,6 +41,7 @@ export default function AdminEventsPage() {
               </div>
               <div className="flex flex-wrap gap-2 text-sm font-semibold">
                 <Link href={routes.adminEditEvent(e.id)} className="rounded-lg bg-slate-900 px-3 py-2 text-white">도면·쿼터 편집</Link>
+                <Link href={routes.adminOps(e.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">현장 운영</Link>
                 <Link href={routes.adminPrint(e.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">현장 배치표</Link>
               </div>
             </Card>

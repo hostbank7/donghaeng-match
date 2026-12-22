@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Repository } from "../data/repository";
 import { DomainError } from "../domain/errors";
 import type { ApplicationFormInput } from "../domain/rules";
+import { noticeReadStats, visibleNotices, waitlistStatus } from "../domain/ops";
 import { boothState, getBooth, getEvent, quotaUsage } from "../domain/rules";
 
 export const foodForm = (name: string): ApplicationFormInput => ({
@@ -33,9 +34,9 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
 
     it("샘플 데이터가 그대로 읽힌다", async () => {
       const db = await repo.getSnapshot();
-      expect(db.events.map((e) => e.id).sort()).toEqual(["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8"]);
-      expect(db.booths).toHaveLength(128);
-      expect(db.applications).toHaveLength(38);
+      expect(db.events.map((e) => e.id).sort()).toEqual(["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"]);
+      expect(db.booths).toHaveLength(144);
+      expect(db.applications).toHaveLength(43);
       expect(db.sellers.find((s) => s.id === "s7")!.penalty).toMatchObject({
         noShowCount: 2,
         restricted: true,
@@ -180,6 +181,128 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(s.penalty.history[0].memo).toMatch(/자동 제한/);
       const s2 = await repo.addPenalty("s6", "UNRESTRICT", "");
       expect(s2.penalty.restricted).toBe(false);
+    });
+  });
+
+  describe(`${label}: 운영 기능 (대기 등록 · 공지 · 확정 안내 · 체크인 · 일정 변경)`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const snap = () => repo.getSnapshot();
+
+    it("샘플 데이터에 운영 기능 데이터가 있다", async () => {
+      const db = await snap();
+      expect(db.waitlist.map((w) => w.id).sort()).toEqual(["w1", "w2", "w3"]);
+      expect(db.notices.map((n) => n.id).sort()).toEqual(["n1", "n2", "n3", "n4"]);
+      expect(db.noticeReads).toHaveLength(12);
+      expect(db.applications.filter((a) => a.attendance === "CHECKED_IN")).toHaveLength(3);
+      expect(getEvent(db, "e1")!.guide).toMatch(/입차/);
+    });
+
+    it("마감 업종 대기 등록 → 자리가 나면 1순위에게 신청 안내 → 신청하면 대기 정리", async () => {
+      await expect(repo.joinWaitlist("s16", "e1", "c-dessert")).rejects.toThrow(/아직 자리가 있는 업종/);
+      await expect(repo.joinWaitlist("s3", "e1", "c-bunsik")).rejects.toThrow(/1인 1일 1행사/);
+      await expect(repo.joinWaitlist("s7", "e1", "c-coffee")).rejects.toThrow(/제한된 계정/);
+      const entry = await repo.joinWaitlist("s5", "e1", "c-coffee");
+      await expect(repo.joinWaitlist("s5", "e1", "c-coffee")).rejects.toThrow(/이미 대기 등록/);
+
+      let db = await snap();
+      expect(waitlistStatus(db, db.waitlist.find((w) => w.id === entry.id)!)).toMatchObject({ position: 1, canApplyNow: false });
+
+      await repo.cancelMyApplication("a3", "s9");
+      db = await snap();
+      expect(waitlistStatus(db, db.waitlist.find((w) => w.id === entry.id)!)).toMatchObject({ position: 1, canApplyNow: true });
+
+      await repo.submitApplication({ sellerId: "s5", eventId: "e1", boothId: "e1-F4", categoryId: "c-coffee", form: foodForm("하늘 츄러스") });
+      expect((await snap()).waitlist.some((w) => w.id === entry.id)).toBe(false);
+
+      await expect(repo.leaveWaitlist("w1", "s5")).rejects.toThrow(/본인 대기 등록만/);
+      await repo.leaveWaitlist("w1", "s6");
+      expect((await snap()).waitlist.some((w) => w.id === "w1")).toBe(false);
+    });
+
+    it("행사 공지는 대상 셀러에게만 보이고 읽음이 집계된다", async () => {
+      await expect(
+        repo.saveNotice({ id: "n-x", title: " ", body: "내용", scope: "ALL", audience: "ALL", pinned: false, urgent: false, createdAt: "2026-12-16T00:00:00.000Z" }),
+      ).rejects.toThrow(/제목/);
+      await repo.saveNotice({
+        id: "n-e1",
+        title: "월미도 확정 셀러 안내",
+        body: "14시까지 입차",
+        scope: "EVENT",
+        eventId: "e1",
+        audience: "APPROVED",
+        pinned: false,
+        urgent: true,
+        createdAt: "2026-12-16T00:00:00.000Z",
+      });
+      let db = await snap();
+      const n = db.notices.find((x) => x.id === "n-e1")!;
+      expect(noticeReadStats(db, n).recipients.map((s) => s.id).sort()).toEqual(["s1", "s10", "s11", "s2", "s4"]);
+      expect(visibleNotices(db, "s5", "2026-12-16").some((x) => x.id === "n-e1")).toBe(false);
+      expect(visibleNotices(db, "s1", "2026-12-16")[0].id).toBe("n1"); // 고정 공지가 맨 위
+
+      await repo.markNoticeRead("n-e1", "s1");
+      await repo.markNoticeRead("n-e1", "s1");
+      db = await snap();
+      expect(noticeReadStats(db, db.notices.find((x) => x.id === "n-e1")!)).toMatchObject({ read: [{ id: "s1" }] });
+      await repo.deleteNotice("n-e1");
+      db = await snap();
+      expect(db.notices.some((x) => x.id === "n-e1")).toBe(false);
+      expect(db.noticeReads.some((r) => r.noticeId === "n-e1")).toBe(false);
+    });
+
+    it("확정 셀러만 안내문을 확인할 수 있다", async () => {
+      await expect(repo.ackGuide("a3", "s9")).rejects.toThrow(/입점 확정된 신청만/);
+      await expect(repo.ackGuide("a2", "s1")).rejects.toThrow(/본인 신청만/);
+      await repo.ackGuide("a2", "s2");
+      expect((await snap()).applications.find((a) => a.id === "a2")!.guideAckAt).toBeTruthy();
+    });
+
+    it("당일 체크인 후 미체크인 셀러를 노쇼 처리한다", async () => {
+      await expect(repo.setAttendance("a2", true)).rejects.toThrow(/당일부터/);
+      await expect(repo.markNoShows("e1")).rejects.toThrow(/당일부터/);
+      await repo.setAttendance("a40", true);
+      await repo.setAttendance("a41", false);
+      await repo.setAttendance("a41", true);
+      expect(await repo.markNoShows("e9")).toBe(1);
+      const db = await snap();
+      expect(db.applications.find((a) => a.id === "a42")!.attendance).toBe("NO_SHOW");
+      expect(db.sellers.find((s) => s.id === "s11")!.penalty).toMatchObject({ noShowCount: 1, restricted: false });
+      expect(db.sellers.find((s) => s.id === "s11")!.penalty.history[0]).toMatchObject({ type: "NO_SHOW", eventId: "e9" });
+      await expect(repo.markNoShows("e9")).rejects.toThrow(/노쇼 처리할 셀러가 없습니다/);
+      await expect(repo.setAttendance("a42", true)).rejects.toThrow(/이미 노쇼/);
+    });
+
+    it("일정 변경: 날짜 충돌 신청을 알려 주고 긴급 공지를 만든다", async () => {
+      const base = { startDate: "2026-12-26", endDate: "2026-12-26", applyDeadline: "2026-12-20", reason: "우천 연기" };
+      await expect(repo.rescheduleEvent("e3", { ...base, reason: " " })).rejects.toThrow(/변경 사유/);
+      await expect(repo.rescheduleEvent("e3", { ...base, startDate: "2027-01-09", endDate: "2027-01-09" })).rejects.toThrow(/기존 일정과 같습니다/);
+      const conflicts = await repo.rescheduleEvent("e3", base);
+      expect([...conflicts].sort()).toEqual(["a13", "a14", "a16"]);
+      const db = await snap();
+      expect(getEvent(db, "e3")).toMatchObject({ startDate: "2026-12-26", postponedFrom: "2027-01-09", applyDeadline: "2026-12-20" });
+      const notice = db.notices.find((n) => n.eventId === "e3" && n.title.startsWith("[일정 변경]"))!;
+      expect(notice).toMatchObject({ urgent: true, scope: "EVENT" });
+      expect(notice.body).toMatch(/1월 9일\(토\).*\n.*12월 26일\(토\)/);
+    });
+
+    it("행사 취소: 신청·대기를 모두 정리하고 받은 셀러를 고정한 긴급 공지를 남긴다", async () => {
+      await expect(repo.cancelEvent("e4", "")).rejects.toThrow(/취소 사유/);
+      await repo.cancelEvent("e4", "대관 취소");
+      const db = await snap();
+      expect(getEvent(db, "e4")).toMatchObject({ status: "CANCELLED", cancelReason: "대관 취소" });
+      expect(db.applications.filter((a) => a.eventId === "e4").every((a) => a.status === "CANCELLED")).toBe(true);
+      expect(db.waitlist.some((w) => w.eventId === "e4")).toBe(false);
+      const notice = db.notices.find((n) => n.eventId === "e4")!;
+      expect([...notice.recipientIds!].sort()).toEqual(["s16", "s18", "s19", "s20", "s21", "s22", "s3", "s9"]);
+      expect(visibleNotices(db, "s16", "2026-12-16").some((n) => n.id === notice.id)).toBe(true);
+      await expect(repo.cancelEvent("e4", "다시")).rejects.toThrow(/이미 취소된/);
+      await expect(
+        repo.submitApplication({ sellerId: "s5", eventId: "e4", boothId: "e4-F4", categoryId: "c-dessert", form: foodForm("x") }),
+      ).rejects.toThrow(/모집 중인 행사가 아닙니다/);
     });
   });
 }

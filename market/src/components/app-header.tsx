@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDb, useDbError } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
+import { unreadNotices } from "@/lib/domain/ops";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
 import { dataSource, resetDemoData, today } from "@/lib/services";
 import { useToast } from "./ui";
@@ -11,11 +12,14 @@ import { useToast } from "./ui";
 const SELLER_NAV = [
   { href: "/", label: "행사 보드" },
   { href: "/my", label: "내 신청 현황" },
+  { href: "/notices", label: "공지" },
 ];
 const ADMIN_NAV = [
   { href: "/admin", label: "통합 관제" },
   { href: "/admin/applications", label: "신청 관리" },
   { href: "/admin/events", label: "행사·도면" },
+  { href: "/admin/events/ops", label: "현장 운영" },
+  { href: "/admin/notices", label: "공지 관리" },
   { href: "/admin/recruit", label: "공석 안내" },
   { href: "/admin/sellers", label: "셀러·패널티" },
 ];
@@ -30,7 +34,12 @@ export function AppHeader() {
   const isAdminPath = pathname.startsWith("/admin");
   const nav = isAdminPath ? ADMIN_NAV : SELLER_NAV;
 
-  const active = (href: string) => (href === "/" || href === "/admin" ? pathname === href : pathname.startsWith(href));
+  const active = (href: string) => {
+    if (href === "/" || href === "/admin") return pathname === href || pathname === `${href}/`;
+    if (href === "/admin/events") return pathname.startsWith(href) && !pathname.startsWith("/admin/events/ops");
+    return pathname.startsWith(href);
+  };
+  const unread = db && !isAdminPath ? unreadNotices(db, session.sellerId, today()).length : 0;
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
@@ -99,6 +108,9 @@ export function AppHeader() {
               }`}
             >
               {n.label}
+              {n.href === "/notices" && unread > 0 && (
+                <span className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{unread}</span>
+              )}
             </Link>
           ))}
         </nav>

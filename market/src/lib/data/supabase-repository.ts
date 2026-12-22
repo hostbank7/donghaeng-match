@@ -6,10 +6,13 @@ import type {
   Category,
   Database,
   MarketEvent,
+  Notice,
   PenaltyRecord,
   PenaltyType,
   Seller,
+  WaitlistEntry,
 } from "../domain/types";
+import type { RescheduleInput } from "../domain/ops";
 import type { Repository, SubmitApplicationInput } from "./repository";
 import { createSeedDatabase, DB_VERSION } from "./seed";
 
@@ -20,8 +23,16 @@ interface EventRow {
   start_date: string; end_date: string; start_time: string; end_time: string; apply_deadline: string;
   description: string; status: MarketEvent["status"]; floor_plan_sample: MarketEvent["floorPlan"]["sample"];
   floor_plan_image_url: string | null; quota_count_mode: MarketEvent["quotaCountMode"]; fee_note: string | null;
+  guide: string | null; postponed_from: string | null; cancel_reason: string | null;
   created_at: string;
 }
+interface WaitlistRow { id: string; event_id: string; category_id: string; seller_id: string; created_at: string }
+interface NoticeRow {
+  id: string; title: string; body: string; scope: Notice["scope"]; region: string | null; event_id: string | null;
+  audience: Notice["audience"]; pinned: boolean; urgent: boolean; recipient_ids: string[] | null;
+  expires_at: string | null; created_at: string;
+}
+interface NoticeReadRow { notice_id: string; seller_id: string; read_at: string }
 interface QuotaRow { event_id: string; category_id: string; max_teams: number }
 interface BoothRow {
   id: string; event_id: string; number: string; zone: Booth["zone"]; x: number; y: number; w: number; h: number;
@@ -40,6 +51,7 @@ export interface ApplicationRow {
   menus: string[]; vehicle_memo: string | null; doc_business_license: boolean; doc_health_cert: boolean;
   doc_insurance: boolean; doc_vehicle_reg: boolean; status: Application["status"]; reject_reason: string | null;
   admin_memo: string | null; created_at: string; decided_at: string | null;
+  guide_ack_at: string | null; attendance: Application["attendance"] | null; checked_in_at: string | null;
 }
 
 // ───────────────────────── 매핑 ─────────────────────────
@@ -67,6 +79,9 @@ export const mapApplication = (r: ApplicationRow): Application => ({
   adminMemo: opt(r.admin_memo),
   createdAt: iso(r.created_at),
   decidedAt: r.decided_at ? iso(r.decided_at) : undefined,
+  guideAckAt: r.guide_ack_at ? iso(r.guide_ack_at) : undefined,
+  attendance: opt(r.attendance),
+  checkedInAt: r.checked_in_at ? iso(r.checked_in_at) : undefined,
 });
 
 function toDatabase(rows: {
@@ -77,6 +92,9 @@ function toDatabase(rows: {
   sellers: SellerRow[];
   penalties: PenaltyRow[];
   applications: ApplicationRow[];
+  waitlist: WaitlistRow[];
+  notices: NoticeRow[];
+  noticeReads: NoticeReadRow[];
 }): Database {
   const historyBySeller = new Map<string, PenaltyRecord[]>();
   for (const p of [...rows.penalties].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
@@ -108,6 +126,9 @@ function toDatabase(rows: {
         .map((q) => ({ categoryId: q.category_id, maxTeams: q.max_teams })),
       quotaCountMode: e.quota_count_mode,
       feeNote: opt(e.fee_note),
+      guide: opt(e.guide),
+      postponedFrom: e.postponed_from ? day(e.postponed_from) : undefined,
+      cancelReason: opt(e.cancel_reason),
       createdAt: iso(e.created_at),
     })),
     booths: rows.booths.map((b) => ({
@@ -144,6 +165,26 @@ function toDatabase(rows: {
       }),
     ),
     applications: rows.applications.map(mapApplication),
+    waitlist: rows.waitlist.map(
+      (w): WaitlistEntry => ({ id: w.id, eventId: w.event_id, categoryId: w.category_id, sellerId: w.seller_id, createdAt: iso(w.created_at) }),
+    ),
+    notices: rows.notices.map(
+      (n): Notice => ({
+        id: n.id,
+        title: n.title,
+        body: n.body,
+        scope: n.scope,
+        region: opt(n.region),
+        eventId: opt(n.event_id),
+        audience: n.audience,
+        pinned: n.pinned,
+        urgent: n.urgent,
+        recipientIds: opt(n.recipient_ids),
+        expiresAt: n.expires_at ? day(n.expires_at) : undefined,
+        createdAt: iso(n.created_at),
+      }),
+    ),
+    noticeReads: rows.noticeReads.map((r) => ({ noticeId: r.notice_id, sellerId: r.seller_id, readAt: iso(r.read_at) })),
   };
 }
 
@@ -178,7 +219,8 @@ export class SupabaseRepository implements Repository {
   private async selectAll<T>(table: string): Promise<T[]> {
     const out: T[] = [];
     // 페이지 경계가 흔들리지 않도록 유일한 키로 정렬
-    const keys = table === "event_quotas" ? ["event_id", "category_id"] : ["id"];
+    const keys =
+      table === "event_quotas" ? ["event_id", "category_id"] : table === "notice_reads" ? ["notice_id", "seller_id"] : ["id"];
     for (let from = 0; ; from += PAGE) {
       let query = this.client.from(table).select("*");
       for (const k of keys) query = query.order(k, { ascending: true });
@@ -190,7 +232,7 @@ export class SupabaseRepository implements Repository {
   }
 
   private async load(): Promise<Database> {
-    const [categories, events, quotas, booths, sellers, penalties, applications] = await Promise.all([
+    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads] = await Promise.all([
       this.selectAll<CategoryRow>("categories"),
       this.selectAll<EventRow>("events"),
       this.selectAll<QuotaRow>("event_quotas"),
@@ -198,8 +240,11 @@ export class SupabaseRepository implements Repository {
       this.selectAll<SellerRow>("sellers"),
       this.selectAll<PenaltyRow>("penalty_records"),
       this.selectAll<ApplicationRow>("applications"),
+      this.selectAll<WaitlistRow>("waitlist"),
+      this.selectAll<NoticeRow>("notices"),
+      this.selectAll<NoticeReadRow>("notice_reads"),
     ]);
-    return toDatabase({ categories, events, quotas, booths, sellers, penalties, applications });
+    return toDatabase({ categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads });
   }
 
   getSnapshot(): Promise<Database> {
@@ -260,6 +305,49 @@ export class SupabaseRepository implements Repository {
 
   async cancelMyApplication(applicationId: string, sellerId: string) {
     await this.rpc("cancel_my_application", { p_application_id: applicationId, p_seller_id: sellerId });
+  }
+  async joinWaitlist(sellerId: string, eventId: string, categoryId: string): Promise<WaitlistEntry> {
+    const row = await this.rpc<WaitlistRow | WaitlistRow[]>("join_waitlist", {
+      p_seller_id: sellerId,
+      p_event_id: eventId,
+      p_category_id: categoryId,
+    });
+    const w = Array.isArray(row) ? row[0] : row;
+    return { id: w.id, eventId: w.event_id, categoryId: w.category_id, sellerId: w.seller_id, createdAt: iso(w.created_at) };
+  }
+  async leaveWaitlist(entryId: string, sellerId: string) {
+    await this.rpc("leave_waitlist", { p_entry_id: entryId, p_seller_id: sellerId });
+  }
+  async ackGuide(applicationId: string, sellerId: string) {
+    await this.rpc("ack_guide", { p_application_id: applicationId, p_seller_id: sellerId });
+  }
+  async markNoticeRead(noticeId: string, sellerId: string) {
+    await this.rpc("mark_notice_read", { p_notice_id: noticeId, p_seller_id: sellerId });
+  }
+  async rescheduleEvent(eventId: string, input: RescheduleInput): Promise<string[]> {
+    const ids = await this.rpc<string[] | null>("reschedule_event", {
+      p_event_id: eventId,
+      p_start_date: input.startDate,
+      p_end_date: input.endDate,
+      p_apply_deadline: input.applyDeadline || null,
+      p_reason: input.reason,
+    });
+    return ids ?? [];
+  }
+  async cancelEvent(eventId: string, reason: string) {
+    await this.rpc("cancel_event", { p_event_id: eventId, p_reason: reason });
+  }
+  async setAttendance(applicationId: string, checkedIn: boolean) {
+    await this.rpc("set_attendance", { p_application_id: applicationId, p_checked_in: checkedIn });
+  }
+  async markNoShows(eventId: string): Promise<number> {
+    return Number(await this.rpc<number>("mark_no_shows", { p_event_id: eventId }));
+  }
+  async saveNotice(notice: Notice) {
+    await this.rpc("save_notice", { p_notice: notice });
+  }
+  async deleteNotice(noticeId: string) {
+    await this.rpc("delete_notice", { p_notice_id: noticeId });
   }
   async approveApplication(applicationId: string, adminMemo?: string) {
     await this.rpc("approve_application", { p_application_id: applicationId, p_admin_memo: adminMemo ?? null });
