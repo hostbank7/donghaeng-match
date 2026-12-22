@@ -1,3 +1,4 @@
+import type { SellerSignupInput } from "../domain/account";
 import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
 import type { Booth, Database, DocStatus, MarketEvent, Notice, PenaltyType, SellerDocument } from "../domain/types";
@@ -182,6 +183,9 @@ export class LocalStorageRepository implements Repository {
       },
       { notify: false },
     );
+  }
+  registerSeller(input: SellerSignupInput) {
+    return this.mutate((db) => cmd.registerSeller(db, input).id);
   }
   markNotificationsRead(sellerId: string) {
     return this.mutate((db) => cmd.markNotificationsRead(db, sellerId));

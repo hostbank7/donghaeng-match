@@ -1,5 +1,6 @@
 "use client";
 
+import { NeedSeller } from "@/components/need-account";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, Card, Empty, Loading, PageHeader } from "@/components/ui";
@@ -27,7 +28,7 @@ export default function AlertsPage() {
   const [session] = useSession();
   if (!db) return <Loading />;
   const seller = db.sellers.find((s) => s.id === session.sellerId);
-  if (!seller) return <Empty>셀러 계정을 선택해 주세요.</Empty>;
+  if (!seller) return <NeedSeller />;
   // 계정을 바꾸면 새로 그려서 '새 알림' 표시를 다시 계산
   return <AlertList key={seller.id} db={db} sellerId={seller.id} />;
 }

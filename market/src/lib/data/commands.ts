@@ -14,6 +14,7 @@ import {
   isActive,
   validateForm,
 } from "../domain/rules";
+import { formatBusinessNumber, formatPhone, validateSellerSignup, type SellerSignupInput } from "../domain/account";
 import { checkReviewDoc, validateDocUpload, type DocUploadInput } from "../domain/docs";
 import {
   cancelNoticeBody,
@@ -370,4 +371,24 @@ export function markNotificationsSent(db: Database, ids: string[]): number {
       n++;
     }
   return n;
+}
+
+// ───────────────────────── 셀러 가입 ─────────────────────────
+
+export function registerSeller(db: Database, input: SellerSignupInput): Seller {
+  fail(validateSellerSignup(db, input));
+  const seller: Seller = {
+    id: newId("s"),
+    ownerName: input.ownerName.trim(),
+    businessName: input.businessName.trim(),
+    businessNumber: formatBusinessNumber(input.businessNumber),
+    phone: formatPhone(input.phone),
+    defaultCategoryId: input.defaultCategoryId,
+    vehicleNo: input.vehicleNo?.trim() || undefined,
+    penalty: { warningCount: 0, noShowCount: 0, restricted: false, history: [] },
+    interestRegions: input.interestRegions?.length ? [...new Set(input.interestRegions)].sort() : undefined,
+    createdAt: nowIso(),
+  };
+  db.sellers.push(seller);
+  return seller;
 }

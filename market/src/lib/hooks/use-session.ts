@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { loginRequired } from "../data";
 
 /**
  * 시연용 세션 (로그인 대체)
@@ -14,7 +15,8 @@ export interface Session {
 }
 
 const KEY = "market-session";
-const DEFAULT: Session = { role: "seller", sellerId: "s5", adminId: "hq" };
+// 로그인 모드에서는 로그인 전까지 아무 계정도 아님 (시연 모드는 하늘 츄러스로 시작)
+const DEFAULT: Session = loginRequired ? { role: "seller", sellerId: "", adminId: "" } : { role: "seller", sellerId: "s5", adminId: "hq" };
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined;
 let cached: Session = DEFAULT;
@@ -42,11 +44,14 @@ function subscribe(cb: () => void) {
   };
 }
 
+/** 세션 바꾸기 (훅 밖에서도: 로그인 연동 등) */
+export function writeSession(next: Partial<Session>) {
+  window.localStorage.setItem(KEY, JSON.stringify({ ...read(), ...next }));
+  listeners.forEach((l) => l());
+}
+
 export function useSession() {
   const session = useSyncExternalStore(subscribe, read, () => DEFAULT);
-  const setSession = useCallback((next: Partial<Session>) => {
-    window.localStorage.setItem(KEY, JSON.stringify({ ...read(), ...next }));
-    listeners.forEach((l) => l());
-  }, []);
+  const setSession = useCallback((next: Partial<Session>) => writeSession(next), []);
   return [session, setSession] as const;
 }

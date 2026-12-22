@@ -8,6 +8,7 @@
  * - 규칙 위반은 DomainError(messages[])로 던집니다.
  */
 import type { ApplicationFormInput } from "../domain/rules";
+import type { SellerSignupInput } from "../domain/account";
 import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
 import type {
@@ -48,6 +49,8 @@ export interface Repository {
   /** 확정 안내문 확인 */
   ackGuide(applicationId: string, sellerId: string): Promise<void>;
   markNoticeRead(noticeId: string, sellerId: string): Promise<void>;
+  /** 새 셀러 가입 → 셀러 id (로그인 모드에서는 로그인한 사용자에 연결) */
+  registerSeller(input: SellerSignupInput): Promise<string>;
   /** 내 알림 모두 읽음 */
   markNotificationsRead(sellerId: string): Promise<void>;
   /** 운영자: 문자·알림톡 발송 완료 처리, 처리한 건수 */

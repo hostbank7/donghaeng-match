@@ -90,7 +90,16 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="rounded-xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500">{children}</div>;
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+/** 입력 하나의 이름표. 버튼 묶음처럼 여러 컨트롤이면 group 으로 (fieldset) */
+export function Field({ label, hint, group, children }: { label: string; hint?: string; group?: boolean; children: React.ReactNode }) {
+  if (group)
+    return (
+      <fieldset className="block">
+        <legend className="mb-1 block text-sm font-semibold text-slate-700">{label}</legend>
+        {children}
+        {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      </fieldset>
+    );
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-semibold text-slate-700">{label}</span>

@@ -132,7 +132,7 @@ function NoticeForm({
     <Card className="lg:sticky lg:top-28 lg:self-start">
       <h2 className="font-bold">{editing ? "공지 수정" : "새 공지 쓰기"}</h2>
       <div className="mt-3 space-y-3">
-        <Field label="공지 범위">
+        <Field group label="공지 범위">
           <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
             {((hq ? ["ALL", "REGION", "EVENT"] : ["REGION", "EVENT"]) as NoticeScope[]).map((s) => (
               <button

@@ -1,5 +1,6 @@
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { DomainError } from "../domain/errors";
+import type { SellerSignupInput } from "../domain/account";
 import type { DocUploadInput } from "../domain/docs";
 import type {
   AdminUser,
@@ -403,6 +404,14 @@ export class SupabaseRepository implements Repository {
   }
   async deleteNotice(noticeId: string) {
     await this.rpc("delete_notice", { p_notice_id: noticeId });
+  }
+  /** 로그인한 사용자와 연결된 셀러·운영자 계정 */
+  async whoami(): Promise<{ sellerId: string | null; adminId: string | null }> {
+    const r = await this.rpc<{ sellerId: string | null; adminId: string | null }>("whoami", {});
+    return { sellerId: r?.sellerId ?? null, adminId: r?.adminId ?? null };
+  }
+  async registerSeller(input: SellerSignupInput) {
+    return String(await this.rpc("register_seller", { p_seller: input }));
   }
   async markNotificationsRead(sellerId: string) {
     await this.rpc("mark_notifications_read", { p_seller_id: sellerId });

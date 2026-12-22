@@ -473,5 +473,56 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(db.notifications.find((n) => n.id === "m5")!.sentAt).toBeTruthy();
     });
   });
+
+  describe(`${label}: 셀러 가입`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const input = {
+      ownerName: "강가입",
+      businessName: "새벽 붕어빵",
+      businessNumber: "2208112345",
+      phone: "01055556666",
+      defaultCategoryId: "c-dessert",
+      vehicleNo: "12가 3456",
+      interestRegions: ["인천", "경기"],
+      agreed: true,
+    };
+
+    it("입력값을 검사하고 사업자등록번호 중복을 막는다", async () => {
+      await expect(
+        repo.registerSeller({ ...input, ownerName: " ", businessNumber: "123", phone: "0212345678", defaultCategoryId: "x", agreed: false }),
+      ).rejects.toThrow(
+        new DomainError([
+          "대표자 이름을 입력해 주세요.",
+          "사업자등록번호 10자리를 입력해 주세요.",
+          "휴대폰 번호를 확인해 주세요.",
+          "주 업종을 선택해 주세요.",
+          "개인정보 수집·이용에 동의해 주세요.",
+        ]),
+      );
+      await expect(repo.registerSeller({ ...input, businessNumber: "123-45-10017" })).rejects.toThrow(/이미 가입된 사업자등록번호/);
+    });
+
+    it("가입하면 바로 신청할 수 있는 셀러가 된다", async () => {
+      const id = await repo.registerSeller(input);
+      const db = await repo.getSnapshot();
+      expect(db.sellers.find((s) => s.id === id)).toMatchObject({
+        ownerName: "강가입",
+        businessName: "새벽 붕어빵",
+        businessNumber: "220-81-12345",
+        phone: "010-5555-6666",
+        defaultCategoryId: "c-dessert",
+        vehicleNo: "12가 3456",
+        interestRegions: ["경기", "인천"],
+        penalty: { warningCount: 0, noShowCount: 0, restricted: false, history: [] },
+      });
+      await expect(
+        repo.submitApplication({ sellerId: id, eventId: "e1", boothId: "e1-F3", categoryId: "c-dessert", form: foodForm("새벽 붕어빵") }),
+      ).resolves.toMatchObject({ status: "PENDING" });
+    });
+  });
 }
 

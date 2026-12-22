@@ -1,5 +1,6 @@
 "use client";
 
+import { NeedSeller } from "@/components/need-account";
 import Link from "next/link";
 import { DocAlertBanner, InterestRegionsCard } from "@/components/interest-regions";
 import { Badge, Button, Card, Empty, Loading, PageHeader, StatusBadge, errorText, useToast } from "@/components/ui";
@@ -24,7 +25,7 @@ export default function MyPage() {
   const toast = useToast();
   if (!db) return <Loading />;
   const seller = db.sellers.find((s) => s.id === session.sellerId);
-  if (!seller) return <Empty>셀러 계정을 선택해 주세요.</Empty>;
+  if (!seller) return <NeedSeller />;
 
   const apps = db.applications
     .filter((a) => a.sellerId === seller.id)

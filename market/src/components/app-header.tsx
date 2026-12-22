@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useDb, useDbError } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
+import { loginRequired, signOut, useAuth } from "@/lib/auth";
 import { unreadNotifications } from "@/lib/domain/notify";
 import { unreadNotices } from "@/lib/domain/ops";
 import { adminLabel, getAdmin, isHq } from "@/lib/domain/scope";
@@ -69,7 +70,10 @@ export function AppHeader() {
           </span>
         </Link>
 
-        {/* 시연 계정 전환 */}
+        {loginRequired ? (
+          <AuthBox />
+        ) : (
+        /* 시연 계정 전환 */
         <div className="ml-auto flex items-center gap-2">
           <label className="sr-only" htmlFor="demo-account">시연 계정</label>
           <select
@@ -78,7 +82,9 @@ export function AppHeader() {
             value={isAdminPath ? `admin:${admin?.id ?? "hq"}` : session.sellerId}
             onChange={(e) => {
               const v = e.target.value;
-              if (v.startsWith("admin:")) {
+              if (v === "__signup") {
+                router.push("/signup");
+              } else if (v.startsWith("admin:")) {
                 setSession({ role: "admin", adminId: v.slice(6) });
                 router.push("/admin");
               } else {
@@ -93,6 +99,9 @@ export function AppHeader() {
                   🛠 {a.role === "HQ" ? `본사 운영자 ${a.name}` : `${a.regions.join("·")} 담당 ${a.name}`}
                 </option>
               ))}
+            </optgroup>
+            <optgroup label="새 셀러">
+              <option value="__signup">➕ 새 셀러로 가입하기</option>
             </optgroup>
             <optgroup label="셀러 계정">
               {db?.sellers.map((s) => {
@@ -118,6 +127,7 @@ export function AppHeader() {
             ↺ 초기화
           </button>
         </div>
+        )}
 
         {/* 셀러 메뉴는 휴대폰에서 한 줄 6칸으로, 운영자 메뉴는 가로 스크롤 */}
         <nav
@@ -163,10 +173,41 @@ export function AppHeader() {
           {adminLabel(admin)} — {admin?.regions.join("·")} 지역 행사·공지만 보이고 관리할 수 있습니다
         </div>
       )}
-      <div className="bg-slate-900 px-4 py-1 text-center text-[11px] text-slate-300">
-        시연 모드 · 기준일 {today()} ·{" "}
-        {dataSource === "supabase" ? "Supabase에 저장되며 다른 기기와 실시간으로 공유됩니다" : "데이터는 이 브라우저(localStorage)에만 저장됩니다"}
-      </div>
+      {!loginRequired && (
+        <div className="bg-slate-900 px-4 py-1 text-center text-[11px] text-slate-300">
+          시연 모드 · 기준일 {today()} ·{" "}
+          {dataSource === "supabase" ? "Supabase에 저장되며 다른 기기와 실시간으로 공유됩니다" : "데이터는 이 브라우저(localStorage)에만 저장됩니다"}
+        </div>
+      )}
     </header>
   );
 }
+
+/** 로그인 모드: 로그인한 이메일 + 로그아웃 */
+function AuthBox() {
+  const auth = useAuth();
+  const router = useRouter();
+  return (
+    <div className="ml-auto flex items-center gap-2 text-xs">
+      {!auth.ready ? null : auth.email ? (
+        <>
+          <span className="max-w-[10rem] truncate text-slate-500 sm:max-w-xs">{auth.email}</span>
+          <button
+            className="rounded-lg border border-slate-300 px-2 py-1.5 font-semibold text-slate-600 hover:bg-slate-100"
+            onClick={async () => {
+              await signOut();
+              router.push("/");
+            }}
+          >
+            로그아웃
+          </button>
+        </>
+      ) : (
+        <Link href="/login" className="rounded-lg bg-orange-600 px-3 py-1.5 font-semibold text-white hover:bg-orange-700">
+          로그인
+        </Link>
+      )}
+    </div>
+  );
+}
+
