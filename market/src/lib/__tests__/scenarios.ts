@@ -513,6 +513,15 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       await expect(repo.registerSeller({ ...input, businessNumber: "123-45-10017" })).rejects.toThrow(/이미 가입된 사업자등록번호/);
     });
 
+    it("이미 다른 셀러가 쓰는 휴대폰 번호로는 가입·변경할 수 없다", async () => {
+      await expect(repo.registerSeller({ ...input, phone: "010-1111-2222" })).rejects.toThrow(/이미 다른 셀러가 쓰는 휴대폰 번호/); // 테스트 셀러 번호
+      const db = await repo.getSnapshot();
+      const s1 = db.sellers.find((x) => x.id === "s1")!;
+      const base = { ownerName: s1.ownerName, businessName: s1.businessName };
+      await expect(repo.updateSellerProfile("s1", { ...base, phone: "01011112222" })).rejects.toThrow(/이미 다른 셀러가 쓰는 휴대폰 번호/);
+      await expect(repo.updateSellerProfile("s1", { ...base, phone: s1.phone })).resolves.toBeUndefined(); // 내 번호 그대로는 OK
+    });
+
     it("가입하면 바로 신청할 수 있는 셀러가 된다", async () => {
       const id = await repo.registerSeller(input);
       const db = await repo.getSnapshot();
@@ -638,6 +647,12 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       await repo.setSellerCategory("s5", "c-coffee");
       expect((await repo.getSnapshot()).sellers.find((s) => s.id === "s5")?.defaultCategoryId).toBe("c-coffee");
       await expect(repo.joinWaitlist("s5", "e1", "c-coffee")).resolves.toBeTruthy();
+    });
+
+    it("업종을 바꾸면 예전 업종으로 걸어 둔 자리 대기는 정리된다", async () => {
+      expect((await repo.getSnapshot()).waitlist.some((w) => w.id === "w2")).toBe(true); // 세진 레모네이드: 서울숲 커피 대기
+      await repo.setSellerCategory("s9", "c-meal");
+      expect((await repo.getSnapshot()).waitlist.some((w) => w.sellerId === "s9")).toBe(false);
     });
 
     it("행사 현장 연락처를 저장한다", async () => {
