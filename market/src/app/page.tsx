@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Badge, Empty, Loading } from "@/components/ui";
 import {
@@ -17,9 +16,7 @@ import {
 import type { Database, MarketEvent } from "@/lib/domain/types";
 import { categoryName, regionKey, waitlistStatus } from "@/lib/domain/ops";
 import { useDb } from "@/lib/hooks/use-db";
-import { enterAsAdmin, enterAsSeller } from "@/lib/hooks/use-session";
 import { useViewer } from "@/lib/hooks/use-viewer";
-import { loginRequired } from "@/lib/auth";
 import { today } from "@/lib/services";
 import { routes } from "@/lib/routes";
 import { mapUrl } from "@/lib/util";
@@ -171,7 +168,6 @@ function UpcomingMarkets({ db }: { db: Database }) {
 
 /** 방문객 첫 화면 */
 function VisitorHero({ isAdmin }: { isAdmin: boolean }) {
-  const router = useRouter();
   return (
     <>
       <section className="mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 p-5 text-white sm:p-7">
@@ -207,19 +203,6 @@ function VisitorHero({ isAdmin }: { isAdmin: boolean }) {
         )}
         <p className="mt-3 text-[11px] opacity-75">※ 시연용 데이터: 실제 장소를 무대로 했지만 행사 일정·셀러·신청 내역은 가상의 예시입니다.</p>
       </section>
-      {!loginRequired && !isAdmin && (
-        <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-600">
-          <span>👀 시연 사이트예요. 가입하지 않고 바로 체험해 볼 수도 있어요:</span>
-          <span className="flex gap-2">
-            <button type="button" onClick={() => { enterAsSeller(); router.push("/me"); }} className="rounded-lg bg-orange-50 px-3 py-1.5 font-semibold text-orange-700 hover:bg-orange-100">
-              셀러로 체험
-            </button>
-            <button type="button" onClick={() => { enterAsAdmin(); router.push("/admin"); }} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-200">
-              운영자로 체험
-            </button>
-          </span>
-        </div>
-      )}
     </>
   );
 }

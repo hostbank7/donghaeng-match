@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import { Card, Loading } from "@/components/ui";
 import { loginRequired, useAuth } from "@/lib/auth";
 import { useDb } from "@/lib/hooks/use-db";
-import { enterAsAdmin, enterAsSeller } from "@/lib/hooks/use-session";
 import { useViewer } from "@/lib/hooks/use-viewer";
 
-/** 셀러 화면인데 셀러가 아닐 때 (시연: 셀러 체험/가입, 로그인 모드: 로그인/가입) */
+/** 셀러 화면인데 셀러가 아닐 때 (가입 안내, 로그인 모드: 로그인/가입) */
 export function NeedSeller() {
   const auth = useAuth();
   const router = useRouter();
@@ -18,17 +17,13 @@ export function NeedSeller() {
       <Card className="mx-auto max-w-md py-10 text-center">
         <p className="text-3xl">🙋</p>
         <p className="mt-1 font-semibold">셀러 전용 화면이에요.</p>
-        <p className="mt-1 text-sm text-slate-500">시연 사이트라 샘플 셀러 계정으로 바로 체험할 수 있어요.</p>
+        <p className="mt-1 text-sm text-slate-500">셀러로 가입하면 행사 신청, 서류 관리, 알림을 쓸 수 있어요.</p>
         <div className="mt-4 flex justify-center gap-2">
-          <button
-            type="button"
-            className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
-            onClick={() => enterAsSeller()}
-          >
-            셀러로 체험하기
-          </button>
-          <Link href="/signup" className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <Link href="/signup" className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             셀러 가입
+          </Link>
+          <Link href="/guide" className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            입점 안내
           </Link>
         </div>
         <button type="button" className="mt-3 text-xs text-slate-500 underline" onClick={() => router.push("/")}>
@@ -70,14 +65,10 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       <Card className="mx-auto max-w-md py-10 text-center">
         <p className="text-3xl">🛠</p>
         <p className="mt-1 font-semibold">운영자 전용 화면이에요.</p>
-        <p className="mt-1 text-sm text-slate-500">시연 사이트라 본사 운영자 계정으로 바로 체험할 수 있어요.</p>
-        <button
-          type="button"
-          className="mt-4 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-          onClick={() => enterAsAdmin()}
-        >
-          운영자로 체험하기
-        </button>
+        <p className="mt-1 text-sm text-slate-500">운영자 로그인 후 이용할 수 있어요.</p>
+        <Link href="/login" className="mt-4 inline-block rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
+          운영자 로그인
+        </Link>
         <p className="mt-3">
           <Link href="/" className="text-xs text-slate-500 underline">
             행사 보러 가기
