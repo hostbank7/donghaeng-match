@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button, Card, ErrorList, Field, inputCls, Loading, PageHeader, errorText } from "@/components/ui";
 import { loginRequired, sendLoginCode, signOut, useAuth, verifyLoginCode } from "@/lib/auth";
 import { useDb } from "@/lib/hooks/use-db";
-import { DEMO_SELLER_ID, enterAsAdmin, enterAsSeller } from "@/lib/hooks/use-session";
+import { enterAsAdmin } from "@/lib/hooks/use-session";
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -108,92 +108,44 @@ export default function LoginPage() {
   );
 }
 
-/** 시연 모드: 로그인 대신 체험 계정으로 들어가기 */
+/** 시연 모드: 운영자 로그인 (실제 운영에서는 이메일 인증번호 로그인으로 바뀜) */
 function DemoEntry() {
   const db = useDb();
   const router = useRouter();
   if (!db) return <Loading />;
-  const demoSeller = db.sellers.find((s) => s.id === DEMO_SELLER_ID);
-  const regional = db.admins.filter((a) => a.role === "REGION");
+  const go = (id: string) => {
+    enterAsAdmin(id);
+    router.push("/admin");
+  };
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title="체험하기" desc="시연 사이트라 로그인 없이 셀러나 운영자 화면을 직접 써 볼 수 있어요. 실제 운영에서는 이메일 인증번호로 로그인합니다." />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="flex flex-col">
-          <p className="text-3xl">🙋</p>
-          <h2 className="mt-1 text-lg font-extrabold">셀러로 체험</h2>
-          <p className="mt-1 flex-1 text-sm text-slate-600">
-            &lsquo;{demoSeller?.businessName ?? "샘플 셀러"}&rsquo; 계정으로 행사 신청, 내 서류, 알림을 써 봅니다.
-          </p>
-          <Button
-            className="mt-4 w-full"
-            onClick={() => {
-              enterAsSeller();
-              router.push("/me");
-            }}
-          >
-            셀러로 들어가기
-          </Button>
-          <Link href="/signup" className="mt-2 text-center text-xs font-semibold text-orange-700 underline">
-            새 셀러로 가입해 보기
-          </Link>
-          <details className="mt-3 text-xs text-slate-500">
-            <summary className="cursor-pointer text-center">다른 샘플 셀러로 체험 (시연 시나리오용)</summary>
-            <label className="sr-only" htmlFor="demo-seller">샘플 셀러</label>
-            <select
-              id="demo-seller"
-              className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
-              defaultValue=""
-              onChange={(e) => {
-                if (!e.target.value) return;
-                enterAsSeller(e.target.value);
-                router.push("/me");
-              }}
+    <div className="mx-auto max-w-md">
+      <PageHeader title="운영자 로그인" desc="마켓메이트 운영팀 전용입니다. 셀러는 로그인 없이 셀러 가입으로 시작해요." />
+      <Card>
+        <p className="text-sm text-slate-600">들어갈 운영자 계정을 고르세요.</p>
+        <div className="mt-3 space-y-2">
+          {db.admins.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => go(a.id)}
+              className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left hover:border-slate-900"
             >
-              <option value="">셀러를 고르세요</option>
-              {db.sellers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.businessName}
-                </option>
-              ))}
-            </select>
-          </details>
-        </Card>
-        <div id="admin" className="scroll-mt-32">
-        <Card className="flex h-full flex-col">
-          <p className="text-3xl">🛠</p>
-          <h2 className="mt-1 text-lg font-extrabold">운영자로 체험</h2>
-          <p className="mt-1 flex-1 text-sm text-slate-600">본사 운영자로 신청 승인, 행사·도면, 현장 운영, 공지·문자 발송을 써 봅니다.</p>
-          <button
-            type="button"
-            className="mt-4 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-            onClick={() => {
-              enterAsAdmin();
-              router.push("/admin");
-            }}
-          >
-            운영자로 들어가기
-          </button>
-          {regional.length > 0 && (
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500">
-              지역 담당으로:
-              {regional.map((a) => (
-                <button
-                  key={a.id}
-                  className="font-semibold text-slate-700 underline"
-                  onClick={() => {
-                    enterAsAdmin(a.id);
-                    router.push("/admin");
-                  }}
-                >
-                  {a.regions.join("·")}
-                </button>
-              ))}
-            </div>
-          )}
-        </Card>
+              <span>
+                <span className="block font-bold">{a.role === "HQ" ? `본사 운영자 ${a.name}` : `${a.regions.join("·")} 지역 담당 ${a.name}`}</span>
+                <span className="block text-xs text-slate-500">{a.role === "HQ" ? "모든 지역 행사·셀러 관리" : `${a.regions.join("·")} 행사만 관리`}</span>
+              </span>
+              <span className="text-slate-400">→</span>
+            </button>
+          ))}
         </div>
-      </div>
+        <p className="mt-4 text-xs text-slate-400">※ 시연 사이트라 비밀번호 없이 들어갑니다. 실제 운영에서는 운영자 이메일 인증번호로 로그인합니다.</p>
+      </Card>
+      <p className="mt-4 text-center text-sm text-slate-500">
+        셀러이신가요?{" "}
+        <Link href="/signup" className="font-semibold text-orange-700 underline">
+          셀러 가입
+        </Link>
+      </p>
     </div>
   );
 }

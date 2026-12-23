@@ -1,6 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
+import { loginRequired } from "@/lib/auth";
+import { enterAsSeller } from "@/lib/hooks/use-session";
 import { Badge, Button, Card, Field, inputCls, Loading, Modal, PageHeader, errorText, useToast } from "@/components/ui";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
 import type { PenaltyType, Seller } from "@/lib/domain/types";
@@ -16,7 +19,9 @@ export default function SellersPage() {
   const [target, setTarget] = useState<{ seller: Seller; type: PenaltyType } | null>(null);
   const [memo, setMemo] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const { hq } = useAdmin(db);
+  const scope = useAdmin(db);
+  const { hq } = scope;
+  const router = useRouter();
 
   if (!db) return <Loading />;
   const sellers = db.sellers
@@ -68,6 +73,19 @@ export default function SellersPage() {
                     </td>
                     <td className="px-4">
                       <div className="flex justify-end gap-1">
+                        {!loginRequired && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title="이 셀러가 보는 화면으로 들어가기"
+                            onClick={() => {
+                              enterAsSeller(s.id, scope.admin?.id ?? "hq");
+                              router.push("/me");
+                            }}
+                          >
+                            셀러 화면 보기
+                          </Button>
+                        )}
                         <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "WARNING" })}>경고</Button>
                         <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "NO_SHOW" })}>무단 불참</Button>
                         {!hq ? null : restricted ? (

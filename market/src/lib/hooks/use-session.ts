@@ -13,6 +13,8 @@ export interface Session {
   sellerId: string;
   /** 운영자 계정 (본사 hq / 지역 담당) */
   adminId: string;
+  /** 운영자가 '셀러 화면 보기'로 들어왔을 때 돌아갈 운영자 계정 */
+  previewBy?: string;
 }
 
 const KEY = "market-session";
@@ -58,8 +60,7 @@ export function useSession() {
   return [session, setSession] as const;
 }
 
-/** 시연 모드 체험 계정 (셀러: 세진 레모네이드, 운영자: 본사) */
-export const DEMO_SELLER_ID = "s9";
-export const enterAsSeller = (sellerId = DEMO_SELLER_ID) => writeSession({ role: "seller", sellerId, adminId: "" });
-export const enterAsAdmin = (adminId = "hq") => writeSession({ role: "admin", adminId, sellerId: "" });
-export const leaveSession = () => writeSession({ role: "visitor", sellerId: "", adminId: "" });
+/** 계정 전환 (시연 모드: 로그인 대신) */
+export const enterAsSeller = (sellerId: string, previewBy?: string) => writeSession({ role: "seller", sellerId, adminId: "", previewBy });
+export const enterAsAdmin = (adminId = "hq") => writeSession({ role: "admin", adminId, sellerId: "", previewBy: undefined });
+export const leaveSession = () => writeSession({ role: "visitor", sellerId: "", adminId: "", previewBy: undefined });

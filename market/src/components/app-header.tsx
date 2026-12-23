@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDb, useDbError } from "@/lib/hooks/use-db";
-import { enterAsAdmin, leaveSession } from "@/lib/hooks/use-session";
+import { enterAsAdmin, leaveSession, useSession } from "@/lib/hooks/use-session";
 import { useViewer, type Viewer } from "@/lib/hooks/use-viewer";
 import { loginRequired, signOut, useAuth } from "@/lib/auth";
 import { adminLabel, isHq } from "@/lib/domain/scope";
@@ -15,8 +15,9 @@ import { activeAdminGroup, activeHref, ADMIN_GROUPS, groupCount, navCounts, SELL
 
 /**
  * 상단 메뉴: 보는 사람에 따라 다르게
- * - 방문객: 행사·달력·공지 + 체험하기(로그인)/셀러 가입
- * - 셀러: 내 홈·행사 찾기·내 신청·내 서류·알림 + 내 상호/체험 끝내기(로그아웃)
+ * - 방문객: 행사·달력·공지·입점 안내 + 셀러 가입 (로그인 모드: 로그인도)
+ * - 셀러: 내 홈·행사 찾기·내 신청·내 서류·알림 + 내 상호/로그아웃
+ *   (운영자가 '셀러 화면 보기'로 들어온 경우: 운영자 화면으로 돌아가기)
  * - 운영자: 대분류 2개(드롭다운) + 소분류 탭
  */
 export function AppHeader() {
@@ -25,6 +26,8 @@ export function AppHeader() {
   const viewer = useViewer(db);
   const pathname = usePathname();
   const counts = navCounts(db, viewer);
+  const [session] = useSession();
+  const previewing = !loginRequired && viewer.kind === "seller" && !!session.previewBy;
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
@@ -42,6 +45,11 @@ export function AppHeader() {
           >
             다시 시도
           </button>
+        </div>
+      )}
+      {previewing && (
+        <div className="bg-slate-900 px-4 py-1 text-center text-xs font-semibold text-white">
+          🛠 운영자가 &lsquo;{viewer.seller?.businessName}&rsquo; 셀러 화면을 보는 중입니다. 여기서 한 신청·취소는 실제로 반영됩니다.
         </div>
       )}
       {viewer.kind === "admin" && db && !isHq(viewer.admin) && (
@@ -74,7 +82,9 @@ function Logo({ href, tag }: { href: string; tag?: string }) {
 
 /** 방문객·셀러 */
 function PublicBar({ db, viewer, pathname, counts }: BarProps) {
+  const [session] = useSession();
   const seller = viewer.kind === "seller" ? viewer.seller : undefined;
+  const previewBy = seller && !loginRequired ? session.previewBy : undefined;
   const nav = seller ? SELLER_NAV : VISITOR_NAV;
   const here = activeHref(pathname, nav.map((n) => n.href));
   return (
@@ -108,7 +118,7 @@ function PublicBar({ db, viewer, pathname, counts }: BarProps) {
             <span className="hidden max-w-[12rem] truncate font-semibold text-slate-600 sm:inline">
               {db ? getCategory(db, seller.defaultCategoryId)?.emoji : ""} {seller.businessName}
             </span>
-            <LogoutButton />
+            {previewBy ? <BackToAdmin adminId={previewBy} /> : <LogoutButton />}
           </>
         ) : (
           <VisitorBox />
@@ -133,13 +143,31 @@ function VisitorBox() {
     );
   return (
     <>
-      <Link href="/login" className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm">
-        {loginRequired ? "로그인" : "체험하기"}
-      </Link>
+      {loginRequired && (
+        <Link href="/login" className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm">
+          로그인
+        </Link>
+      )}
       <Link href="/signup" className="whitespace-nowrap rounded-lg bg-orange-600 px-2.5 py-1.5 font-bold text-white shadow-sm hover:bg-orange-700 sm:px-3 sm:text-sm">
         셀러 가입
       </Link>
     </>
+  );
+}
+
+/** 운영자가 셀러 화면을 보는 중일 때 */
+function BackToAdmin({ adminId }: { adminId: string }) {
+  const router = useRouter();
+  return (
+    <button
+      className="whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 font-semibold text-white hover:bg-slate-800"
+      onClick={() => {
+        enterAsAdmin(adminId);
+        router.push("/admin/sellers");
+      }}
+    >
+      🛠 운영자 화면으로
+    </button>
   );
 }
 
@@ -154,7 +182,7 @@ function LogoutButton() {
         router.push("/");
       }}
     >
-      {loginRequired ? "로그아웃" : "체험 끝내기"}
+      로그아웃
     </button>
   );
 }
@@ -209,7 +237,7 @@ function AdminBar({ db, viewer, pathname, counts }: BarProps) {
             <span className="hidden max-w-[12rem] truncate text-slate-500 sm:inline">{auth.email}</span>
           ) : (
             <>
-              <label className="sr-only" htmlFor="demo-admin">체험 중인 운영자</label>
+              <label className="sr-only" htmlFor="demo-admin">운영자 계정</label>
               <select
                 id="demo-admin"
                 className="w-[8.5rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:w-auto"

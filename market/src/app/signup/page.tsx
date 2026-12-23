@@ -68,7 +68,7 @@ export default function SignupPage() {
     try {
       const id = await registerSeller(input);
       if (loginRequired) await refreshSession();
-      else setSession({ role: "seller", sellerId: id, adminId: "" });
+      else setSession({ role: "seller", sellerId: id, adminId: "", previewBy: undefined });
       toast("가입했습니다! 서류를 미리 올려 두면 신청할 때 자동으로 체크됩니다.");
       router.push("/my/docs");
     } catch (err) {

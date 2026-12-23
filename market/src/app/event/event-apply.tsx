@@ -26,7 +26,6 @@ import { docsOnFile } from "@/lib/domain/docs";
 import { categoryName, checkJoinWaitlist, noticesForEvent, publicNotices, regionKey, waitlistStatus } from "@/lib/domain/ops";
 import type { Booth, Database, DocumentChecks, MarketEvent, Seller } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
-import { enterAsSeller } from "@/lib/hooks/use-session";
 import { useViewer } from "@/lib/hooks/use-viewer";
 import { loginRequired } from "@/lib/auth";
 import { routes } from "@/lib/routes";
@@ -460,16 +459,8 @@ function EventPublicView({ db, event, isAdmin }: { db: Database; event: MarketEv
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/signup" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700">셀러 가입하고 신청</Link>
-              {loginRequired ? (
+              {loginRequired && (
                 <Link href="/login" className="rounded-lg border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800">로그인</Link>
-              ) : (
-                <button
-                  type="button"
-                  className="rounded-lg border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800"
-                  onClick={() => enterAsSeller()}
-                >
-                  셀러로 체험해 보기
-                </button>
               )}
             </div>
           </Card>
