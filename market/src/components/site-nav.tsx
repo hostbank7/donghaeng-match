@@ -9,7 +9,7 @@
 import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
 import { unreadNotifications } from "@/lib/domain/notify";
 import { unreadNotices } from "@/lib/domain/ops";
-import { eventsInScope } from "@/lib/domain/scope";
+import { eventsInScope, notificationsInScope, sellerIdsInScope } from "@/lib/domain/scope";
 import type { Database } from "@/lib/domain/types";
 import type { Viewer } from "@/lib/hooks/use-viewer";
 import { today } from "@/lib/services";
@@ -102,10 +102,11 @@ export function navCounts(db: Database | null, viewer: Viewer): Record<string, n
   }
   if (viewer.kind === "admin") {
     const inScope = new Set(eventsInScope(db, viewer.admin).map((e) => e.id));
+    const sellers = sellerIdsInScope(db, viewer.admin);
     return {
       "/admin/applications": db.applications.filter((a) => a.status === "PENDING" && inScope.has(a.eventId)).length,
-      "/admin/docs": pendingDocuments(db).length,
-      "/admin/outbox": db.notifications.filter((n) => n.sms === "QUEUED").length,
+      "/admin/docs": pendingDocuments(db).filter((d) => !sellers || sellers.has(d.sellerId)).length,
+      "/admin/outbox": notificationsInScope(db, viewer.admin, db.notifications).filter((n) => n.sms === "QUEUED").length,
     };
   }
   return {};

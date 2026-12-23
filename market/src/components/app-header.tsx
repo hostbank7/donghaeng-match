@@ -54,7 +54,7 @@ export function AppHeader() {
       )}
       {viewer.kind === "admin" && db && !isHq(viewer.admin) && (
         <div className="bg-indigo-600 px-4 py-1 text-center text-xs font-semibold text-white">
-          {adminLabel(viewer.admin)} — {viewer.admin?.regions.join("·")} 지역 행사·공지만 보이고 관리할 수 있습니다
+          {adminLabel(viewer.admin)} — {viewer.admin?.regions.join("·")} 지역 행사·셀러·공지만 보이고 관리할 수 있습니다
         </div>
       )}
     </header>
@@ -188,7 +188,7 @@ function LogoutButton() {
 }
 
 /** 운영자 */
-function AdminBar({ db, viewer, pathname, counts }: BarProps) {
+function AdminBar({ viewer, pathname, counts }: BarProps) {
   const auth = useAuth();
   const current = activeAdminGroup(pathname);
   const here = activeHref(pathname, ADMIN_GROUPS.flatMap((g) => g.items.map((i) => i.href)));
@@ -233,25 +233,10 @@ function AdminBar({ db, viewer, pathname, counts }: BarProps) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 text-xs">
-          {loginRequired ? (
-            <span className="hidden max-w-[12rem] truncate text-slate-500 sm:inline">{auth.email}</span>
-          ) : (
-            <>
-              <label className="sr-only" htmlFor="demo-admin">운영자 계정</label>
-              <select
-                id="demo-admin"
-                className="w-[8.5rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:w-auto"
-                value={viewer.admin?.id ?? "hq"}
-                onChange={(e) => enterAsAdmin(e.target.value)}
-              >
-                {db?.admins.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.role === "HQ" ? `본사 ${a.name}` : `${a.regions.join("·")} 담당 ${a.name}`}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+          <span className="max-w-[9rem] truncate rounded-lg bg-slate-100 px-2.5 py-1.5 font-bold text-slate-700 sm:max-w-xs">
+            {adminLabel(viewer.admin)}
+            {loginRequired && auth.email && <span className="ml-1 hidden font-normal text-slate-500 sm:inline">({auth.email})</span>}
+          </span>
           <span className="hidden sm:block">
             <LogoutButton />
           </span>

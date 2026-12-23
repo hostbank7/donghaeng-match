@@ -155,7 +155,7 @@ export interface Notice {
   recipientIds?: string[];
   /** 이 날짜까지 게시 (포함). 없으면 계속 */
   expiresAt?: string;
-  /** 작성자 표시 (예: 인천 담당 박인천) */
+  /** 작성자 표시 (예: 인천 운영자) */
   author?: string;
   createdAt: string;
 }

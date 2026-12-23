@@ -5,6 +5,8 @@ import { Badge, Button, Card, Empty, Loading, PageHeader, errorText, useToast } 
 import { ALIMTALK_TEMPLATE, NOTIFICATION_KIND_LABEL, OPS_CONTACT, outboxCsv, smsText } from "@/lib/domain/notify";
 import type { AppNotification, SmsStatus } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
+import { useAdmin } from "@/lib/hooks/use-admin";
+import { notificationsInScope } from "@/lib/domain/scope";
 import { markNotificationsSent } from "@/lib/services";
 
 const TABS: { key: SmsStatus; label: string }[] = [
@@ -15,12 +17,13 @@ const TABS: { key: SmsStatus; label: string }[] = [
 
 export default function OutboxPage() {
   const db = useDb();
+  const scope = useAdmin(db);
   const toast = useToast();
   const [tab, setTab] = useState<SmsStatus>("QUEUED");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   if (!db) return <Loading />;
 
-  const all = [...db.notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+  const all = notificationsInScope(db, scope.admin, db.notifications).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
   const list = all.filter((n) => n.sms === tab);
   const chosen = list.filter((n) => picked.has(n.id));
   const target = chosen.length ? chosen : list;

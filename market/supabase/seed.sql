@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 5,
+  "version": 6,
   "categories": [
     {
       "id": "c-bunsik",
@@ -3826,7 +3826,7 @@ select public.reset_demo_data($seed${
       "pinned": true,
       "urgent": false,
       "createdAt": "2026-12-01T09:00:00.000Z",
-      "author": "본사 김본부"
+      "author": "본사 관리자"
     },
     {
       "id": "n2",
@@ -3839,7 +3839,7 @@ select public.reset_demo_data($seed${
       "urgent": false,
       "expiresAt": "2027-02-28",
       "createdAt": "2026-12-10T09:00:00.000Z",
-      "author": "서울 담당 이서울"
+      "author": "서울 운영자"
     },
     {
       "id": "n3",
@@ -3851,7 +3851,7 @@ select public.reset_demo_data($seed${
       "pinned": false,
       "urgent": true,
       "createdAt": "2026-12-15T09:00:00.000Z",
-      "author": "인천 담당 박인천"
+      "author": "인천 운영자"
     },
     {
       "id": "n4",
@@ -3863,7 +3863,7 @@ select public.reset_demo_data($seed${
       "pinned": false,
       "urgent": false,
       "createdAt": "2026-12-14T09:00:00.000Z",
-      "author": "인천 담당 박인천"
+      "author": "인천 운영자"
     },
     {
       "id": "n5",
@@ -4089,14 +4089,14 @@ select public.reset_demo_data($seed${
   "admins": [
     {
       "id": "hq",
-      "name": "김본부",
+      "name": "본사 관리자",
       "role": "HQ",
       "regions": [],
       "phone": "010-1234-5678"
     },
     {
       "id": "m-seoul",
-      "name": "이서울",
+      "name": "서울 운영자",
       "role": "REGION",
       "regions": [
         "서울"
@@ -4105,7 +4105,7 @@ select public.reset_demo_data($seed${
     },
     {
       "id": "m-gyeonggi",
-      "name": "최경기",
+      "name": "경기 운영자",
       "role": "REGION",
       "regions": [
         "경기"
@@ -4114,7 +4114,7 @@ select public.reset_demo_data($seed${
     },
     {
       "id": "m-incheon",
-      "name": "박인천",
+      "name": "인천 운영자",
       "role": "REGION",
       "regions": [
         "인천"

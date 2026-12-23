@@ -6,7 +6,8 @@ import { boothSummary, formatEventPeriod, getEvent, quotaUsage } from "@/lib/dom
 import { pendingDocuments } from "@/lib/domain/docs";
 import { today } from "@/lib/services";
 import { addDays } from "@/lib/util";
-import type { Database, MarketEvent } from "@/lib/domain/types";
+import type { AdminUser, Database, MarketEvent } from "@/lib/domain/types";
+import { notificationsInScope } from "@/lib/domain/scope";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
@@ -38,7 +39,7 @@ export default function AdminDashboard() {
     <div>
       <PageHeader
         title="오늘 할 일"
-        desc={scope.hq ? `${scope.label}님, 전 지역에서 처리할 일입니다.` : `${scope.label}님이 담당하는 ${scope.admin?.regions.join("·")} 지역에서 처리할 일입니다.`}
+        desc={scope.hq ? `${scope.label} · 전 지역에서 처리할 일입니다.` : `${scope.label} · ${scope.admin?.regions.join("·")} 지역에서 처리할 일입니다.`}
         actions={
           <Link href="/admin/events/new" className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             + 새 행사 등록
@@ -46,7 +47,7 @@ export default function AdminDashboard() {
         }
       />
 
-      <TodayTodo db={db} events={events} pendingTotal={pendingTotal} />
+      <TodayTodo db={db} events={events} pendingTotal={pendingTotal} admin={scope.admin} sellerIds={scope.sellerIds} />
 
       <h2 className="mb-3 mt-8 text-lg font-extrabold">{scope.hq ? "지점별 모집 현황" : `${scope.admin?.regions.join("·")} 지역 모집 현황`}</h2>
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -178,14 +179,14 @@ function EventSummaryCard({ db, event }: { db: Database; event: MarketEvent }) {
 }
 
 /** 오늘 할 일: 누르면 바로 처리 화면으로 */
-function TodayTodo({ db, events, pendingTotal }: { db: Database; events: MarketEvent[]; pendingTotal: number }) {
+function TodayTodo({ db, events, pendingTotal, admin, sellerIds }: { db: Database; events: MarketEvent[]; pendingTotal: number; admin: AdminUser | undefined; sellerIds: Set<string> | null }) {
   const t = today();
   const ids = new Set(events.map((e) => e.id));
   const todayEvents = events.filter((e) => e.status !== "CANCELLED" && e.startDate <= t && e.endDate >= t);
   const soon = addDays(t, 3);
   const closing = events.filter((e) => e.status === "OPEN" && e.applyDeadline >= t && e.applyDeadline <= soon);
-  const docs = pendingDocuments(db).length;
-  const queued = db.notifications.filter((n) => n.sms === "QUEUED").length;
+  const docs = pendingDocuments(db).filter((d) => !sellerIds || sellerIds.has(d.sellerId)).length;
+  const queued = notificationsInScope(db, admin, db.notifications).filter((n) => n.sms === "QUEUED").length;
   const unacked = db.applications.filter((a) => a.status === "APPROVED" && ids.has(a.eventId) && !a.guideAckAt && (getEvent(db, a.eventId)?.endDate ?? "") >= t).length;
 
   const items = [

@@ -3,7 +3,7 @@ import { LocalStorageRepository } from "../data/local-repository";
 import { createSeedDatabase } from "../data/seed";
 import { buildRecruitMessage, checkEligibility, getBooth, getEvent, quotaUsage } from "../domain/rules";
 import { docAlerts, docState, docsOnFile } from "../domain/docs";
-import { canEditNotice, canSeeNotice, eventsInScope, getAdmin } from "../domain/scope";
+import { adminLabel, canEditNotice, canSeeNotice, eventsInScope, getAdmin, notificationsInScope, sellerIdsInScope } from "../domain/scope";
 import { defineRepositoryScenarios } from "./scenarios";
 
 const TODAY = "2026-12-16";
@@ -131,6 +131,34 @@ describe("지역 담당자 범위", () => {
     expect(canSeeNotice(db, incheon, n1)).toBe(true);
     expect(canEditNotice(db, incheon, n1)).toBe(false);
     expect(canEditNotice(db, incheon, db.notices.find((n) => n.id === "n3")!)).toBe(true);
+  });
+
+  it("이름은 본사 관리자 / 지역 운영자, 셀러·문자도 담당 지역만", () => {
+    const hq = getAdmin(db, "hq");
+    const seoul = getAdmin(db, "m-seoul");
+    const incheon = getAdmin(db, "m-incheon");
+    expect([hq, seoul, incheon].map(adminLabel)).toEqual(["본사 관리자", "서울 운영자", "인천 운영자"]);
+    expect(sellerIdsInScope(db, hq)).toBeNull();
+    const seoulSellers = sellerIdsInScope(db, seoul)!;
+    const seoulEvents = new Set(eventsInScope(db, seoul).map((e) => e.id));
+    // 서울 행사에 신청한 셀러는 모두 포함, 인천 행사에만 신청한 셀러는 제외
+    for (const a of db.applications.filter((x) => seoulEvents.has(x.eventId))) expect(seoulSellers.has(a.sellerId)).toBe(true);
+    const incheonOnly = db.sellers.filter(
+      (s) =>
+        db.applications.some((a) => a.sellerId === s.id) &&
+        db.applications.filter((a) => a.sellerId === s.id).every((a) => ["e1", "e2", "e9"].includes(a.eventId)) &&
+        !db.waitlist.some((w) => w.sellerId === s.id && seoulEvents.has(w.eventId)) &&
+        !s.interestRegions?.includes("서울"),
+    );
+    expect(incheonOnly.length).toBeGreaterThan(0);
+    for (const s of incheonOnly) expect(seoulSellers.has(s.id)).toBe(false);
+    // 문자 발송함: 다른 지역 행사 링크가 달린 알림은 빠짐
+    const fake = [
+      { sellerId: [...seoulSellers][0], link: "/event?id=e1" },
+      { sellerId: [...seoulSellers][0], link: "/my" },
+    ];
+    expect(notificationsInScope(db, seoul, fake)).toHaveLength(1);
+    expect(notificationsInScope(db, hq, fake)).toHaveLength(2);
   });
 });
 

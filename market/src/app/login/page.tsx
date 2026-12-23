@@ -7,6 +7,7 @@ import { Button, Card, ErrorList, Field, inputCls, Loading, PageHeader, errorTex
 import { loginRequired, sendLoginCode, signOut, useAuth, verifyLoginCode } from "@/lib/auth";
 import { useDb } from "@/lib/hooks/use-db";
 import { enterAsAdmin } from "@/lib/hooks/use-session";
+import { adminLabel } from "@/lib/domain/scope";
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -131,8 +132,8 @@ function DemoEntry() {
               className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left hover:border-slate-900"
             >
               <span>
-                <span className="block font-bold">{a.role === "HQ" ? `본사 운영자 ${a.name}` : `${a.regions.join("·")} 지역 담당 ${a.name}`}</span>
-                <span className="block text-xs text-slate-500">{a.role === "HQ" ? "모든 지역 행사·셀러 관리" : `${a.regions.join("·")} 행사만 관리`}</span>
+                <span className="block font-bold">{adminLabel(a)}</span>
+                <span className="block text-xs text-slate-500">{a.role === "HQ" ? "모든 지역 행사·셀러를 보고 관리" : `${a.regions.join("·")} 지역 행사·셀러만 보고 관리`}</span>
               </span>
               <span className="text-slate-400">→</span>
             </button>

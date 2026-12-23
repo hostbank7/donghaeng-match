@@ -15,14 +15,17 @@ import {
   ZONE_LABEL,
 } from "@/lib/domain/rules";
 import { useDb } from "@/lib/hooks/use-db";
+import { useAdmin } from "@/lib/hooks/use-admin";
 
 export function PrintSheet({ eventId }: { eventId: string }) {
   const db = useDb();
+  const scope = useAdmin(db);
   const [includePending, setIncludePending] = useState(false);
   const [showPhone, setShowPhone] = useState(true);
   if (!db) return <Loading />;
   const event = getEvent(db, eventId);
   if (!event) return <Empty>행사를 찾을 수 없습니다.</Empty>;
+  if (!scope.canManage(event)) return <Empty>{scope.label}은(는) 담당 지역 행사만 볼 수 있습니다.</Empty>;
 
   const booths = boothsOfEvent(db, eventId);
   const rows = booths.map((b) => {
