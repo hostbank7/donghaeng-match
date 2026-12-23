@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 10,
+  "version": 11,
   "categories": [
     {
       "id": "c-bunsik",
@@ -3854,13 +3854,6 @@ select public.reset_demo_data($seed${
       "categoryId": "c-coffee",
       "sellerId": "s9",
       "createdAt": "2026-12-15T10:00:00.000Z"
-    },
-    {
-      "id": "w3",
-      "eventId": "e4",
-      "categoryId": "c-meal",
-      "sellerId": "s3",
-      "createdAt": "2026-12-15T11:00:00.000Z"
     }
   ],
   "notices": [

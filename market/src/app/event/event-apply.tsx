@@ -51,13 +51,8 @@ export function EventApply({ eventId }: { eventId: string }) {
 function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; seller: Seller }) {
   const router = useRouter();
   const toast = useToast();
-  const [categoryId, setCategoryId] = useState<string>(() => {
-    if (event.quotas.some((q) => q.categoryId === seller.defaultCategoryId)) return seller.defaultCategoryId;
-    // 내 업종을 모집하지 않으면: 같은 구역의 열린 업종 → 아무 열린 업종 → 첫 업종
-    const zone = getCategory(db, seller.defaultCategoryId)?.zone;
-    const open = quotaUsage(db, event).filter((q) => !q.soldOut);
-    return (open.find((q) => q.category?.zone === zone) ?? open[0] ?? { categoryId: event.quotas[0]?.categoryId ?? "" }).categoryId;
-  });
+  // 가입한 주 업종으로만 신청 (욕심 신청 → 불참 방지). 업종 변경은 운영팀이
+  const categoryId = seller.defaultCategoryId;
   const [boothId, setBoothId] = useState<string | null>(null);
   const [businessName, setBusinessName] = useState(seller.businessName);
   const [menus, setMenus] = useState<string[]>(["", "", ""]);
@@ -174,44 +169,30 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
         </section>
       )}
 
-      {/* 업종 쿼터 */}
-      <Card>
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="font-bold">업종별 모집 현황</h2>
-          <p className="text-xs text-slate-500">정원이 차면 자동 마감되어 같은 업종은 더 신청할 수 없어요.</p>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {usage.map((q) => {
-            const mine = q.categoryId === categoryId;
-            return (
-              <button
-                key={q.categoryId}
-                type="button"
-                disabled={!!myApp}
-                onClick={() => {
-                  setCategoryId(q.categoryId);
-                  setBoothId(null);
-                }}
-                className={`rounded-xl border px-3 py-2 text-left transition ${
-                  q.soldOut ? "border-rose-200 bg-rose-50" : "border-slate-200 bg-white hover:border-orange-300"
-                } ${mine ? "ring-2 ring-orange-500" : ""}`}
-              >
-                <p className="truncate text-sm font-semibold">
-                  {q.category?.emoji} {q.category?.name}
-                </p>
-                <p className="mt-0.5 text-xs">
-                  {q.soldOut ? (
-                    <span className="font-bold text-rose-600">마감</span>
+      {/* 내 업종 모집 현황: 셀러는 가입한 업종만 보고 그 업종으로만 신청 */}
+      {(() => {
+        const q = usage.find((u) => u.categoryId === categoryId);
+        return (
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold text-slate-500">내 업종 모집 현황</p>
+                <p className="mt-0.5 text-lg font-bold">
+                  {category?.emoji} {category?.name ?? "업종 미지정"}{" "}
+                  {!q ? (
+                    <span className="text-sm font-semibold text-slate-500">· 이 행사는 모집하지 않아요</span>
+                  ) : q.soldOut ? (
+                    <span className="text-sm font-bold text-rose-600">· 마감 (최대 {q.maxTeams}팀)</span>
                   ) : (
-                    <span className="font-semibold text-emerald-700">{q.remaining}팀 남음</span>
+                    <span className="text-sm font-semibold text-emerald-700">· {q.remaining}팀 남음 (최대 {q.maxTeams}팀)</span>
                   )}
-                  <span className="text-slate-400"> · 최대 {q.maxTeams}팀</span>
                 </p>
-              </button>
-            );
-          })}
-        </div>
-      </Card>
+              </div>
+              <p className="text-xs text-slate-500">가입한 업종으로만 신청할 수 있어요. 업종이 바뀌었다면 운영팀에 문의해 주세요.</p>
+            </div>
+          </Card>
+        );
+      })()}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         {/* 도면 */}
@@ -340,21 +321,8 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
                   </div>
                   <ErrorList errors={boothLevel.map((v) => v.message)} />
 
-                  <Field label="신청 업종">
-                    <select
-                      className={inputCls}
-                      value={categoryId}
-                      onChange={(e) => {
-                        setCategoryId(e.target.value);
-                        setBoothId(null);
-                      }}
-                    >
-                      {usage.map((q) => (
-                        <option key={q.categoryId} value={q.categoryId} disabled={q.soldOut}>
-                          {q.category?.name} {q.soldOut ? "(마감)" : `(${q.remaining}팀 남음)`}
-                        </option>
-                      ))}
-                    </select>
+                  <Field label="신청 업종" hint="가입한 업종으로 신청돼요.">
+                    <input className={inputCls} value={category ? `${category.emoji} ${category.name}` : "업종 미지정"} disabled />
                   </Field>
                   <Field label="상호명">
                     <input className={inputCls} value={businessName} onChange={(e) => setBusinessName(e.target.value)} />

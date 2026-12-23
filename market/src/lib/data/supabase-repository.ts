@@ -521,6 +521,9 @@ export class SupabaseRepository implements Repository {
   async confirmPayment(applicationId: string, ok: boolean) {
     await this.rpc("confirm_payment", { p_application_id: applicationId, p_ok: ok });
   }
+  async setSellerCategory(sellerId: string, categoryId: string) {
+    await this.rpc("set_seller_category", { p_seller_id: sellerId, p_category_id: categoryId });
+  }
   async updateSellerProfile(sellerId: string, input: SellerProfileInput) {
     await this.rpc("update_seller_profile", { p_seller_id: sellerId, p: input });
   }

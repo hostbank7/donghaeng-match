@@ -10,7 +10,7 @@ import type { PenaltyType, Seller } from "@/lib/domain/types";
 import { DocChips } from "@/components/doc-review";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
-import { addPenalty, NO_SHOW_RESTRICT_THRESHOLD, PENALTY_DISPLAY, today, WARNING_RESTRICT_THRESHOLD } from "@/lib/services";
+import { addPenalty, NO_SHOW_RESTRICT_THRESHOLD, PENALTY_DISPLAY, setSellerCategory, today, WARNING_RESTRICT_THRESHOLD } from "@/lib/services";
 
 export default function SellersPage() {
   const db = useDb();
@@ -42,7 +42,7 @@ export default function SellersPage() {
           <thead className="bg-slate-50 text-left text-xs text-slate-500">
             <tr>
               <th className="px-4 py-2">셀러</th>
-              <th className="px-2 py-2">기본 업종</th>
+              <th className="px-2 py-2" title="셀러는 이 업종으로만 신청할 수 있어요">신청 업종</th>
               <th className="px-2 py-2">신청</th>
               <th className="px-2 py-2">경고</th>
               <th className="px-2 py-2">무단 불참</th>
@@ -63,7 +63,29 @@ export default function SellersPage() {
                         <p className="text-xs text-slate-500">{s.ownerName} · {s.businessNumber} · {s.phone}</p>
                       </button>
                     </td>
-                    <td className="px-2">{getCategory(db, s.defaultCategoryId)?.name}</td>
+                    <td className="px-2">
+                      <select
+                        aria-label={`${s.businessName} 신청 업종`}
+                        className="max-w-[9.5rem] rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm"
+                        value={s.defaultCategoryId}
+                        onChange={async (e) => {
+                          const to = getCategory(db, e.target.value);
+                          if (!to || !confirm(`${s.businessName}의 신청 업종을 '${to.name}'(으)로 바꿀까요?\n이미 낸 신청은 그대로이고, 앞으로의 신청부터 이 업종으로만 할 수 있어요.`)) return;
+                          try {
+                            await setSellerCategory(s.id, to.id);
+                            toast(`${s.businessName} 업종을 '${to.name}'(으)로 바꿨습니다.`);
+                          } catch (err) {
+                            toast(errorText(err));
+                          }
+                        }}
+                      >
+                        {db.categories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.emoji} {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
                     <td className="px-2 text-xs text-slate-600">
                       확정 {apps.filter((a) => a.status === "APPROVED").length} · 대기 {apps.filter((a) => a.status === "PENDING").length}
                     </td>

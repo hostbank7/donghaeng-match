@@ -21,5 +21,6 @@ psql "$TEST_URL" -qX -v ON_ERROR_STOP=1 \
   -f supabase/migrations/20261227000009_plain_words.sql \
   -f supabase/migrations/20261228000010_host_inquiries.sql \
   -f supabase/migrations/20261229000011_seller_self.sql \
-  -f supabase/migrations/20261230000012_payments.sql
+  -f supabase/migrations/20261230000012_payments.sql \
+  -f supabase/migrations/20261231000013_seller_category.sql
 TEST_DATABASE_URL="$TEST_URL" npx vitest run src/lib/__tests__/supabase.test.ts

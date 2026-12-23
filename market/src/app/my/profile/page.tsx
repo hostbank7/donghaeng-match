@@ -7,7 +7,7 @@ import { Button, Card, ErrorList, Field, inputCls, Loading, PageHeader, errorTex
 import { formatPhone } from "@/lib/domain/account";
 import { ZONE_LABEL } from "@/lib/domain/rules";
 import { validateSellerProfile, type SellerProfileInput } from "@/lib/domain/seller-self";
-import type { Database, Seller, ZoneType } from "@/lib/domain/types";
+import type { Database, Seller } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
 import { updateSellerProfile } from "@/lib/services";
@@ -28,19 +28,16 @@ function ProfileForm({ db, seller }: { db: Database; seller: Seller }) {
     ownerName: seller.ownerName,
     businessName: seller.businessName,
     phone: seller.phone,
-    defaultCategoryId: seller.defaultCategoryId,
     vehicleNo: seller.vehicleNo ?? "",
   });
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof SellerProfileInput>(k: K, v: SellerProfileInput[K]) => setF((x) => ({ ...x, [k]: v }));
-  const cat = db.categories.find((c) => c.id === f.defaultCategoryId);
-  const zones: ZoneType[] = ["FOOD_TRUCK", "GENERAL"];
+  const cat = db.categories.find((c) => c.id === seller.defaultCategoryId);
   const changed =
     f.ownerName !== seller.ownerName ||
     f.businessName !== seller.businessName ||
     f.phone !== seller.phone ||
-    f.defaultCategoryId !== seller.defaultCategoryId ||
     (f.vehicleNo ?? "") !== (seller.vehicleNo ?? "");
 
   const submit = async (e: React.FormEvent) => {
@@ -61,7 +58,7 @@ function ProfileForm({ db, seller }: { db: Database; seller: Seller }) {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="내 정보 수정" desc="연락처나 업종이 바뀌면 여기서 고쳐 주세요. 확정·반려 알림 문자는 이 번호로 갑니다." />
+      <PageHeader title="내 정보 수정" desc="연락처가 바뀌면 여기서 고쳐 주세요. 확정·반려 알림 문자는 이 번호로 갑니다." />
       <Card>
         <form onSubmit={submit} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -85,20 +82,8 @@ function ProfileForm({ db, seller }: { db: Database; seller: Seller }) {
               <input className={inputCls} value={seller.businessNumber} disabled />
             </Field>
           </div>
-          <Field label="주 업종" hint="신청서에 처음 선택되는 업종이에요. 행사마다 다른 업종으로도 신청할 수 있어요.">
-            <select className={inputCls} value={f.defaultCategoryId} onChange={(e) => set("defaultCategoryId", e.target.value)}>
-              {zones.map((z) => (
-                <optgroup key={z} label={ZONE_LABEL[z]}>
-                  {db.categories
-                    .filter((c) => c.zone === z)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.emoji} {c.name}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
+          <Field label="신청 업종" hint="가입할 때 고른 업종으로만 신청할 수 있어요. 업종이 바뀌었다면 운영팀에 문의해 주세요.">
+            <input className={inputCls} value={cat ? `${cat.emoji} ${cat.name} · ${ZONE_LABEL[cat.zone]}` : "미지정"} disabled />
           </Field>
           {cat?.zone === "FOOD_TRUCK" && (
             <Field label="푸드트럭 차량번호 (선택)">

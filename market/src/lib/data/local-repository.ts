@@ -205,6 +205,9 @@ export class LocalStorageRepository implements Repository {
   confirmPayment(applicationId: string, ok: boolean) {
     return this.mutate((db) => cmd.confirmPayment(db, applicationId, ok), { notify: false });
   }
+  setSellerCategory(sellerId: string, categoryId: string) {
+    return this.mutate((db) => cmd.setSellerCategory(db, sellerId, categoryId), { notify: false });
+  }
   updateSellerProfile(sellerId: string, input: SellerProfileInput) {
     return this.mutate((db) => cmd.updateSellerProfile(db, sellerId, input), { notify: false });
   }

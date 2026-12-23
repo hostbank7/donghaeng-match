@@ -21,6 +21,8 @@ describe.skipIf(!url)("Supabase 저장소 (PostgreSQL)", () => {
 
   it("동시에 같은 업종을 신청해도 정원(1팀)을 넘지 않는다", async () => {
     await repo.reset();
+    // 셀러는 가입한 업종으로만 신청 → 세 셀러 모두 닭꼬치 업종으로
+    await pool.query("update public.sellers set default_category_id = 'c-skewer' where id in ('s5', 's6', 's12')");
     // 월미도 닭꼬치(최대 1팀)에 서로 다른 셀러 3명이 동시에 다른 부스로 신청
     const attempts = await Promise.allSettled([
       repo.submitApplication({ sellerId: "s5", eventId: "e1", boothId: "e1-F3", categoryId: "c-skewer", form: foodForm("A") }),
@@ -33,8 +35,17 @@ describe.skipIf(!url)("Supabase 저장소 (PostgreSQL)", () => {
     expect(snap.applications.filter((a) => a.eventId === "e1" && a.categoryId === "c-skewer" && a.status === "PENDING")).toHaveLength(1);
   });
 
+  it("가입한 업종이 아니면 서버가 신청·대기 등록을 막는다", async () => {
+    await repo.reset();
+    await expect(
+      repo.submitApplication({ sellerId: "s5", eventId: "e3", boothId: "e3-F3", categoryId: "c-coffee", form: foodForm("x") }),
+    ).rejects.toThrow(/가입한 주 업종\('디저트\/간식'\)으로만/);
+    await expect(repo.joinWaitlist("s5", "e1", "c-coffee")).rejects.toThrow(/가입한 주 업종/);
+  });
+
   it("동시에 같은 부스를 신청해도 한 명만 성공한다", async () => {
     await repo.reset();
+    await pool.query("update public.sellers set default_category_id = case id when 's5' then 'c-meal' else 'c-skewer' end where id in ('s5', 's6')");
     const attempts = await Promise.allSettled([
       repo.submitApplication({ sellerId: "s5", eventId: "e3", boothId: "e3-F3", categoryId: "c-meal", form: foodForm("A") }),
       repo.submitApplication({ sellerId: "s6", eventId: "e3", boothId: "e3-F3", categoryId: "c-skewer", form: foodForm("B") }),
@@ -113,11 +124,20 @@ describe.skipIf(!url)("Supabase 저장소 (PostgreSQL)", () => {
       await expect(hq.addPenalty("s9", "RESTRICT", "x")).resolves.toBeTruthy();
     });
 
+    it("셀러 업종 변경은 운영자만, 지역 운영자는 담당 셀러만", async () => {
+      await expect(repo.setSellerCategory("s3", "c-meal")).rejects.toThrow(/운영자/); // 로그인 안 함
+      await expect(as(UID.incheon).setSellerCategory("s20", "c-meal")).rejects.toThrow(/담당 지역\(인천\) 셀러만/); // 서울 셀러
+      await expect(as(UID.incheon).setSellerCategory("s3", "c-meal")).resolves.toBeUndefined(); // 인천 셀러
+      await expect(as(UID.hq).setSellerCategory("s20", "c-kids")).resolves.toBeUndefined();
+      const { rows } = await pool.query("select id, default_category_id from public.sellers where id in ('s3', 's20') order by id");
+      expect(rows).toEqual([{ id: "s20", default_category_id: "c-kids" }, { id: "s3", default_category_id: "c-meal" }]);
+    });
+
     it("불참 알리기·내 정보 수정은 셀러 본인만", async () => {
       const { rows } = await pool.query("select id from public.applications where event_id = 'e1' and seller_id = 's1'");
       await expect(repo.requestWithdraw(rows[0].id, "s1", "사정")).rejects.toThrow(/본인 신청만/);
       await expect(
-        as(UID.incheon).updateSellerProfile("s1", { ownerName: "a", businessName: "b", phone: "01012345678", defaultCategoryId: "c-meal" }),
+        as(UID.incheon).updateSellerProfile("s1", { ownerName: "a", businessName: "b", phone: "01012345678" }),
       ).rejects.toThrow(/본인 정보만/);
     });
 
