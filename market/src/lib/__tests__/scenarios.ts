@@ -524,5 +524,60 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       ).resolves.toMatchObject({ status: "PENDING" });
     });
   });
-}
 
+  describe(`${label}: 행사 개최 문의`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const input = {
+      orgName: "부천 ○○상가번영회",
+      contactName: "윤문의",
+      phone: "01077778888",
+      email: "",
+      regionKey: "경기",
+      regionDetail: "부천시 원미구",
+      venue: "상가 앞 보행자 거리",
+      preferredDate: "2027-05-08",
+      scale: "1천~5천 명",
+      kind: "BOTH" as const,
+      message: "어린이날 주간에 상가 활성화 행사를 열고 싶습니다.",
+      agreed: true,
+    };
+
+    it("샘플 문의 3건이 들어 있다", async () => {
+      const db = await repo.getSnapshot();
+      expect(db.inquiries.map((q) => q.id).sort()).toEqual(["q1", "q2", "q3"]);
+      expect(db.inquiries.find((q) => q.id === "q2")).toMatchObject({ status: "CONTACTED", handledBy: "서울 운영자", region: "서울 마포구" });
+    });
+
+    it("입력값을 검사한다", async () => {
+      await expect(
+        repo.submitHostInquiry({ ...input, orgName: " ", phone: "123", regionKey: "부산", message: "짧음", agreed: false }),
+      ).rejects.toThrow(
+        new DomainError([
+          "기관·단체·회사 이름을 입력해 주세요. (개인이면 이름)",
+          "연락처를 확인해 주세요.",
+          "지역을 선택해 주세요.",
+          "문의 내용을 10자 이상 적어 주세요.",
+          "개인정보 수집·이용에 동의해 주세요.",
+        ]),
+      );
+    });
+
+    it("접수하면 새 문의로 저장되고, 운영자가 상태와 메모를 바꾼다", async () => {
+      const id = await repo.submitHostInquiry(input);
+      let q = (await repo.getSnapshot()).inquiries.find((x) => x.id === id);
+      expect(q).toMatchObject({ status: "NEW", region: "경기 부천시 원미구", phone: "010-7777-8888", kind: "BOTH", orgName: "부천 ○○상가번영회" });
+      expect(q?.email).toBeUndefined();
+      await repo.updateHostInquiry(id, "CONTACTED", " 12/20 통화 ", "경기 운영자");
+      q = (await repo.getSnapshot()).inquiries.find((x) => x.id === id);
+      expect(q).toMatchObject({ status: "CONTACTED", adminMemo: "12/20 통화", handledBy: "경기 운영자" });
+      expect(q?.updatedAt).toBeTruthy();
+      // '그 외' 지역은 '기타'로 저장 (본사 관리자 담당)
+      const other = await repo.submitHostInquiry({ ...input, regionKey: "그 외", regionDetail: "강원 춘천시", phone: "010-1111-2222" });
+      expect((await repo.getSnapshot()).inquiries.find((x) => x.id === other)?.region).toBe("기타 강원 춘천시");
+    });
+  });
+}

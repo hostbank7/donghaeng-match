@@ -16,6 +16,7 @@ export function SiteFooter() {
         <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link href="/guide" className="hover:text-orange-700">입점 안내</Link>
           <Link href="/signup" className="hover:text-orange-700">셀러 가입</Link>
+          <Link href="/host" className="hover:text-orange-700">행사 개최 문의</Link>
           <Link href="/login" className="hover:text-slate-900">운영자 로그인</Link>
           {!loginRequired && (
             <button

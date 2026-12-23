@@ -9,6 +9,7 @@
  */
 import type { ApplicationFormInput } from "../domain/rules";
 import type { SellerSignupInput } from "../domain/account";
+import type { HostInquiryInput } from "../domain/inquiry";
 import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
 import type {
@@ -16,6 +17,7 @@ import type {
   Booth,
   Database,
   DocStatus,
+  InquiryStatus,
   MarketEvent,
   Notice,
   PenaltyType,
@@ -55,6 +57,10 @@ export interface Repository {
   markNotificationsRead(sellerId: string): Promise<void>;
   /** 운영자: 문자·알림톡 발송 완료 처리, 처리한 건수 */
   markNotificationsSent(ids: string[]): Promise<number>;
+  /** 누구나: 행사 개최 문의 접수 → 문의 번호 */
+  submitHostInquiry(input: HostInquiryInput): Promise<string>;
+  /** 운영자: 개최 문의 처리 상태·메모 (지역 운영자는 담당 지역 문의만) */
+  updateHostInquiry(id: string, status: InquiryStatus, memo: string, handledBy: string): Promise<void>;
   /** 관심 지역 저장 (지역 첫 단어 목록, 빈 배열이면 모든 지역) */
   setInterestRegions(sellerId: string, regions: string[]): Promise<void>;
   /** 서류 보관함에 파일 + 유효기간 등록 (운영자 확인 대기) */

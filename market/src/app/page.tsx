@@ -121,6 +121,20 @@ export default function HomePage() {
           </section>
         ))}
       </div>
+
+      {!me && viewer.kind !== "admin" && (
+        <Link
+          href="/host"
+          className="mt-10 flex flex-col gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-5 transition hover:shadow-md sm:flex-row sm:items-center"
+        >
+          <span className="text-3xl">🎪</span>
+          <span className="flex-1">
+            <span className="block font-extrabold text-slate-900">우리 동네에서도 마켓을 열고 싶다면</span>
+            <span className="block text-sm text-slate-600">지자체·상가·아파트·회사 어디든 좋아요. 장소와 날짜를 남겨 주시면 지역 운영자가 연락드립니다.</span>
+          </span>
+          <span className="rounded-xl bg-orange-600 px-4 py-2.5 text-center text-sm font-bold text-white">행사 개최 문의 →</span>
+        </Link>
+      )}
     </div>
   );
 }

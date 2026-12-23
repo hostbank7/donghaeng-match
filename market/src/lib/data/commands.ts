@@ -45,6 +45,8 @@ import type {
 } from "../domain/types";
 import { addDays, newId, nowIso } from "../util";
 import type { SubmitApplicationInput } from "./repository";
+import { INQUIRY_STATUS_LABEL, toInquiry, validateInquiry, type HostInquiryInput } from "../domain/inquiry";
+import type { InquiryStatus } from "../domain/types";
 
 function findApp(db: Database, id: string) {
   const app = db.applications.find((a) => a.id === id);
@@ -391,4 +393,23 @@ export function registerSeller(db: Database, input: SellerSignupInput): Seller {
   };
   db.sellers.push(seller);
   return seller;
+}
+
+// ───────────────────────── 행사 개최 문의 ─────────────────────────
+
+export function submitHostInquiry(db: Database, input: HostInquiryInput): string {
+  fail(validateInquiry(input));
+  const q = toInquiry(newId("q"), input, nowIso());
+  db.inquiries.push(q);
+  return q.id;
+}
+
+export function updateHostInquiry(db: Database, id: string, status: InquiryStatus, memo: string, handledBy: string) {
+  const q = db.inquiries.find((x) => x.id === id);
+  if (!q) throw new DomainError(["문의를 찾을 수 없습니다."]);
+  if (!INQUIRY_STATUS_LABEL[status]) throw new DomainError(["처리 상태를 확인해 주세요."]);
+  q.status = status;
+  q.adminMemo = memo.trim() || undefined;
+  q.handledBy = handledBy;
+  q.updatedAt = nowIso();
 }

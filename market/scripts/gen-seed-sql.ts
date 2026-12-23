@@ -7,12 +7,15 @@ import { writeFileSync } from "node:fs";
 import { createSeedDatabase } from "../src/lib/data/seed";
 
 const TAG = "$seed$";
-const json = JSON.stringify(createSeedDatabase(), null, 2);
+const db = createSeedDatabase();
+const json = JSON.stringify(db, null, 2);
+const inquiries = JSON.stringify({ inquiries: db.inquiries }, null, 2);
 if (json.includes(TAG)) throw new Error("seed JSON에 구분자가 들어 있습니다");
 const sql = [
   "-- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.",
   "-- 원본: src/lib/data/seed.ts",
   `select public.reset_demo_data(${TAG}${json}${TAG}::jsonb);`,
+  `select public.reset_demo_inquiries(${TAG}${inquiries}${TAG}::jsonb);`,
   "",
 ].join("\n");
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), sql);

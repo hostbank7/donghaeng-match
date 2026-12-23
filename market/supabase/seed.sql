@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 6,
+  "version": 7,
   "categories": [
     {
       "id": "c-bunsik",
@@ -4176,6 +4176,102 @@ select public.reset_demo_data($seed${
       "link": "/event?id=e5",
       "createdAt": "2026-12-01T09:00:00.000Z",
       "sms": "QUEUED"
+    }
+  ],
+  "inquiries": [
+    {
+      "id": "q1",
+      "orgName": "수원 행궁동 상인회",
+      "contactName": "정민호",
+      "phone": "010-3100-2201",
+      "email": "haenggung@example.com",
+      "region": "경기 수원시 팔달구",
+      "venue": "행궁동 공방거리 일대",
+      "preferredDate": "2027-04-17",
+      "scale": "5천~1만 명",
+      "kind": "BOTH",
+      "message": "봄 축제 기간에 맞춰 주말 이틀 동안 프리마켓과 푸드트럭을 함께 열고 싶습니다. 거리 통제는 상인회에서 협조 가능합니다.",
+      "status": "NEW",
+      "createdAt": "2026-12-15T10:20:00.000Z"
+    },
+    {
+      "id": "q2",
+      "orgName": "마포구 ○○아파트 입주자대표회의",
+      "contactName": "한지수",
+      "phone": "02-300-1234",
+      "region": "서울 마포구",
+      "venue": "단지 내 중앙광장",
+      "preferredDate": "2027-03-13",
+      "scale": "1천 명 미만",
+      "kind": "FLEA",
+      "message": "입주민 대상 플리마켓을 처음 열어 보려고 합니다. 부스 20개 정도 규모로 가능한지, 비용은 어떻게 되는지 궁금합니다.",
+      "status": "CONTACTED",
+      "adminMemo": "12/16 통화 — 3월 둘째 주 토요일 희망, 현장 답사 일정 조율 중",
+      "handledBy": "서울 운영자",
+      "createdAt": "2026-12-12T08:00:00.000Z",
+      "updatedAt": "2026-12-16T02:00:00.000Z"
+    },
+    {
+      "id": "q3",
+      "orgName": "인천 송도 ○○기업 사내행사팀",
+      "contactName": "오세라",
+      "phone": "010-5520-7788",
+      "region": "인천 연수구",
+      "venue": "사옥 앞 광장",
+      "scale": "1천~5천 명",
+      "kind": "FOOD_TRUCK",
+      "message": "임직원 가족 초청 행사에 푸드트럭 5대 정도를 불러 운영하고 싶습니다. 5월 중 평일 점심 가능 여부 문의드립니다.",
+      "status": "NEW",
+      "createdAt": "2026-12-14T05:30:00.000Z"
+    }
+  ]
+}$seed$::jsonb);
+select public.reset_demo_inquiries($seed${
+  "inquiries": [
+    {
+      "id": "q1",
+      "orgName": "수원 행궁동 상인회",
+      "contactName": "정민호",
+      "phone": "010-3100-2201",
+      "email": "haenggung@example.com",
+      "region": "경기 수원시 팔달구",
+      "venue": "행궁동 공방거리 일대",
+      "preferredDate": "2027-04-17",
+      "scale": "5천~1만 명",
+      "kind": "BOTH",
+      "message": "봄 축제 기간에 맞춰 주말 이틀 동안 프리마켓과 푸드트럭을 함께 열고 싶습니다. 거리 통제는 상인회에서 협조 가능합니다.",
+      "status": "NEW",
+      "createdAt": "2026-12-15T10:20:00.000Z"
+    },
+    {
+      "id": "q2",
+      "orgName": "마포구 ○○아파트 입주자대표회의",
+      "contactName": "한지수",
+      "phone": "02-300-1234",
+      "region": "서울 마포구",
+      "venue": "단지 내 중앙광장",
+      "preferredDate": "2027-03-13",
+      "scale": "1천 명 미만",
+      "kind": "FLEA",
+      "message": "입주민 대상 플리마켓을 처음 열어 보려고 합니다. 부스 20개 정도 규모로 가능한지, 비용은 어떻게 되는지 궁금합니다.",
+      "status": "CONTACTED",
+      "adminMemo": "12/16 통화 — 3월 둘째 주 토요일 희망, 현장 답사 일정 조율 중",
+      "handledBy": "서울 운영자",
+      "createdAt": "2026-12-12T08:00:00.000Z",
+      "updatedAt": "2026-12-16T02:00:00.000Z"
+    },
+    {
+      "id": "q3",
+      "orgName": "인천 송도 ○○기업 사내행사팀",
+      "contactName": "오세라",
+      "phone": "010-5520-7788",
+      "region": "인천 연수구",
+      "venue": "사옥 앞 광장",
+      "scale": "1천~5천 명",
+      "kind": "FOOD_TRUCK",
+      "message": "임직원 가족 초청 행사에 푸드트럭 5대 정도를 불러 운영하고 싶습니다. 5월 중 평일 점심 가능 여부 문의드립니다.",
+      "status": "NEW",
+      "createdAt": "2026-12-14T05:30:00.000Z"
     }
   ]
 }$seed$::jsonb);
