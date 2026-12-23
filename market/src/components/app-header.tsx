@@ -2,37 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useDb, useDbError } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
-import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
 import { loginRequired, signOut, useAuth } from "@/lib/auth";
-import { unreadNotifications } from "@/lib/domain/notify";
-import { unreadNotices } from "@/lib/domain/ops";
 import { adminLabel, getAdmin, isHq } from "@/lib/domain/scope";
 import { getCategory, isRestricted } from "@/lib/domain/rules";
 import { dataSource, resetDemoData, today } from "@/lib/services";
+import { activeGroup, activeHref, groupCount, NAV_GROUPS, navCounts, type NavItem } from "./site-nav";
 import { useToast } from "./ui";
-
-const SELLER_NAV = [
-  { href: "/", label: "행사" },
-  { href: "/my", label: "내 신청" },
-  { href: "/calendar", label: "달력" },
-  { href: "/my/docs", label: "내 서류" },
-  { href: "/notices", label: "공지" },
-  { href: "/alerts", label: "알림" },
-];
-const ADMIN_NAV = [
-  { href: "/admin", label: "통합 관제" },
-  { href: "/admin/applications", label: "신청 관리" },
-  { href: "/admin/events", label: "행사·도면" },
-  { href: "/admin/events/ops", label: "현장 운영" },
-  { href: "/admin/calendar", label: "캘린더" },
-  { href: "/admin/docs", label: "서류 확인" },
-  { href: "/admin/notices", label: "공지 관리" },
-  { href: "/admin/outbox", label: "문자 발송함" },
-  { href: "/admin/recruit", label: "공석 안내" },
-  { href: "/admin/sellers", label: "셀러·패널티" },
-];
 
 export function AppHeader() {
   const db = useDb();
@@ -42,33 +20,61 @@ export function AppHeader() {
   const router = useRouter();
   const toast = useToast();
   const isAdminPath = pathname.startsWith("/admin");
-  const nav = isAdminPath ? ADMIN_NAV : SELLER_NAV;
-
-  const active = (href: string) => {
-    if (href === "/" || href === "/admin" || href === "/my") return pathname === href || pathname === `${href}/`;
-    if (href === "/admin/events") return pathname.startsWith(href) && !pathname.startsWith("/admin/events/ops");
-    return pathname.startsWith(href);
-  };
-  const unread = db && !isAdminPath ? unreadNotices(db, session.sellerId, today()).length : 0;
-  const docIssues = db && !isAdminPath ? docAlerts(db, session.sellerId, today()).length : 0;
   const admin = db ? getAdmin(db, session.adminId) : undefined;
-  const pendingDocs = db && isAdminPath ? pendingDocuments(db).length : 0;
-  const alerts = db && !isAdminPath ? unreadNotifications(db, session.sellerId).length : 0;
-  const queued = db && isAdminPath ? db.notifications.filter((n) => n.sms === "QUEUED").length : 0;
-  const count = (href: string) => (href === "/notices" ? unread : href === "/my/docs" ? docIssues : href === "/admin/docs" ? pendingDocs : href === "/alerts" ? alerts : href === "/admin/outbox" ? queued : 0);
+  const counts = navCounts(db, session);
+  const current = activeGroup(pathname);
+  const here = activeHref(pathname);
+  // 열린 메뉴는 그 화면에서만 (다른 화면으로 가면 자동으로 닫힘)
+  const [menu, setMenu] = useState<{ key: string; path: string } | null>(null);
+  const openKey = menu?.path === pathname ? menu.key : null;
+  const toggle = (key: string) => setMenu(openKey === key ? null : { key, path: pathname });
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-        <Link href={isAdminPath ? "/admin" : "/"} className="flex items-center gap-2 font-extrabold text-slate-900">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-2 gap-y-2 px-4 py-2.5 sm:gap-x-3" onKeyDown={(e) => e.key === "Escape" && setMenu(null)}>
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-extrabold text-slate-900">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-orange-600 text-lg text-white">⛺</span>
           <span>
             마켓메이트
-            <span className={`ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${isAdminPath ? "bg-slate-900 text-white" : "bg-orange-100 text-orange-700"}`}>
+            <span className={`ml-1.5 hidden rounded px-1.5 py-0.5 text-[10px] font-bold sm:inline ${isAdminPath ? "bg-slate-900 text-white" : "bg-orange-100 text-orange-700"}`}>
               {isAdminPath ? "관리자" : "셀러"}
             </span>
           </span>
         </Link>
+
+        {/* 대분류 메뉴 (데스크톱) */}
+        <nav aria-label="대분류" className="ml-2 hidden items-center gap-0.5 lg:flex" onMouseLeave={() => setMenu(null)}>
+          {NAV_GROUPS.map((g, i) => (
+            <div key={g.key} className="relative flex items-center" onMouseEnter={() => setMenu({ key: g.key, path: pathname })}>
+              {i === 2 && <span className="mx-1.5 h-4 w-px bg-slate-200" aria-hidden />}
+              <button
+                type="button"
+                aria-expanded={openKey === g.key}
+                onClick={() => toggle(g.key)}
+                className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${
+                  current?.key === g.key ? "text-orange-700" : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                {g.label}
+                {g.audience === "admin" && <span className="rounded bg-slate-800 px-1 py-px text-[9px] font-bold text-white">운영</span>}
+                {groupCount(g, counts) > 0 && <Dot n={groupCount(g, counts)} />}
+                <span className="text-[10px] text-slate-400">▾</span>
+              </button>
+              {openKey === g.key && (
+                <div className="absolute left-0 top-full z-50 w-72 pt-1">
+                  <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                    <p className="px-2 pb-1 pt-0.5 text-[11px] text-slate-400">
+                      {g.icon} {g.desc}
+                    </p>
+                    {g.items.map((it) => (
+                      <MenuLink key={it.href} item={it} count={counts[it.href]} active={here === it.href} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </nav>
 
         {loginRequired ? (
           <AuthBox />
@@ -78,7 +84,7 @@ export function AppHeader() {
           <label className="sr-only" htmlFor="demo-account">시연 계정</label>
           <select
             id="demo-account"
-            className="max-w-[11rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:max-w-xs"
+            className="w-[8.5rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:w-auto sm:max-w-xs"
             value={isAdminPath ? `admin:${admin?.id ?? "hq"}` : session.sellerId}
             onChange={(e) => {
               const v = e.target.value;
@@ -116,7 +122,7 @@ export function AppHeader() {
             </optgroup>
           </select>
           <button
-            className="rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-100"
+            className="hidden rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-100 sm:block"
             title="샘플 데이터로 초기화"
             onClick={async () => {
               if (!confirm("모든 데이터를 샘플 상태로 초기화할까요?")) return;
@@ -124,39 +130,83 @@ export function AppHeader() {
               toast("샘플 데이터로 초기화했습니다.");
             }}
           >
-            ↺ 초기화
+            ↺<span className="hidden sm:inline"> 초기화</span>
           </button>
         </div>
         )}
-
-        {/* 셀러 메뉴는 휴대폰에서 한 줄 6칸으로, 운영자 메뉴는 가로 스크롤 */}
-        <nav
-          className={`-mx-1 w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto ${
-            isAdminPath ? "flex overflow-x-auto" : "grid grid-cols-6"
-          }`}
+        <button
+          type="button"
+          aria-label="전체 메뉴"
+          aria-expanded={openKey === "all"}
+          onClick={() => toggle("all")}
+          className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-lg text-slate-700 lg:hidden"
         >
-          {nav.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`relative whitespace-nowrap rounded-lg py-1.5 font-semibold ${
-                isAdminPath ? "px-3 text-sm" : "px-0.5 text-center text-[13px] sm:px-3 sm:text-sm"
-              } ${active(n.href) ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-100"}`}
-            >
-              {n.label}
-              {count(n.href) > 0 && (
-                <span
-                  className={`rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white ${
-                    isAdminPath ? "ml-1" : "absolute -right-0.5 -top-1.5 leading-none sm:static sm:ml-1 sm:leading-normal"
-                  }`}
-                >
-                  {count(n.href)}
-                </span>
-              )}
-            </Link>
-          ))}
-        </nav>
+          {openKey === "all" ? "✕" : "☰"}
+          {NAV_GROUPS.some((g) => groupCount(g, counts) > 0) && openKey !== "all" && (
+            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500" aria-hidden />
+          )}
+        </button>
       </div>
+
+      {/* 전체 메뉴 (휴대폰·태블릿) */}
+      {openKey === "all" && (
+        <nav aria-label="전체 메뉴" className="max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white lg:hidden">
+          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:grid-cols-2">
+            {NAV_GROUPS.map((g) => (
+              <section key={g.key}>
+                <h2 className="mb-1 flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+                  {g.icon} {g.label}
+                  <span className={`rounded px-1.5 py-px text-[10px] font-bold ${g.audience === "admin" ? "bg-slate-800 text-white" : "bg-orange-100 text-orange-700"}`}>
+                    {g.audience === "admin" ? "운영자" : "셀러"}
+                  </span>
+                </h2>
+                <div className="grid grid-cols-2 gap-1">
+                  {g.items.map((it) => (
+                    <MenuLink key={it.href} item={it} count={counts[it.href]} active={here === it.href} compact />
+                  ))}
+                </div>
+              </section>
+            ))}
+            {!loginRequired && (
+              <button
+                className="justify-self-start text-xs text-slate-500 underline sm:hidden"
+                onClick={async () => {
+                  if (!confirm("모든 데이터를 샘플 상태로 초기화할까요?")) return;
+                  await resetDemoData();
+                  toast("샘플 데이터로 초기화했습니다.");
+                }}
+              >
+                ↺ 샘플 데이터로 초기화
+              </button>
+            )}
+          </div>
+        </nav>
+      )}
+
+      {/* 지금 대분류의 소분류 탭 */}
+      {current && (
+        <div className="border-t border-slate-100 bg-slate-50/80">
+          <nav aria-label={current.label} className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-1.5">
+            <span className="mr-1 hidden shrink-0 text-xs font-bold text-slate-400 sm:inline">
+              {current.icon} {current.label}
+            </span>
+            {current.items.map((it) => (
+              <Link
+                key={it.href}
+                href={it.href}
+                aria-current={here === it.href ? "page" : undefined}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${
+                  here === it.href ? "bg-orange-600 text-white" : "text-slate-600 hover:bg-white"
+                }`}
+              >
+                {it.label}
+                {(counts[it.href] ?? 0) > 0 && <Dot n={counts[it.href]} light={here === it.href} />}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
+
       {dbError && (
         <div role="alert" className="flex flex-wrap items-center justify-center gap-2 bg-rose-600 px-4 py-2 text-center text-sm text-white">
           데이터를 불러오지 못했습니다{dataSource === "supabase" ? " (Supabase 연결 확인)" : ""}: {dbError}
@@ -208,6 +258,30 @@ function AuthBox() {
         </Link>
       )}
     </div>
+  );
+}
+
+function Dot({ n, light }: { n: number; light?: boolean }) {
+  return (
+    <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${light ? "bg-white text-orange-700" : "bg-rose-500 text-white"}`}>
+      {n}
+    </span>
+  );
+}
+
+function MenuLink({ item, count, active, compact }: { item: NavItem; count?: number; active: boolean; compact?: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-start justify-between gap-2 rounded-lg px-2 py-1.5 ${active ? "bg-orange-50 text-orange-700" : "text-slate-700 hover:bg-slate-50"}`}
+    >
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{item.label}</span>
+        {!compact && <span className="block text-xs text-slate-400">{item.desc}</span>}
+      </span>
+      {(count ?? 0) > 0 && <Dot n={count!} />}
+    </Link>
   );
 }
 

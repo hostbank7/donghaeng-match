@@ -17,6 +17,7 @@ import type { Database, MarketEvent } from "@/lib/domain/types";
 import { docAlerts } from "@/lib/domain/docs";
 import { unreadNotifications } from "@/lib/domain/notify";
 import { DocAlertBanner } from "@/components/interest-regions";
+import { HomeCategories } from "@/components/home-categories";
 import { categoryName, myWaitlist, regionKey, unreadNotices, waitlistStatus } from "@/lib/domain/ops";
 import { useDb } from "@/lib/hooks/use-db";
 import { useSession } from "@/lib/hooks/use-session";
@@ -68,7 +69,7 @@ export default function HomePage() {
         <h1 className="mt-1 text-2xl font-extrabold leading-snug sm:text-3xl">
           이번 주말, 어디서 팔까요?
         </h1>
-        <p className="mt-2 max-w-xl text-sm opacity-90">
+        <p className="mt-2 hidden max-w-xl text-sm opacity-90 sm:block">
           여러 지역 프리마켓·푸드트럭 행사를 한눈에 보고, 도면에서 빈 부스를 골라 바로 신청하세요.
           같은 업종은 정원이 차면 자동 마감되고, 같은 날짜에는 한 행사만 신청할 수 있어요.
         </p>
@@ -82,7 +83,11 @@ export default function HomePage() {
         )}
       </section>
 
+      <HomeCategories db={db} />
+
       {me && <Alerts db={db} sellerId={me.id} />}
+
+      <h2 className="mb-3 text-lg font-extrabold">모집 중인 행사</h2>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {regions.map((r) => (
