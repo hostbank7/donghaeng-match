@@ -118,7 +118,7 @@ function PublicBar({ db, viewer, pathname, counts }: BarProps) {
             <Link
               href="/my/profile"
               title="내 정보 수정"
-              className="hidden max-w-[12rem] truncate rounded-lg px-2 py-1.5 font-semibold text-slate-600 hover:bg-slate-100 sm:inline"
+              className="max-w-[9.5rem] truncate rounded-lg bg-slate-50 px-2 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 sm:max-w-[12rem] sm:bg-transparent sm:text-slate-600"
             >
               {db ? getCategory(db, seller.defaultCategoryId)?.emoji : ""} {seller.businessName}
             </Link>
