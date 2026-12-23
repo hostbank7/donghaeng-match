@@ -228,6 +228,16 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
               <textarea className={inputCls} rows={4} value={ev.guide ?? ""} onChange={(e) => set("guide", e.target.value)} placeholder="입차 시간, 주차 위치, 준비물, 철수 안내 등" />
             </Field>
           </div>
+          <div className="sm:col-span-2">
+            <Field label="당일 현장 연락처" hint="확정 셀러 화면에 '당일 문의'로 보이고 누르면 바로 전화가 걸립니다. 비워 두면 지역 운영자 번호가 보여요.">
+              <input
+                className={inputCls}
+                value={ev.fieldContact ?? ""}
+                onChange={(e) => set("fieldContact", e.target.value)}
+                placeholder="예: 현장 매니저 김현장 010-1234-5678"
+              />
+            </Field>
+          </div>
         </div>
       </Card>
 

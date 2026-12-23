@@ -25,7 +25,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 7;
+export const DB_VERSION = 8;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -330,9 +330,11 @@ for (const e of events) {
     `▶ 장소: ${e.venue} — 도착하면 운영 부스에서 체크인`,
     "▶ 준비물: 테이블·조명·연장선, 쓰레기봉투, 사업자등록증 사본",
     `▶ 철수: ${e.endTime} 종료 후 30분 안에 완료`,
-    "▶ 당일 문의: 현장 매니저 010-0000-0000",
   ].join("\n");
 }
+// 현장 연락처: 일부 행사만 따로 적고, 나머지는 지역 운영자 번호가 보임
+const FIELD: Record<string, string> = { e1: "현장 매니저 한바다 010-3300-1001", e2: "현장 매니저 송도윤 010-3300-1002", e4: "현장 매니저 서은숲 010-3300-1004" };
+for (const e of events) if (FIELD[e.id]) e.fieldContact = FIELD[e.id];
 
 const noPenalty = (): SellerPenalty => ({ warningCount: 0, noShowCount: 0, restricted: false, history: [] });
 
@@ -518,6 +520,12 @@ const applications: Application[] = [
 for (const id of ["a1", "a4", "a9", "a13", "a17", "a18"]) {
   applications.find((a) => a.id === id)!.guideAckAt = "2026-12-14T11:00:00.000Z";
 }
+
+// 불참 알리기 (운영자 신청 관리에서 확인 후 취소 처리하는 모습)
+Object.assign(applications.find((a) => a.eventId === "e7" && a.sellerId === "s18")!, {
+  withdrawReason: "차량 정비가 길어져 이 날은 참가가 어렵습니다. 죄송합니다.",
+  withdrawRequestedAt: "2026-12-15T09:30:00.000Z",
+});
 
 // 마감 업종 대기 등록
 const waitlist: WaitlistEntry[] = [

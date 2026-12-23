@@ -18,6 +18,8 @@ import {
   WARNING_RESTRICT_THRESHOLD,
 } from "@/lib/services";
 import { routes } from "@/lib/routes";
+import { FieldContactLine, WithdrawBox } from "@/components/withdraw-box";
+import { fieldContactOf } from "@/lib/domain/seller-self";
 
 export default function MyPage() {
   const db = useDb();
@@ -47,6 +49,11 @@ export default function MyPage() {
       <PageHeader
         title="내 신청 현황"
         desc={`${seller.businessName} · ${seller.ownerName} 대표 · 사업자 ${seller.businessNumber}`}
+        actions={
+          <Link href="/my/profile" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            ✏️ 내 정보 수정
+          </Link>
+        }
       />
 
       <div className="mb-5">
@@ -175,6 +182,7 @@ export default function MyPage() {
                         <p className="whitespace-pre-line text-sm leading-relaxed">{e.guide}</p>
                       </div>
                     )}
+                    {e && e.endDate >= today() && <FieldContactLine {...fieldContactOf(db, e)} />}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {a.guideAckAt ? (
                         <span className="text-xs text-indigo-700">✔ 안내문 확인 완료 ({a.guideAckAt.slice(0, 10)})</span>
@@ -185,6 +193,7 @@ export default function MyPage() {
                       )}
                       <span className="text-xs text-indigo-700/80">무단 불참은 경고 기록으로 남아요.</span>
                     </div>
+                    {e && <WithdrawBox app={a} event={e} sellerId={seller.id} />}
                   </div>
                 )}
                 {a.status === "REJECTED" && (

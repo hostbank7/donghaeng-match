@@ -106,7 +106,9 @@ export function navCounts(db: Database | null, viewer: Viewer): Record<string, n
     const inScope = new Set(eventsInScope(db, viewer.admin).map((e) => e.id));
     const sellers = sellerIdsInScope(db, viewer.admin);
     return {
-      "/admin/applications": db.applications.filter((a) => a.status === "PENDING" && inScope.has(a.eventId)).length,
+      "/admin/applications": db.applications.filter(
+        (a) => inScope.has(a.eventId) && (a.status === "PENDING" || (a.status === "APPROVED" && !!a.withdrawRequestedAt)),
+      ).length,
       "/admin/docs": pendingDocuments(db).filter((d) => !sellers || sellers.has(d.sellerId)).length,
       "/admin/inquiries": inquiriesInScope(viewer.admin, db.inquiries).filter((q) => q.status === "NEW").length,
       "/admin/outbox": notificationsInScope(db, viewer.admin, db.notifications).filter((n) => n.sms === "QUEUED").length,

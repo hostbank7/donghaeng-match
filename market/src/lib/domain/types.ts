@@ -64,6 +64,8 @@ export interface MarketEvent {
   feeNote?: string;
   /** 입점 확정 셀러에게 보여 줄 안내문 (입차 시간·주차·준비물 등) */
   guide?: string;
+  /** 행사 당일 현장 연락처 (예: 현장 매니저 김현장 010-1234-5678). 없으면 지역 운영자 번호 */
+  fieldContact?: string;
   /** 일정이 바뀐 경우 원래 시작일 */
   postponedFrom?: string;
   /** 행사 취소 사유 */
@@ -121,6 +123,9 @@ export interface Application {
   /** 당일 출석: 체크인 / 노쇼 처리 */
   attendance?: Attendance;
   checkedInAt?: string;
+  /** 셀러가 '불참 알리기'로 남긴 사유와 시각 (운영자가 확인 후 취소 처리) */
+  withdrawReason?: string;
+  withdrawRequestedAt?: string;
 }
 
 export type Attendance = "CHECKED_IN" | "NO_SHOW";

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldContactLine } from "@/components/withdraw-box";
+import { fieldContactOf } from "@/lib/domain/seller-self";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -248,6 +250,8 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
                 </p>
                 <p>업종: {getCategory(db, myApp.categoryId)?.name}</p>
                 <p>메뉴: {myApp.menus.join(", ")}</p>
+                {myApp.status === "APPROVED" && event.endDate >= today() && <FieldContactLine {...fieldContactOf(db, event)} />}
+                {myApp.status === "APPROVED" && myApp.withdrawRequestedAt && <p className="text-amber-800">🙋 불참을 알렸어요 — 운영팀 확인 중</p>}
               </div>
               <Link href="/my" className="mt-4 block text-sm font-semibold text-orange-600">내 신청 현황 보기 →</Link>
             </Card>

@@ -580,4 +580,57 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect((await repo.getSnapshot()).inquiries.find((x) => x.id === other)?.region).toBe("기타 강원 춘천시");
     });
   });
+
+  describe(`${label}: 셀러 스스로 — 불참 알리기 · 내 정보 · 현장 연락처`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const appOf = async (eventId: string, sellerId: string) =>
+      (await repo.getSnapshot()).applications.find((a) => a.eventId === eventId && a.sellerId === sellerId)!;
+
+    it("샘플: 현장 연락처와 불참 알림 1건", async () => {
+      const db = await repo.getSnapshot();
+      expect(getEvent(db, "e1")?.fieldContact).toBe("현장 매니저 한바다 010-3300-1001");
+      expect(getEvent(db, "e3")?.fieldContact).toBeUndefined();
+      expect(await appOf("e7", "s18")).toMatchObject({ status: "APPROVED", withdrawReason: expect.stringContaining("차량 정비") });
+    });
+
+    it("확정 건만, 본인만, 한 번만 불참을 알릴 수 있다", async () => {
+      const mine = await appOf("e1", "s1"); // 월미도 확정
+      await expect(repo.requestWithdraw(mine.id, "s2", "사정")).rejects.toThrow(/본인 신청만/);
+      await expect(repo.requestWithdraw(mine.id, "s1", "  ")).rejects.toThrow(/불참 사유를 적어/);
+      const pending = await appOf("e7", "s14");
+      await expect(repo.requestWithdraw(pending.id, "s14", "사정")).rejects.toThrow(/입점 확정된 신청만/);
+      await repo.requestWithdraw(mine.id, "s1", " 가족 행사 ");
+      const after = await appOf("e1", "s1");
+      expect(after).toMatchObject({ status: "APPROVED", withdrawReason: "가족 행사" });
+      expect(after.withdrawRequestedAt).toBeTruthy();
+      await expect(repo.requestWithdraw(mine.id, "s1", "또")).rejects.toThrow(/이미 불참을 알렸습니다/);
+      // 운영자가 요청대로 취소하면 자리가 열림
+      await repo.cancelApplication(mine.id, "셀러 불참 알림: 가족 행사");
+      expect((await appOf("e1", "s1")).status).toBe("CANCELLED");
+    });
+
+    it("내 정보 수정: 검사 후 저장, 사업자등록번호는 그대로", async () => {
+      const before = (await repo.getSnapshot()).sellers.find((s) => s.id === "s1")!;
+      await expect(
+        repo.updateSellerProfile("s1", { ownerName: " ", businessName: "", phone: "123", defaultCategoryId: "x" }),
+      ).rejects.toThrow(
+        new DomainError(["대표자 이름을 입력해 주세요.", "상호를 입력해 주세요.", "휴대폰 번호를 확인해 주세요.", "주 업종을 선택해 주세요."]),
+      );
+      await repo.updateSellerProfile("s1", { ownerName: "김민준", businessName: "민준이네 떡볶이 2호", phone: "01099998888", defaultCategoryId: "c-meal", vehicleNo: " 34나 5678 " });
+      const s1 = (await repo.getSnapshot()).sellers.find((s) => s.id === "s1")!;
+      expect(s1).toMatchObject({ businessName: "민준이네 떡볶이 2호", phone: "010-9999-8888", defaultCategoryId: "c-meal", vehicleNo: "34나 5678" });
+      expect(s1.businessNumber).toBe(before.businessNumber);
+    });
+
+    it("행사 현장 연락처를 저장한다", async () => {
+      const db = await repo.getSnapshot();
+      const e3 = getEvent(db, "e3")!;
+      await repo.saveEvent({ ...e3, fieldContact: "현장 매니저 고양이 010-4444-5555" }, db.booths.filter((b) => b.eventId === "e3"));
+      expect(getEvent(await repo.getSnapshot(), "e3")?.fieldContact).toBe("현장 매니저 고양이 010-4444-5555");
+    });
+  });
 }

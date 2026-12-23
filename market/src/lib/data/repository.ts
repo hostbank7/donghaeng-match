@@ -10,6 +10,7 @@
 import type { ApplicationFormInput } from "../domain/rules";
 import type { SellerSignupInput } from "../domain/account";
 import type { HostInquiryInput } from "../domain/inquiry";
+import type { SellerProfileInput } from "../domain/seller-self";
 import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
 import type {
@@ -57,6 +58,10 @@ export interface Repository {
   markNotificationsRead(sellerId: string): Promise<void>;
   /** 운영자: 문자·알림톡 발송 완료 처리, 처리한 건수 */
   markNotificationsSent(ids: string[]): Promise<number>;
+  /** 셀러: 확정 건 불참 알리기 (운영자가 확인 후 취소 처리) */
+  requestWithdraw(applicationId: string, sellerId: string, reason: string): Promise<void>;
+  /** 셀러: 내 정보 수정 (사업자등록번호는 바꿀 수 없음) */
+  updateSellerProfile(sellerId: string, input: SellerProfileInput): Promise<void>;
   /** 누구나: 행사 개최 문의 접수 → 문의 번호 */
   submitHostInquiry(input: HostInquiryInput): Promise<string>;
   /** 운영자: 개최 문의 처리 상태·메모 (지역 운영자는 담당 지역 문의만) */

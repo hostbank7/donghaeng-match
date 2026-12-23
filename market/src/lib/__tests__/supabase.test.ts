@@ -113,6 +113,14 @@ describe.skipIf(!url)("Supabase 저장소 (PostgreSQL)", () => {
       await expect(hq.addPenalty("s9", "RESTRICT", "x")).resolves.toBeTruthy();
     });
 
+    it("불참 알리기·내 정보 수정은 셀러 본인만", async () => {
+      const { rows } = await pool.query("select id from public.applications where event_id = 'e1' and seller_id = 's1'");
+      await expect(repo.requestWithdraw(rows[0].id, "s1", "사정")).rejects.toThrow(/본인 신청만/);
+      await expect(
+        as(UID.incheon).updateSellerProfile("s1", { ownerName: "a", businessName: "b", phone: "01012345678", defaultCategoryId: "c-meal" }),
+      ).rejects.toThrow(/본인 정보만/);
+    });
+
     it("개최 문의는 담당 지역 운영자만 처리하고, 처리자 이름은 서버가 정한다", async () => {
       await expect(as(UID.incheon).updateHostInquiry("q1", "CONTACTED", "x", "본사 관리자")).rejects.toThrow(/담당 지역\(인천\) 문의만/); // 경기
       await expect(as(UID.incheon).updateHostInquiry("q3", "CONTACTED", "통화함", "아무개")).resolves.toBeUndefined(); // 인천

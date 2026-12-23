@@ -47,6 +47,7 @@ import { addDays, newId, nowIso } from "../util";
 import type { SubmitApplicationInput } from "./repository";
 import { INQUIRY_STATUS_LABEL, toInquiry, validateInquiry, type HostInquiryInput } from "../domain/inquiry";
 import type { InquiryStatus } from "../domain/types";
+import { applyProfile, checkWithdrawRequest, validateSellerProfile, type SellerProfileInput } from "../domain/seller-self";
 
 function findApp(db: Database, id: string) {
   const app = db.applications.find((a) => a.id === id);
@@ -412,4 +413,20 @@ export function updateHostInquiry(db: Database, id: string, status: InquiryStatu
   q.adminMemo = memo.trim() || undefined;
   q.handledBy = handledBy;
   q.updatedAt = nowIso();
+}
+
+// ───────────────────────── 셀러 스스로: 불참 알리기 · 내 정보 ─────────────────────────
+
+export function requestWithdraw(db: Database, appId: string, sellerId: string, reason: string, today: string) {
+  const app = findApp(db, appId);
+  fail(checkWithdrawRequest(db, app, sellerId, reason, today));
+  app.withdrawReason = reason.trim();
+  app.withdrawRequestedAt = nowIso();
+}
+
+export function updateSellerProfile(db: Database, sellerId: string, input: SellerProfileInput) {
+  const s = db.sellers.find((x) => x.id === sellerId);
+  if (!s) throw new DomainError(["셀러 정보를 찾을 수 없습니다."]);
+  fail(validateSellerProfile(db, input));
+  applyProfile(s, input);
 }
