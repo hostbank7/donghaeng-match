@@ -317,7 +317,7 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
 
     it("샘플 데이터에 서류·운영자·관심 지역이 있다", async () => {
       const db = await snap();
-      expect(db.documents).toHaveLength(15);
+      expect(db.documents).toHaveLength(19) // 샘플 15 + 테스트 셀러 4;
       expect(db.admins.map((a) => a.id)).toEqual(["hq", "m-seoul", "m-gyeonggi", "m-incheon"]);
       expect(db.sellers.find((s) => s.id === "s5")!.interestRegions).toEqual(["인천", "서울"]);
       expect(db.notices.find((n) => n.id === "n5")).toMatchObject({ scope: "REGION", region: "경기", eventId: "e8", author: "자동 알림" });

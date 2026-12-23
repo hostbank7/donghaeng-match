@@ -1,4 +1,4 @@
 :HL["/donghaeng-match/marketmate/_next/static/chunks/3h6qo9y6mdwkj.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"KpLnP9W6jDO7IwNNMS0Oj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"1rTVGzd8dNXs0gTy1s2ct","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

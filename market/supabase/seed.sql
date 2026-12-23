@@ -1,7 +1,7 @@
 -- 자동 생성 파일입니다. 직접 고치지 말고 `npm run db:seed-sql` 로 다시 만드세요.
 -- 원본: src/lib/data/seed.ts
 select public.reset_demo_data($seed${
-  "version": 9,
+  "version": 10,
   "categories": [
     {
       "id": "c-bunsik",
@@ -3822,6 +3822,22 @@ select public.reset_demo_data($seed${
       "interestRegions": [
         "서울"
       ]
+    },
+    {
+      "id": "s23",
+      "ownerName": "테스트",
+      "businessName": "마켓메이트 테스트 트럭",
+      "businessNumber": "999-88-77777",
+      "phone": "010-1111-2222",
+      "defaultCategoryId": "c-meal",
+      "penalty": {
+        "warningCount": 0,
+        "noShowCount": 0,
+        "restricted": false,
+        "history": []
+      },
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "vehicleNo": "11테 2222"
     }
   ],
   "waitlist": [
@@ -4115,6 +4131,44 @@ select public.reset_demo_data($seed${
       "fileName": "businessLicense.jpg",
       "status": "PENDING",
       "uploadedAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "d16",
+      "sellerId": "s23",
+      "kind": "businessLicense",
+      "fileName": "businessLicense.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-12-01T09:00:00.000Z",
+      "reviewedAt": "2026-12-01T15:00:00.000Z"
+    },
+    {
+      "id": "d17",
+      "sellerId": "s23",
+      "kind": "healthCert",
+      "fileName": "healthCert.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-12-01T09:00:00.000Z",
+      "reviewedAt": "2026-12-01T15:00:00.000Z",
+      "expiresAt": "2027-12-31"
+    },
+    {
+      "id": "d18",
+      "sellerId": "s23",
+      "kind": "insurance",
+      "fileName": "insurance.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-12-01T09:00:00.000Z",
+      "reviewedAt": "2026-12-01T15:00:00.000Z",
+      "expiresAt": "2027-12-31"
+    },
+    {
+      "id": "d19",
+      "sellerId": "s23",
+      "kind": "vehicleReg",
+      "fileName": "vehicleReg.jpg",
+      "status": "VERIFIED",
+      "uploadedAt": "2026-12-01T09:00:00.000Z",
+      "reviewedAt": "2026-12-01T15:00:00.000Z"
     }
   ],
   "admins": [
