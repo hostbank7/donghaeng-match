@@ -30,11 +30,11 @@ function set(next: AuthState) {
 /** 로그인한 사용자에 맞춰 세션(셀러/운영자 id) 갱신 */
 async function syncSession(email: string | null) {
   if (!email) {
-    writeSession({ sellerId: "", adminId: "" });
+    writeSession({ role: "visitor", sellerId: "", adminId: "" });
     return;
   }
   const me = await (repository as SupabaseRepository).whoami();
-  writeSession({ sellerId: me.sellerId ?? "", adminId: me.adminId ?? "" });
+  writeSession({ sellerId: me.sellerId ?? "", adminId: me.adminId ?? "", role: me.adminId ? "admin" : me.sellerId ? "seller" : "visitor" });
 }
 
 function start() {
@@ -83,7 +83,7 @@ export async function verifyLoginCode(email: string, code: string) {
 
 export async function signOut() {
   await supabaseClient?.auth.signOut();
-  writeSession({ sellerId: "", adminId: "" });
+  writeSession({ role: "visitor", sellerId: "", adminId: "" });
 }
 
 /** 가입 직후 세션 갱신 */

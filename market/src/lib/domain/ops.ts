@@ -91,6 +91,10 @@ export function visibleNotices(db: Database, sellerId: string | null, today: str
     );
 }
 
+/** 방문객(로그인 전)에게 보여 줄 공지: 전체·지역 공지만 (행사 참여 셀러 공지·개별 공지 제외) */
+export const publicNotices = (db: Database, today: string) =>
+  visibleNotices(db, null, today).filter((n) => !n.recipientIds && (n.scope === "ALL" || (n.scope === "REGION" && !n.eventId)));
+
 /** 특정 행사 화면에 함께 보여 줄 공지: 그 행사 공지 + 같은 지역 공지 + 전체 공지 중 고정/긴급 */
 export function noticesForEvent(db: Database, event: MarketEvent, sellerId: string | null, today: string) {
   return visibleNotices(db, sellerId, today).filter(

@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { Badge, Card, Loading, PageHeader } from "@/components/ui";
-import { boothSummary, formatEventPeriod, quotaUsage } from "@/lib/domain/rules";
+import { boothSummary, formatEventPeriod, getEvent, quotaUsage } from "@/lib/domain/rules";
+import { pendingDocuments } from "@/lib/domain/docs";
+import { today } from "@/lib/services";
+import { addDays } from "@/lib/util";
 import type { Database, MarketEvent } from "@/lib/domain/types";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
@@ -34,8 +37,8 @@ export default function AdminDashboard() {
   return (
     <div>
       <PageHeader
-        title={scope.hq ? "다지점 통합 관제" : `${scope.admin?.regions.join("·")} 지역 관제`}
-        desc={scope.hq ? "진행 중인 모든 지점 행사의 모집 현황을 비교합니다." : `${scope.label}님이 담당하는 지역 행사의 모집 현황입니다.`}
+        title="오늘 할 일"
+        desc={scope.hq ? `${scope.label}님, 전 지역에서 처리할 일입니다.` : `${scope.label}님이 담당하는 ${scope.admin?.regions.join("·")} 지역에서 처리할 일입니다.`}
         actions={
           <Link href="/admin/events/new" className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             + 새 행사 등록
@@ -43,6 +46,9 @@ export default function AdminDashboard() {
         }
       />
 
+      <TodayTodo db={db} events={events} pendingTotal={pendingTotal} />
+
+      <h2 className="mb-3 mt-8 text-lg font-extrabold">{scope.hq ? "지점별 모집 현황" : `${scope.admin?.regions.join("·")} 지역 모집 현황`}</h2>
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Stat label="진행 행사" value={events.filter((e) => e.status === "OPEN").length} unit="곳" />
         <Stat label="전체 부스" value={totals.total} unit="개" />
@@ -170,3 +176,44 @@ function EventSummaryCard({ db, event }: { db: Database; event: MarketEvent }) {
     </Card>
   );
 }
+
+/** 오늘 할 일: 누르면 바로 처리 화면으로 */
+function TodayTodo({ db, events, pendingTotal }: { db: Database; events: MarketEvent[]; pendingTotal: number }) {
+  const t = today();
+  const ids = new Set(events.map((e) => e.id));
+  const todayEvents = events.filter((e) => e.status !== "CANCELLED" && e.startDate <= t && e.endDate >= t);
+  const soon = addDays(t, 3);
+  const closing = events.filter((e) => e.status === "OPEN" && e.applyDeadline >= t && e.applyDeadline <= soon);
+  const docs = pendingDocuments(db).length;
+  const queued = db.notifications.filter((n) => n.sms === "QUEUED").length;
+  const unacked = db.applications.filter((a) => a.status === "APPROVED" && ids.has(a.eventId) && !a.guideAckAt && (getEvent(db, a.eventId)?.endDate ?? "") >= t).length;
+
+  const items = [
+    { icon: "📝", label: "신청 승인 대기", n: pendingTotal, href: routes.adminApplications(undefined, "PENDING"), act: "승인·반려하기" },
+    { icon: "📁", label: "서류 확인 대기", n: docs, href: routes.adminDocs, act: "서류 확인하기" },
+    { icon: "✉️", label: "문자 발송 대기", n: queued, href: routes.adminOutbox, act: "발송함 열기" },
+    { icon: "🎪", label: "오늘 열리는 행사", n: todayEvents.length, href: routes.adminOps(todayEvents[0]?.id), act: "현장 운영" },
+    { icon: "⏰", label: "3일 안에 모집 마감", n: closing.length, href: routes.adminEvents, act: "행사 보기" },
+    { icon: "📄", label: "안내문 미확인 셀러", n: unacked, href: routes.adminApplications(undefined, "APPROVED"), act: "확정 목록 보기" },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      {items.map((it) => (
+        <Link
+          key={it.label}
+          href={it.href}
+          className={`flex flex-col rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md ${
+            it.n > 0 ? "border-orange-200 bg-white" : "border-slate-200 bg-slate-50"
+          }`}
+        >
+          <span className="text-sm font-semibold text-slate-600">
+            {it.icon} {it.label}
+          </span>
+          <span className={`mt-1 text-3xl font-extrabold ${it.n > 0 ? "text-orange-600" : "text-slate-300"}`}>{it.n}</span>
+          <span className={`mt-1 text-xs font-semibold ${it.n > 0 ? "text-orange-700" : "text-slate-400"}`}>{it.n > 0 ? `${it.act} →` : "없음 ✓"}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+

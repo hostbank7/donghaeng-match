@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { loginRequired } from "@/lib/auth";
+import { resetDemoData } from "@/lib/services";
+import { useToast } from "./ui";
+
+/** 아래쪽 안내: 운영자 입구는 여기 (일반 메뉴에는 없음) */
+export function SiteFooter() {
+  const toast = useToast();
+  return (
+    <footer className="mt-10 border-t border-slate-200 bg-white print:hidden">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-5 text-xs text-slate-500">
+        <span className="font-bold text-slate-700">⛺ 마켓메이트</span>
+        <span>서울·경기·인천 프리마켓·푸드트럭 입점 신청</span>
+        <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link href="/signup" className="hover:text-orange-700">셀러 가입</Link>
+          <Link href={loginRequired ? "/login" : "/login#admin"} className="hover:text-slate-900">운영자 로그인</Link>
+          {!loginRequired && (
+            <button
+              className="hover:text-slate-900"
+              onClick={async () => {
+                if (!confirm("모든 데이터를 샘플 상태로 초기화할까요?")) return;
+                await resetDemoData();
+                toast("샘플 데이터로 초기화했습니다.");
+              }}
+            >
+              ↺ 샘플 데이터 초기화
+            </button>
+          )}
+        </span>
+      </div>
+    </footer>
+  );
+}

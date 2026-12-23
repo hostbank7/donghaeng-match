@@ -4,6 +4,7 @@
  */
 export const routes = {
   home: "/",
+  me: "/me",
   my: "/my",
   notices: "/notices",
   myDocs: "/my/docs",
