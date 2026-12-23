@@ -1,6 +1,7 @@
 "use client";
 
 import { isLateWithdraw, WITHDRAW_NOTICE_DAYS } from "@/lib/domain/seller-self";
+import { confirmPayment } from "@/lib/services";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FloorPlan } from "@/components/floor-plan";
@@ -47,7 +48,9 @@ import {
   today,
 } from "@/lib/services";
 
-const STATUS_TABS: (ApplicationStatus | "ALL" | "WITHDRAW")[] = ["PENDING", "WITHDRAW", "APPROVED", "REJECTED", "CANCELLED", "ALL"];
+const STATUS_TABS: (ApplicationStatus | "ALL" | "WITHDRAW" | "PAY")[] = ["PENDING", "WITHDRAW", "PAY", "APPROVED", "REJECTED", "CANCELLED", "ALL"];
+/** 셀러가 '입금했어요'를 눌렀고 아직 확인 전 */
+const isPayReported = (a: Application) => a.status === "APPROVED" && a.payStatus === "REPORTED";
 /** 셀러가 '불참 알리기'를 눌렀고 아직 처리 안 된 확정 건 */
 const isWithdrawReq = (a: Application) => a.status === "APPROVED" && !!a.withdrawRequestedAt;
 const QUICK_REASONS = [
@@ -66,7 +69,7 @@ export function ApplicationsManager() {
   const scope = useAdmin(db);
 
   const eventId = params.get("event") ?? "ALL";
-  const status = (params.get("status") as ApplicationStatus | "ALL" | "WITHDRAW" | null) ?? "PENDING";
+  const status = (params.get("status") as ApplicationStatus | "ALL" | "WITHDRAW" | "PAY" | null) ?? "PENDING";
   const [categoryId, setCategoryId] = useState("ALL");
   const [q, setQ] = useState("");
   const [rejecting, setRejecting] = useState<Application | null>(null);
@@ -85,13 +88,17 @@ export function ApplicationsManager() {
   const scopedApps = db.applications.filter((a) => inScope.has(a.eventId));
   const filtered = scopedApps
     .filter((a) => eventId === "ALL" || a.eventId === eventId)
-    .filter((a) => status === "ALL" || (status === "WITHDRAW" ? isWithdrawReq(a) : a.status === status))
+    .filter((a) => status === "ALL" || (status === "WITHDRAW" ? isWithdrawReq(a) : status === "PAY" ? isPayReported(a) : a.status === status))
     .filter((a) => categoryId === "ALL" || a.categoryId === categoryId)
     .filter((a) => !q || `${a.businessName} ${a.menus.join(" ")} ${getSeller(db, a.sellerId)?.ownerName}`.includes(q))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  const countBy = (s: ApplicationStatus | "ALL" | "WITHDRAW") =>
-    scopedApps.filter((a) => (eventId === "ALL" || a.eventId === eventId) && (s === "ALL" || (s === "WITHDRAW" ? isWithdrawReq(a) : a.status === s))).length;
+  const countBy = (s: ApplicationStatus | "ALL" | "WITHDRAW" | "PAY") =>
+    scopedApps.filter(
+      (a) =>
+        (eventId === "ALL" || a.eventId === eventId) &&
+        (s === "ALL" || (s === "WITHDRAW" ? isWithdrawReq(a) : s === "PAY" ? isPayReported(a) : a.status === s)),
+    ).length;
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -131,8 +138,8 @@ export function ApplicationsManager() {
               onClick={() => setParam("status", s)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold ${status === s ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
             >
-              {s === "ALL" ? "전체" : s === "WITHDRAW" ? "🙋 불참 알림" : APPLICATION_STATUS_LABEL[s]}{" "}
-              <span className={s === "WITHDRAW" && countBy(s) > 0 ? "font-extrabold text-rose-500" : "opacity-60"}>{countBy(s)}</span>
+              {s === "ALL" ? "전체" : s === "WITHDRAW" ? "🙋 불참 알림" : s === "PAY" ? "💳 입금 확인 대기" : APPLICATION_STATUS_LABEL[s]}{" "}
+              <span className={(s === "WITHDRAW" || s === "PAY") && countBy(s) > 0 ? "font-extrabold text-rose-500" : "opacity-60"}>{countBy(s)}</span>
             </button>
           ))}
         </div>
@@ -156,6 +163,9 @@ export function ApplicationsManager() {
                 if (!confirm(`${a.businessName}의 불참 알림대로 확정을 취소할까요? 자리가 다시 열리고 대기 셀러에게 알림이 갑니다.`)) return;
                 run(() => cancelApprovedApplication(a.id, `셀러 불참 알림: ${a.withdrawReason ?? ""}`), "불참 알림대로 취소했습니다. 공석 안내를 보내 보세요.");
               }}
+              onPay={(ok) =>
+                run(() => confirmPayment(a.id, ok), ok ? `${a.businessName} 입금을 확인했습니다.` : `${a.businessName} 입금 확인을 취소했습니다.`)
+              }
               onNoShow={() => {
                 if (!confirm(`${a.businessName}을(를) 무단 불참으로 기록할까요?`)) return;
                 run(() => addPenalty(a.sellerId, "NO_SHOW", `${getEvent(db, a.eventId)?.name} 무단 불참`, a.eventId), "무단 불참을 기록했습니다.");
@@ -201,6 +211,7 @@ function ApplicationRow({
   onMove,
   onCancel,
   onAcceptWithdraw,
+  onPay,
   onNoShow,
 }: {
   db: Database;
@@ -211,6 +222,7 @@ function ApplicationRow({
   onMove: () => void;
   onCancel: () => void;
   onAcceptWithdraw: () => void;
+  onPay: (ok: boolean) => void;
   onNoShow: () => void;
 }) {
   const seller = getSeller(db, app.sellerId);
@@ -261,6 +273,17 @@ function ApplicationRow({
             </p>
           )}
           {app.rejectReason && <p className="mt-1 text-xs text-rose-700">사유: {app.rejectReason}</p>}
+          {app.status === "APPROVED" && event?.payAccount && (
+            <p className="mt-1.5 text-xs">
+              {app.payStatus === "CONFIRMED" ? (
+                <Badge tone="green">💳 입금 확인 완료{app.payConfirmedAt ? ` · ${app.payConfirmedAt.slice(5, 10).replace("-", "/")}` : ""}</Badge>
+              ) : app.payStatus === "REPORTED" ? (
+                <Badge tone="amber">💳 셀러가 입금했다고 알림 · 입금자 {app.payDepositor}</Badge>
+              ) : (
+                <Badge tone="slate">💳 입금 전</Badge>
+              )}
+            </p>
+          )}
           {isWithdrawReq(app) && event && (
             <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               <b>🙋 셀러가 불참을 알렸어요</b> · {new Date(app.withdrawRequestedAt!).toLocaleDateString("ko-KR")}
@@ -289,6 +312,16 @@ function ApplicationRow({
           )}
           {isWithdrawReq(app) && (
             <Button variant="danger" size="sm" onClick={onAcceptWithdraw}>요청대로 취소</Button>
+          )}
+          {app.status === "APPROVED" && event?.payAccount && app.payStatus !== "CONFIRMED" && (
+            <Button variant={app.payStatus === "REPORTED" ? "success" : "secondary"} size="sm" onClick={() => onPay(true)}>
+              입금 확인
+            </Button>
+          )}
+          {app.status === "APPROVED" && app.payStatus === "CONFIRMED" && (
+            <Button variant="ghost" size="sm" onClick={() => confirm("입금 확인을 취소할까요?") && onPay(false)}>
+              입금 확인 취소
+            </Button>
           )}
           {app.status === "APPROVED" && (
             <>

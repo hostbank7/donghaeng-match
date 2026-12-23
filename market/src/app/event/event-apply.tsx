@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldContactLine } from "@/components/withdraw-box";
-import { fieldContactOf } from "@/lib/domain/seller-self";
+import { fieldContactOf, lastApplicationOf, missingDocsFor } from "@/lib/domain/seller-self";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -104,6 +104,14 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
     }
   };
   const required = requiredDocs(category);
+  const missing = missingDocsFor(db, seller.id, category, today());
+  const last = lastApplicationOf(db, seller.id, event.id, categoryId);
+  const loadLast = () => {
+    if (!last) return;
+    setMenus([...last.menus, "", "", ""].slice(0, MAX_MENUS));
+    if (last.vehicleMemo) setVehicleMemo(last.vehicleMemo);
+    toast(`'${getEvent(db, last.eventId)?.name ?? "지난 행사"}' 신청 내용을 불러왔어요. 필요하면 고쳐 주세요.`);
+  };
 
   const pickBooth = (b: Booth) => {
     const st = boothState(db, b);
@@ -142,6 +150,21 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
       <Link href="/" className="text-sm text-slate-500 hover:text-orange-600">← 행사 보드</Link>
 
       <EventInfoCard event={event} />
+
+      {!myApp && missing.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span className="text-lg">📎</span>
+          <span className="min-w-0 flex-1">
+            <b>&lsquo;{category?.name}&rsquo;로 신청하려면 서류가 더 필요해요:</b> {missing.map((k) => DOC_LABEL[k]).join(", ")}
+            <span className="block text-xs text-amber-800">
+              내 서류에 미리 올려 두면 신청서에 자동으로 체크되고, 운영자 승인도 빨라져요. 만료되거나 반려된 서류도 여기에 포함돼요.
+            </span>
+          </span>
+          <Link href={routes.myDocs} className="rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-amber-700">
+            내 서류에서 올리기
+          </Link>
+        </div>
+      )}
 
       {notices.length > 0 && (
         <section aria-label="행사 공지" className="space-y-2">
@@ -337,7 +360,19 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
                     <input className={inputCls} value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
                   </Field>
                   <div>
-                    <p className="mb-1 text-sm font-semibold text-slate-700">대표 메뉴/품목 (최대 {MAX_MENUS}개)</p>
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+                      <p className="text-sm font-semibold text-slate-700">대표 메뉴/품목 (최대 {MAX_MENUS}개)</p>
+                      {last && (
+                        <button type="button" onClick={loadLast} className="text-xs font-semibold text-orange-700 underline">
+                          ↺ 지난 신청 내용 불러오기
+                        </button>
+                      )}
+                    </div>
+                    {last && (
+                      <p className="mb-1.5 text-xs text-slate-500">
+                        지난 신청({getEvent(db, last.eventId)?.name}): {last.menus.filter(Boolean).join(", ")}
+                      </p>
+                    )}
                     <div className="space-y-2">
                       {menus.map((m, i) => (
                         <input

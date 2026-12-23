@@ -47,7 +47,7 @@ import { addDays, newId, nowIso } from "../util";
 import type { SubmitApplicationInput } from "./repository";
 import { INQUIRY_STATUS_LABEL, toInquiry, validateInquiry, type HostInquiryInput } from "../domain/inquiry";
 import type { InquiryStatus } from "../domain/types";
-import { applyProfile, checkWithdrawRequest, validateSellerProfile, type SellerProfileInput } from "../domain/seller-self";
+import { applyProfile, checkConfirmPayment, checkReportPayment, checkWithdrawRequest, validateSellerProfile, type SellerProfileInput } from "../domain/seller-self";
 
 function findApp(db: Database, id: string) {
   const app = db.applications.find((a) => a.id === id);
@@ -429,4 +429,20 @@ export function updateSellerProfile(db: Database, sellerId: string, input: Selle
   if (!s) throw new DomainError(["셀러 정보를 찾을 수 없습니다."]);
   fail(validateSellerProfile(db, input));
   applyProfile(s, input);
+}
+
+// ───────────────────────── 참가비 입금 ─────────────────────────
+
+export function reportPayment(db: Database, appId: string, sellerId: string, depositor: string) {
+  const app = findApp(db, appId);
+  fail(checkReportPayment(app, sellerId, depositor));
+  Object.assign(app, { payStatus: "REPORTED", payDepositor: depositor.trim(), payReportedAt: nowIso() } satisfies Partial<Application>);
+}
+
+/** 운영자: 입금 확인 (ok=false 면 확인 취소 → 셀러 알림 전 상태로) */
+export function confirmPayment(db: Database, appId: string, ok: boolean) {
+  const app = findApp(db, appId);
+  fail(checkConfirmPayment(app));
+  if (ok) Object.assign(app, { payStatus: "CONFIRMED", payConfirmedAt: nowIso() } satisfies Partial<Application>);
+  else Object.assign(app, { payStatus: app.payReportedAt ? "REPORTED" : undefined, payConfirmedAt: undefined });
 }

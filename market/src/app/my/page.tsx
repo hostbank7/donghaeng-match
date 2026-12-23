@@ -18,20 +18,35 @@ import {
   WARNING_RESTRICT_THRESHOLD,
 } from "@/lib/services";
 import { routes } from "@/lib/routes";
-import { FieldContactLine, WithdrawBox } from "@/components/withdraw-box";
+import { FieldContactLine, PayBox, WithdrawBox } from "@/components/withdraw-box";
+import { useState } from "react";
 import { fieldContactOf } from "@/lib/domain/seller-self";
 
 export default function MyPage() {
   const db = useDb();
   const [session] = useSession();
   const toast = useToast();
+  const [tab, setTab] = useState<"UPCOMING" | "PAST" | "CLOSED">("UPCOMING");
   if (!db) return <Loading />;
   const seller = db.sellers.find((s) => s.id === session.sellerId);
   if (!seller) return <NeedSeller />;
 
-  const apps = db.applications
-    .filter((a) => a.sellerId === seller.id)
-    .sort((a, b) => (getEvent(db, a.eventId)?.startDate ?? "").localeCompare(getEvent(db, b.eventId)?.startDate ?? ""));
+  const t = today();
+  const all = db.applications.filter((a) => a.sellerId === seller.id);
+  const startOf = (eventId: string) => getEvent(db, eventId)?.startDate ?? "";
+  const ended = (eventId: string) => (getEvent(db, eventId)?.endDate ?? "") < t;
+  // 다가오는(대기·확정, 아직 안 끝남) / 지난(끝난 행사) / 취소·반려
+  const groups = {
+    UPCOMING: all.filter((a) => (a.status === "PENDING" || a.status === "APPROVED") && !ended(a.eventId)).sort((a, b) => startOf(a.eventId).localeCompare(startOf(b.eventId))),
+    PAST: all.filter((a) => (a.status === "PENDING" || a.status === "APPROVED") && ended(a.eventId)).sort((a, b) => startOf(b.eventId).localeCompare(startOf(a.eventId))),
+    CLOSED: all.filter((a) => a.status === "REJECTED" || a.status === "CANCELLED").sort((a, b) => startOf(b.eventId).localeCompare(startOf(a.eventId))),
+  };
+  const apps = groups[tab];
+  const TABS = [
+    ["UPCOMING", "다가오는 행사"],
+    ["PAST", "지난 행사"],
+    ["CLOSED", "취소·반려"],
+  ] as const;
   const restricted = isRestricted(seller, today());
   const p = seller.penalty;
   const waits = myWaitlist(db, seller.id);
@@ -117,9 +132,31 @@ export default function MyPage() {
         </Card>
       )}
 
+      <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="내 신청 구분">
+        {TABS.map(([k, label]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-600"}`}
+          >
+            {label} <span className="opacity-70">{groups[k].length}</span>
+          </button>
+        ))}
+      </div>
+
       {apps.length === 0 ? (
         <Empty>
-          아직 신청한 행사가 없어요. <Link href="/" className="font-semibold text-orange-600">행사 보드에서 신청하기 →</Link>
+          {tab === "UPCOMING" ? (
+            <>
+              다가오는 신청이 없어요. <Link href="/" className="font-semibold text-orange-600">행사 찾기에서 신청하기 →</Link>
+            </>
+          ) : tab === "PAST" ? (
+            "아직 참가한 행사가 없어요."
+          ) : (
+            "취소되거나 반려된 신청이 없어요."
+          )}
         </Empty>
       ) : (
         <div className="space-y-3">
@@ -186,13 +223,14 @@ export default function MyPage() {
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {a.guideAckAt ? (
                         <span className="text-xs text-indigo-700">✔ 안내문 확인 완료 ({a.guideAckAt.slice(0, 10)})</span>
-                      ) : (
+                      ) : e && e.endDate >= t ? (
                         <Button size="sm" onClick={() => run(() => ackGuide(a.id, seller.id), "안내문을 확인했습니다. 행사 당일 뵐게요!")}>
                           안내문을 확인했어요
                         </Button>
-                      )}
+                      ) : null}
                       <span className="text-xs text-indigo-700/80">무단 불참은 경고 기록으로 남아요.</span>
                     </div>
+                    {e && e.endDate >= t && <PayBox app={a} event={e} sellerId={seller.id} ownerName={seller.ownerName} />}
                     {e && <WithdrawBox app={a} event={e} sellerId={seller.id} />}
                   </div>
                 )}

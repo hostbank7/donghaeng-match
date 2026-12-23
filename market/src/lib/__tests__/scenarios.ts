@@ -633,4 +633,40 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(getEvent(await repo.getSnapshot(), "e3")?.fieldContact).toBe("현장 매니저 고양이 010-4444-5555");
     });
   });
+
+  describe(`${label}: 참가비 입금`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const appOf = async (eventId: string, sellerId: string) =>
+      (await repo.getSnapshot()).applications.find((a) => a.eventId === eventId && a.sellerId === sellerId)!;
+
+    it("샘플: 입금 계좌와 입금 상태", async () => {
+      const db = await repo.getSnapshot();
+      expect(getEvent(db, "e1")?.payAccount).toContain("시연용");
+      expect(await appOf("e9", "s1")).toMatchObject({ payStatus: "CONFIRMED" });
+      expect(await appOf("e1", "s2")).toMatchObject({ payStatus: "REPORTED", payDepositor: expect.any(String) });
+    });
+
+    it("셀러가 입금했다고 알리고, 운영자가 확인·취소한다", async () => {
+      const a = await appOf("e1", "s1"); // 확정, 입금 전
+      expect(a.payStatus).toBeUndefined();
+      await expect(repo.reportPayment(a.id, "s2", "김")).rejects.toThrow(/본인 신청만/);
+      await expect(repo.reportPayment(a.id, "s1", " ")).rejects.toThrow(/입금자 이름/);
+      const pending = await appOf("e7", "s14");
+      await expect(repo.reportPayment(pending.id, "s14", "김")).rejects.toThrow(/입점 확정된 신청만/);
+      await repo.reportPayment(a.id, "s1", " 김민준 ");
+      expect(await appOf("e1", "s1")).toMatchObject({ payStatus: "REPORTED", payDepositor: "김민준" });
+      await repo.confirmPayment(a.id, true);
+      const ok = await appOf("e1", "s1");
+      expect(ok.payStatus).toBe("CONFIRMED");
+      expect(ok.payConfirmedAt).toBeTruthy();
+      await expect(repo.reportPayment(a.id, "s1", "김민준")).rejects.toThrow(/이미 입금 확인/);
+      await repo.confirmPayment(a.id, false); // 확인 취소 → 셀러가 알린 상태로
+      expect(await appOf("e1", "s1")).toMatchObject({ payStatus: "REPORTED" });
+      await expect(repo.confirmPayment(pending.id, true)).rejects.toThrow(/입점 확정된 신청만/);
+    });
+  });
 }

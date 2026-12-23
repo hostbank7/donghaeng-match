@@ -229,6 +229,16 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
             </Field>
           </div>
           <div className="sm:col-span-2">
+            <Field label="참가비 입금 계좌" hint="확정 셀러 화면에 보이고, 셀러가 '입금했어요'를 누르면 신청 관리에서 입금 확인할 수 있어요.">
+              <input
+                className={inputCls}
+                value={ev.payAccount ?? ""}
+                onChange={(e) => set("payAccount", e.target.value)}
+                placeholder="예: 국민은행 123456-01-123456 (주)마켓메이트"
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
             <Field label="당일 현장 연락처" hint="확정 셀러 화면에 '당일 문의'로 보이고 누르면 바로 전화가 걸립니다. 비워 두면 지역 운영자 번호가 보여요.">
               <input
                 className={inputCls}

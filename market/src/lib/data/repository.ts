@@ -60,6 +60,10 @@ export interface Repository {
   markNotificationsSent(ids: string[]): Promise<number>;
   /** 셀러: 확정 건 불참 알리기 (운영자가 확인 후 취소 처리) */
   requestWithdraw(applicationId: string, sellerId: string, reason: string): Promise<void>;
+  /** 셀러: 참가비 '입금했어요' (입금자 이름) */
+  reportPayment(applicationId: string, sellerId: string, depositor: string): Promise<void>;
+  /** 운영자: 입금 확인 / 확인 취소 */
+  confirmPayment(applicationId: string, ok: boolean): Promise<void>;
   /** 셀러: 내 정보 수정 (사업자등록번호는 바꿀 수 없음) */
   updateSellerProfile(sellerId: string, input: SellerProfileInput): Promise<void>;
   /** 누구나: 행사 개최 문의 접수 → 문의 번호 */
