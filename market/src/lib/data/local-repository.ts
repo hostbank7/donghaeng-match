@@ -8,6 +8,7 @@ import * as cmd from "./commands";
 import type { Repository, SubmitApplicationInput } from "./repository";
 import { createSeedDatabase, DB_VERSION } from "./seed";
 import type { HostInquiryInput } from "../domain/inquiry";
+import type { SellerProfileInput } from "../domain/seller-self";
 import type { InquiryStatus } from "../domain/types";
 
 const STORAGE_KEY = "market-booth-db";
@@ -194,6 +195,12 @@ export class LocalStorageRepository implements Repository {
   }
   markNotificationsSent(ids: string[]) {
     return this.mutate((db) => cmd.markNotificationsSent(db, ids));
+  }
+  requestWithdraw(applicationId: string, sellerId: string, reason: string) {
+    return this.mutate((db) => cmd.requestWithdraw(db, applicationId, sellerId, reason, today()), { notify: false });
+  }
+  updateSellerProfile(sellerId: string, input: SellerProfileInput) {
+    return this.mutate((db) => cmd.updateSellerProfile(db, sellerId, input), { notify: false });
   }
   submitHostInquiry(input: HostInquiryInput) {
     return this.mutate((db) => cmd.submitHostInquiry(db, input), { notify: false });

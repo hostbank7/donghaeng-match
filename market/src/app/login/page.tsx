@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { Button, Card, ErrorList, Field, inputCls, Loading, PageHeader, errorText } from "@/components/ui";
 import { loginRequired, sendLoginCode, signOut, useAuth, verifyLoginCode } from "@/lib/auth";
 import { useDb } from "@/lib/hooks/use-db";
-import { enterAsAdmin } from "@/lib/hooks/use-session";
+import { enterAsAdmin, enterAsSeller } from "@/lib/hooks/use-session";
 import { adminLabel } from "@/lib/domain/scope";
 
 export default function LoginPage() {
@@ -109,44 +109,105 @@ export default function LoginPage() {
   );
 }
 
-/** 시연 모드: 운영자 로그인 (실제 운영에서는 이메일 인증번호 로그인으로 바뀜) */
+/** 시연 모드: 셀러는 휴대폰 번호·사업자등록번호로, 운영자는 계정을 골라 들어감 (실제 운영에서는 이메일 인증번호) */
 function DemoEntry() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <DemoEntryInner />
+    </Suspense>
+  );
+}
+
+function DemoEntryInner() {
   const db = useDb();
   const router = useRouter();
+  const adminFirst = useSearchParams().get("as") === "admin";
+  const [key, setKey] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
   if (!db) return <Loading />;
-  const go = (id: string) => {
+  const goAdmin = (id: string) => {
     enterAsAdmin(id);
     router.push("/admin");
   };
-  return (
-    <div className="mx-auto max-w-md">
-      <PageHeader title="운영자 로그인" desc="마켓메이트 운영팀 전용입니다. 셀러는 로그인 없이 셀러 가입으로 시작해요." />
-      <Card>
-        <p className="text-sm text-slate-600">들어갈 운영자 계정을 고르세요.</p>
-        <div className="mt-3 space-y-2">
-          {db.admins.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              onClick={() => go(a.id)}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left hover:border-slate-900"
-            >
-              <span>
-                <span className="block font-bold">{adminLabel(a)}</span>
-                <span className="block text-xs text-slate-500">{a.role === "HQ" ? "모든 지역 행사·셀러를 보고 관리" : `${a.regions.join("·")} 지역 행사·셀러만 보고 관리`}</span>
-              </span>
-              <span className="text-slate-400">→</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-slate-400">※ 시연 사이트라 비밀번호 없이 들어갑니다. 실제 운영에서는 운영자 이메일 인증번호로 로그인합니다.</p>
-      </Card>
-      <p className="mt-4 text-center text-sm text-slate-500">
-        셀러이신가요?{" "}
+  const sellerLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const d = key.replace(/[^0-9]/g, "");
+    if (d.length < 10) return setErrors(["휴대폰 번호 또는 사업자등록번호를 입력해 주세요."]);
+    const s = db.sellers.find((x) => x.phone.replace(/[^0-9]/g, "") === d || x.businessNumber.replace(/[^0-9]/g, "") === d);
+    if (!s) return setErrors(["가입된 셀러를 찾지 못했어요. 번호를 확인하거나 셀러 가입을 해 주세요."]);
+    enterAsSeller(s.id);
+    router.push("/me");
+  };
+  const sample = db.sellers[0];
+
+  const sellerCard = (
+    <Card>
+      <h2 className="font-extrabold">🙋 셀러 로그인</h2>
+      <form onSubmit={sellerLogin} className="mt-3 space-y-3">
+        <Field label="휴대폰 번호 또는 사업자등록번호" hint="가입할 때 적은 번호로 들어와요.">
+          <input className={inputCls} inputMode="numeric" autoComplete="tel" value={key} onChange={(e) => setKey(e.target.value)} placeholder="010-1234-5678" />
+        </Field>
+        <ErrorList errors={errors} />
+        <Button type="submit" className="w-full">
+          셀러로 들어가기
+        </Button>
+      </form>
+      {sample && (
+        <p className="mt-3 text-xs text-slate-400">
+          시연용 예시: {sample.businessName} {sample.phone}
+        </p>
+      )}
+      <p className="mt-3 text-center text-sm text-slate-500">
+        처음이신가요?{" "}
         <Link href="/signup" className="font-semibold text-orange-700 underline">
           셀러 가입
         </Link>
       </p>
+    </Card>
+  );
+
+  const adminCard = (
+    <Card>
+      <h2 className="font-extrabold">🛠 운영자 로그인</h2>
+      <p className="mt-1 text-sm text-slate-600">마켓메이트 운영팀 전용입니다. 들어갈 운영자 계정을 고르세요.</p>
+      <div className="mt-3 space-y-2">
+        {db.admins.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            onClick={() => goAdmin(a.id)}
+            className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left hover:border-slate-900"
+          >
+            <span>
+              <span className="block font-bold">{adminLabel(a)}</span>
+              <span className="block text-xs text-slate-500">{a.role === "HQ" ? "모든 지역 행사·셀러를 보고 관리" : `${a.regions.join("·")} 지역 행사·셀러만 보고 관리`}</span>
+            </span>
+            <span className="text-slate-400">→</span>
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+
+  return (
+    <div className="mx-auto max-w-md space-y-4">
+      <PageHeader title={adminFirst ? "운영자 로그인" : "로그인"} />
+      {adminFirst ? adminCard : sellerCard}
+      {adminFirst ? (
+        <p className="text-center text-sm text-slate-500">
+          셀러이신가요?{" "}
+          <Link href="/login" className="font-semibold text-orange-700 underline">
+            셀러 로그인
+          </Link>
+        </p>
+      ) : (
+        <p className="text-center text-xs text-slate-400">
+          <Link href="/login?as=admin" className="underline">
+            운영자 로그인
+          </Link>
+        </p>
+      )}
+      <p className="text-center text-xs text-slate-400">※ 시연 사이트라 비밀번호 없이 들어갑니다. 실제 운영에서는 이메일 인증번호로 로그인합니다.</p>
     </div>
   );
 }

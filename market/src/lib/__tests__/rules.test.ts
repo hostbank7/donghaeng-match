@@ -5,6 +5,7 @@ import { buildRecruitMessage, checkEligibility, getBooth, getEvent, quotaUsage }
 import { docAlerts, docState, docsOnFile } from "../domain/docs";
 import { adminLabel, canEditNotice, canSeeNotice, eventsInScope, getAdmin, notificationsInScope, sellerIdsInScope } from "../domain/scope";
 import { defineRepositoryScenarios } from "./scenarios";
+import { fieldContactOf, isLateWithdraw } from "../domain/seller-self";
 
 const TODAY = "2026-12-16";
 
@@ -170,5 +171,18 @@ describe("서류 상태", () => {
     expect(docState(db, "s5", "vehicleReg", TODAY).state).toBe("MISSING");
     expect(docsOnFile(db, "s5", TODAY)).toEqual({ businessLicense: true, healthCert: true, insurance: true, vehicleReg: false });
     expect(docAlerts(db, "s2", TODAY).map((a) => a.kind)).toEqual(["healthCert"]);
+  });
+});
+
+describe("현장 연락처 · 늦은 불참 알림", () => {
+  const db = createSeedDatabase();
+  it("행사에 적은 번호 → 없으면 지역 운영자 번호", () => {
+    expect(fieldContactOf(db, getEvent(db, "e1")!)).toEqual({ label: "현장 매니저 한바다 010-3300-1001", phone: "010-3300-1001" });
+    expect(fieldContactOf(db, getEvent(db, "e3")!)).toEqual({ label: "경기 운영자 010-2000-0002", phone: "010-2000-0002" });
+  });
+  it("행사 3일 전부터는 늦은 알림", () => {
+    const e1 = getEvent(db, "e1")!; // 12/26
+    expect(isLateWithdraw(e1, "2026-12-22")).toBe(false);
+    expect(isLateWithdraw(e1, "2026-12-24")).toBe(true);
   });
 });

@@ -187,11 +187,13 @@ function TodayTodo({ db, events, pendingTotal, admin, sellerIds }: { db: Databas
   const closing = events.filter((e) => e.status === "OPEN" && e.applyDeadline >= t && e.applyDeadline <= soon);
   const docs = pendingDocuments(db).filter((d) => !sellerIds || sellerIds.has(d.sellerId)).length;
   const queued = notificationsInScope(db, admin, db.notifications).filter((n) => n.sms === "QUEUED").length;
+  const withdraws = db.applications.filter((a) => a.status === "APPROVED" && a.withdrawRequestedAt && ids.has(a.eventId)).length;
   const inquiries = inquiriesInScope(admin, db.inquiries).filter((q) => q.status === "NEW").length;
   const unacked = db.applications.filter((a) => a.status === "APPROVED" && ids.has(a.eventId) && !a.guideAckAt && (getEvent(db, a.eventId)?.endDate ?? "") >= t).length;
 
   const items = [
     { icon: "📝", label: "신청 승인 대기", n: pendingTotal, href: routes.adminApplications(undefined, "PENDING"), act: "승인·반려하기" },
+    { icon: "🙋", label: "셀러 불참 알림", n: withdraws, href: routes.adminApplications(undefined, "WITHDRAW"), act: "확인·취소하기" },
     { icon: "📁", label: "서류 확인 대기", n: docs, href: routes.adminDocs, act: "서류 확인하기" },
     { icon: "✉️", label: "문자 발송 대기", n: queued, href: routes.adminOutbox, act: "발송함 열기" },
     { icon: "🎪", label: "오늘 열리는 행사", n: todayEvents.length, href: routes.adminOps(todayEvents[0]?.id), act: "현장 운영" },
@@ -200,7 +202,7 @@ function TodayTodo({ db, events, pendingTotal, admin, sellerIds }: { db: Databas
     { icon: "📄", label: "안내문 미확인 셀러", n: unacked, href: routes.adminApplications(undefined, "APPROVED"), act: "확정 목록 보기" },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map((it) => (
         <Link
           key={it.label}

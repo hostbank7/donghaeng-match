@@ -1,5 +1,6 @@
 "use client";
 
+import { isLateWithdraw, WITHDRAW_NOTICE_DAYS } from "@/lib/domain/seller-self";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FloorPlan } from "@/components/floor-plan";
@@ -46,7 +47,9 @@ import {
   today,
 } from "@/lib/services";
 
-const STATUS_TABS: (ApplicationStatus | "ALL")[] = ["PENDING", "APPROVED", "REJECTED", "CANCELLED", "ALL"];
+const STATUS_TABS: (ApplicationStatus | "ALL" | "WITHDRAW")[] = ["PENDING", "WITHDRAW", "APPROVED", "REJECTED", "CANCELLED", "ALL"];
+/** 셀러가 '불참 알리기'를 눌렀고 아직 처리 안 된 확정 건 */
+const isWithdrawReq = (a: Application) => a.status === "APPROVED" && !!a.withdrawRequestedAt;
 const QUICK_REASONS = [
   "동일 업종 셀러가 이미 다수 신청되어 있습니다.",
   "필수 서류(보건증/보험) 확인이 되지 않습니다.",
@@ -63,7 +66,7 @@ export function ApplicationsManager() {
   const scope = useAdmin(db);
 
   const eventId = params.get("event") ?? "ALL";
-  const status = (params.get("status") as ApplicationStatus | "ALL" | null) ?? "PENDING";
+  const status = (params.get("status") as ApplicationStatus | "ALL" | "WITHDRAW" | null) ?? "PENDING";
   const [categoryId, setCategoryId] = useState("ALL");
   const [q, setQ] = useState("");
   const [rejecting, setRejecting] = useState<Application | null>(null);
@@ -82,13 +85,13 @@ export function ApplicationsManager() {
   const scopedApps = db.applications.filter((a) => inScope.has(a.eventId));
   const filtered = scopedApps
     .filter((a) => eventId === "ALL" || a.eventId === eventId)
-    .filter((a) => status === "ALL" || a.status === status)
+    .filter((a) => status === "ALL" || (status === "WITHDRAW" ? isWithdrawReq(a) : a.status === status))
     .filter((a) => categoryId === "ALL" || a.categoryId === categoryId)
     .filter((a) => !q || `${a.businessName} ${a.menus.join(" ")} ${getSeller(db, a.sellerId)?.ownerName}`.includes(q))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  const countBy = (s: ApplicationStatus | "ALL") =>
-    scopedApps.filter((a) => (eventId === "ALL" || a.eventId === eventId) && (s === "ALL" || a.status === s)).length;
+  const countBy = (s: ApplicationStatus | "ALL" | "WITHDRAW") =>
+    scopedApps.filter((a) => (eventId === "ALL" || a.eventId === eventId) && (s === "ALL" || (s === "WITHDRAW" ? isWithdrawReq(a) : a.status === s))).length;
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -128,7 +131,8 @@ export function ApplicationsManager() {
               onClick={() => setParam("status", s)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold ${status === s ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
             >
-              {s === "ALL" ? "전체" : APPLICATION_STATUS_LABEL[s]} <span className="opacity-60">{countBy(s)}</span>
+              {s === "ALL" ? "전체" : s === "WITHDRAW" ? "🙋 불참 알림" : APPLICATION_STATUS_LABEL[s]}{" "}
+              <span className={s === "WITHDRAW" && countBy(s) > 0 ? "font-extrabold text-rose-500" : "opacity-60"}>{countBy(s)}</span>
             </button>
           ))}
         </div>
@@ -148,6 +152,10 @@ export function ApplicationsManager() {
               onReject={() => setRejecting(a)}
               onMove={() => setMoving(a)}
               onCancel={() => setCancelling(a)}
+              onAcceptWithdraw={() => {
+                if (!confirm(`${a.businessName}의 불참 알림대로 확정을 취소할까요? 자리가 다시 열리고 대기 셀러에게 알림이 갑니다.`)) return;
+                run(() => cancelApprovedApplication(a.id, `셀러 불참 알림: ${a.withdrawReason ?? ""}`), "불참 알림대로 취소했습니다. 공석 안내를 보내 보세요.");
+              }}
               onNoShow={() => {
                 if (!confirm(`${a.businessName}을(를) 무단 불참으로 기록할까요?`)) return;
                 run(() => addPenalty(a.sellerId, "NO_SHOW", `${getEvent(db, a.eventId)?.name} 무단 불참`, a.eventId), "무단 불참을 기록했습니다.");
@@ -192,6 +200,7 @@ function ApplicationRow({
   onReject,
   onMove,
   onCancel,
+  onAcceptWithdraw,
   onNoShow,
 }: {
   db: Database;
@@ -201,6 +210,7 @@ function ApplicationRow({
   onReject: () => void;
   onMove: () => void;
   onCancel: () => void;
+  onAcceptWithdraw: () => void;
   onNoShow: () => void;
 }) {
   const seller = getSeller(db, app.sellerId);
@@ -251,6 +261,17 @@ function ApplicationRow({
             </p>
           )}
           {app.rejectReason && <p className="mt-1 text-xs text-rose-700">사유: {app.rejectReason}</p>}
+          {isWithdrawReq(app) && event && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <b>🙋 셀러가 불참을 알렸어요</b> · {new Date(app.withdrawRequestedAt!).toLocaleDateString("ko-KR")}
+              {isLateWithdraw(event, app.withdrawRequestedAt!.slice(0, 10)) ? (
+                <Badge tone="rose" className="ml-2">행사 {WITHDRAW_NOTICE_DAYS}일 전 이후 알림</Badge>
+              ) : (
+                <Badge tone="green" className="ml-2">{WITHDRAW_NOTICE_DAYS}일 전까지 알림</Badge>
+              )}
+              <span className="block text-xs">사유: {app.withdrawReason}</span>
+            </div>
+          )}
           <p className="mt-1 text-[11px] text-slate-400">신청 {new Date(app.createdAt).toLocaleString("ko-KR")}</p>
         </div>
 
@@ -265,6 +286,9 @@ function ApplicationRow({
           )}
           {(app.status === "PENDING" || app.status === "APPROVED") && (
             <Button variant="secondary" size="sm" onClick={onMove}>부스 재배정</Button>
+          )}
+          {isWithdrawReq(app) && (
+            <Button variant="danger" size="sm" onClick={onAcceptWithdraw}>요청대로 취소</Button>
           )}
           {app.status === "APPROVED" && (
             <>

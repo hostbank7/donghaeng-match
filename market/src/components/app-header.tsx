@@ -115,9 +115,13 @@ function PublicBar({ db, viewer, pathname, counts }: BarProps) {
       <div className="ml-auto flex items-center gap-2 text-xs">
         {seller ? (
           <>
-            <span className="hidden max-w-[12rem] truncate font-semibold text-slate-600 sm:inline">
+            <Link
+              href="/my/profile"
+              title="내 정보 수정"
+              className="hidden max-w-[12rem] truncate rounded-lg px-2 py-1.5 font-semibold text-slate-600 hover:bg-slate-100 sm:inline"
+            >
               {db ? getCategory(db, seller.defaultCategoryId)?.emoji : ""} {seller.businessName}
-            </span>
+            </Link>
             {previewBy ? <BackToAdmin adminId={previewBy} /> : <LogoutButton />}
           </>
         ) : (
@@ -143,11 +147,9 @@ function VisitorBox() {
     );
   return (
     <>
-      {loginRequired && (
-        <Link href="/login" className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm">
-          로그인
-        </Link>
-      )}
+      <Link href="/login" className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm">
+        로그인
+      </Link>
       <Link href="/signup" className="whitespace-nowrap rounded-lg bg-orange-600 px-2.5 py-1.5 font-bold text-white shadow-sm hover:bg-orange-700 sm:px-3 sm:text-sm">
         셀러 가입
       </Link>

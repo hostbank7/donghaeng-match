@@ -17,8 +17,11 @@ export function NeedSeller() {
       <Card className="mx-auto max-w-md py-10 text-center">
         <p className="text-3xl">🙋</p>
         <p className="mt-1 font-semibold">셀러 전용 화면이에요.</p>
-        <p className="mt-1 text-sm text-slate-500">셀러로 가입하면 행사 신청, 서류 관리, 알림을 쓸 수 있어요.</p>
+        <p className="mt-1 text-sm text-slate-500">가입한 셀러는 로그인하고, 처음이면 셀러 가입으로 시작해요.</p>
         <div className="mt-4 flex justify-center gap-2">
+          <Link href="/login" className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            로그인
+          </Link>
           <Link href="/signup" className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             셀러 가입
           </Link>
@@ -66,7 +69,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
         <p className="text-3xl">🛠</p>
         <p className="mt-1 font-semibold">운영자 전용 화면이에요.</p>
         <p className="mt-1 text-sm text-slate-500">운영자 로그인 후 이용할 수 있어요.</p>
-        <Link href="/login" className="mt-4 inline-block rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
+        <Link href="/login?as=admin" className="mt-4 inline-block rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
           운영자 로그인
         </Link>
         <p className="mt-3">

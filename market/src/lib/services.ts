@@ -5,6 +5,7 @@
  *  - Supabase: supabase/migrations 의 DB 함수 (행 잠금 + 유니크 인덱스)
  */
 import type { HostInquiryInput } from "./domain/inquiry";
+import type { SellerProfileInput } from "./domain/seller-self";
 import type { InquiryStatus } from "./domain/types";
 import { repository } from "./data";
 import type { SubmitApplicationInput } from "./data/repository";
@@ -39,6 +40,9 @@ export const ackGuide = (appId: string, sellerId: string) => repository.ackGuide
 export const registerSeller = (input: SellerSignupInput) => repository.registerSeller(input);
 export const markNotificationsRead = (sellerId: string) => repository.markNotificationsRead(sellerId);
 export const markNotificationsSent = (ids: string[]) => repository.markNotificationsSent(ids);
+export const requestWithdraw = (applicationId: string, sellerId: string, reason: string) =>
+  repository.requestWithdraw(applicationId, sellerId, reason);
+export const updateSellerProfile = (sellerId: string, input: SellerProfileInput) => repository.updateSellerProfile(sellerId, input);
 export const submitHostInquiry = (input: HostInquiryInput) => repository.submitHostInquiry(input);
 export const updateHostInquiry = (id: string, status: InquiryStatus, memo: string, handledBy: string) =>
   repository.updateHostInquiry(id, status, memo, handledBy);
