@@ -2,7 +2,9 @@ import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { DomainError } from "../domain/errors";
 import type { SellerSignupInput } from "../domain/account";
 import type { DocUploadInput } from "../domain/docs";
+import type { HostInquiryInput } from "../domain/inquiry";
 import type {
+  HostInquiry,
   AdminUser,
   AppNotification,
   Application,
@@ -45,6 +47,11 @@ interface DocumentRow {
 interface NotificationRow {
   id: string; seller_id: string; kind: AppNotification["kind"]; title: string; body: string; link: string | null; ref: string | null;
   created_at: string; read_at: string | null; sms: AppNotification["sms"]; sent_at: string | null;
+}
+interface InquiryRow {
+  id: string; org_name: string; contact_name: string; phone: string; email: string | null; region: string; venue: string | null;
+  preferred_date: string | null; scale: string | null; kind: HostInquiry["kind"]; message: string; status: HostInquiry["status"];
+  admin_memo: string | null; handled_by: string | null; created_at: string; updated_at: string | null;
 }
 interface AdminRow { id: string; name: string; role: AdminUser["role"]; regions: string[]; phone: string; sort: number }
 interface NoticeReadRow { notice_id: string; seller_id: string; read_at: string }
@@ -113,6 +120,7 @@ function toDatabase(rows: {
   documents: DocumentRow[];
   admins: AdminRow[];
   notifications: NotificationRow[];
+  inquiries: InquiryRow[];
 }): Database {
   const historyBySeller = new Map<string, PenaltyRecord[]>();
   for (const p of [...rows.penalties].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
@@ -222,6 +230,24 @@ function toDatabase(rows: {
       sms: n.sms,
       sentAt: n.sent_at ? iso(n.sent_at) : undefined,
     })),
+    inquiries: rows.inquiries.map((q) => ({
+      id: q.id,
+      orgName: q.org_name,
+      contactName: q.contact_name,
+      phone: q.phone,
+      email: opt(q.email),
+      region: q.region,
+      venue: opt(q.venue),
+      preferredDate: opt(q.preferred_date),
+      scale: opt(q.scale),
+      kind: q.kind,
+      message: q.message,
+      status: q.status,
+      adminMemo: opt(q.admin_memo),
+      handledBy: opt(q.handled_by),
+      createdAt: iso(q.created_at),
+      updatedAt: q.updated_at ? iso(q.updated_at) : undefined,
+    })),
   };
 }
 
@@ -282,7 +308,7 @@ export class SupabaseRepository implements Repository {
   }
 
   private async load(): Promise<Database> {
-    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins, notifications] = await Promise.all([
+    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins, notifications, inquiries] = await Promise.all([
       this.selectAll<CategoryRow>("categories"),
       this.selectAll<EventRow>("events"),
       this.selectAll<QuotaRow>("event_quotas"),
@@ -296,10 +322,12 @@ export class SupabaseRepository implements Repository {
       this.selectAll<DocumentRow>("seller_documents"),
       this.selectAll<AdminRow>("admins"),
       this.selectAll<NotificationRow>("notifications"),
+      this.selectAll<InquiryRow>("host_inquiries"),
     ]);
     return toDatabase({
       categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins,
       notifications,
+      inquiries,
     });
   }
 
@@ -413,6 +441,12 @@ export class SupabaseRepository implements Repository {
   async registerSeller(input: SellerSignupInput) {
     return String(await this.rpc("register_seller", { p_seller: input }));
   }
+  async submitHostInquiry(input: HostInquiryInput) {
+    return String(await this.rpc("submit_host_inquiry", { p: input }));
+  }
+  async updateHostInquiry(id: string, status: HostInquiry["status"], memo: string, handledBy: string) {
+    await this.rpc("update_host_inquiry", { p_id: id, p_status: status, p_memo: memo, p_handled_by: handledBy });
+  }
   async markNotificationsRead(sellerId: string) {
     await this.rpc("mark_notifications_read", { p_seller_id: sellerId });
   }
@@ -488,6 +522,8 @@ export class SupabaseRepository implements Repository {
   }
 
   async reset() {
-    await this.rpc("reset_demo_data", { p_db: createSeedDatabase() });
+    const seed = createSeedDatabase();
+    await this.rpc("reset_demo_data", { p_db: seed });
+    await this.rpc("reset_demo_inquiries", { p_db: seed });
   }
 }

@@ -7,7 +7,7 @@ import { pendingDocuments } from "@/lib/domain/docs";
 import { today } from "@/lib/services";
 import { addDays } from "@/lib/util";
 import type { AdminUser, Database, MarketEvent } from "@/lib/domain/types";
-import { notificationsInScope } from "@/lib/domain/scope";
+import { inquiriesInScope, notificationsInScope } from "@/lib/domain/scope";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
@@ -187,6 +187,7 @@ function TodayTodo({ db, events, pendingTotal, admin, sellerIds }: { db: Databas
   const closing = events.filter((e) => e.status === "OPEN" && e.applyDeadline >= t && e.applyDeadline <= soon);
   const docs = pendingDocuments(db).filter((d) => !sellerIds || sellerIds.has(d.sellerId)).length;
   const queued = notificationsInScope(db, admin, db.notifications).filter((n) => n.sms === "QUEUED").length;
+  const inquiries = inquiriesInScope(admin, db.inquiries).filter((q) => q.status === "NEW").length;
   const unacked = db.applications.filter((a) => a.status === "APPROVED" && ids.has(a.eventId) && !a.guideAckAt && (getEvent(db, a.eventId)?.endDate ?? "") >= t).length;
 
   const items = [
@@ -195,6 +196,7 @@ function TodayTodo({ db, events, pendingTotal, admin, sellerIds }: { db: Databas
     { icon: "✉️", label: "문자 발송 대기", n: queued, href: routes.adminOutbox, act: "발송함 열기" },
     { icon: "🎪", label: "오늘 열리는 행사", n: todayEvents.length, href: routes.adminOps(todayEvents[0]?.id), act: "현장 운영" },
     { icon: "⏰", label: "3일 안에 모집 마감", n: closing.length, href: routes.adminEvents, act: "행사 보기" },
+    { icon: "🎪", label: "새 개최 문의", n: inquiries, href: "/admin/inquiries", act: "문의 확인하기" },
     { icon: "📄", label: "안내문 미확인 셀러", n: unacked, href: routes.adminApplications(undefined, "APPROVED"), act: "확정 목록 보기" },
   ];
   return (

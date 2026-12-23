@@ -9,7 +9,7 @@
 import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
 import { unreadNotifications } from "@/lib/domain/notify";
 import { unreadNotices } from "@/lib/domain/ops";
-import { eventsInScope, notificationsInScope, sellerIdsInScope } from "@/lib/domain/scope";
+import { eventsInScope, inquiriesInScope, notificationsInScope, sellerIdsInScope } from "@/lib/domain/scope";
 import type { Database } from "@/lib/domain/types";
 import type { Viewer } from "@/lib/hooks/use-viewer";
 import { today } from "@/lib/services";
@@ -32,6 +32,7 @@ export const VISITOR_NAV: NavItem[] = [
   { href: "/calendar", label: "달력" },
   { href: "/notices", label: "공지" },
   { href: "/guide", label: "입점 안내" },
+  { href: "/host", label: "개최 문의" },
 ];
 
 export const SELLER_NAV: NavItem[] = [
@@ -60,8 +61,9 @@ export const ADMIN_GROUPS: NavGroup[] = [
     key: "manage",
     label: "셀러·소통",
     icon: "📣",
-    desc: "셀러 관리와 공지·문자 발송",
+    desc: "개최 문의·셀러 관리·공지·문자 발송",
     items: [
+      { href: "/admin/inquiries", label: "개최 문의", desc: "지역에서 들어온 행사 요청" },
       { href: "/admin/sellers", label: "셀러 관리", desc: "경고 기록·무단 불참·입점 제한" },
       { href: "/admin/docs", label: "서류 확인", desc: "확인·반려, 만료 셀러" },
       { href: "/admin/notices", label: "공지 관리", desc: "공지 작성과 읽음 확인" },
@@ -106,6 +108,7 @@ export function navCounts(db: Database | null, viewer: Viewer): Record<string, n
     return {
       "/admin/applications": db.applications.filter((a) => a.status === "PENDING" && inScope.has(a.eventId)).length,
       "/admin/docs": pendingDocuments(db).filter((d) => !sellers || sellers.has(d.sellerId)).length,
+      "/admin/inquiries": inquiriesInScope(viewer.admin, db.inquiries).filter((q) => q.status === "NEW").length,
       "/admin/outbox": notificationsInScope(db, viewer.admin, db.notifications).filter((n) => n.sms === "QUEUED").length,
     };
   }

@@ -267,6 +267,31 @@ export interface AdminUser {
   phone: string;
 }
 
+export type InquiryKind = "FLEA" | "FOOD_TRUCK" | "BOTH" | "UNSURE";
+export type InquiryStatus = "NEW" | "CONTACTED" | "CONFIRMED" | "CLOSED";
+
+/** 행사 개최 문의 (운영자만 볼 수 있음) */
+export interface HostInquiry {
+  id: string;
+  orgName: string;
+  contactName: string;
+  phone: string;
+  email?: string;
+  /** '경기 수원시 팔달구' — 첫 단어로 담당 지역 운영자가 정해짐 ('기타'는 본사 관리자) */
+  region: string;
+  venue?: string;
+  preferredDate?: string;
+  scale?: string;
+  kind: InquiryKind;
+  message: string;
+  status: InquiryStatus;
+  adminMemo?: string;
+  /** 마지막 처리자 표시 (예: 경기 운영자) */
+  handledBy?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 /** 전체 데이터 스냅샷 */
 export interface Database {
   version: number;
@@ -281,6 +306,7 @@ export interface Database {
   documents: SellerDocument[];
   admins: AdminUser[];
   notifications: AppNotification[];
+  inquiries: HostInquiry[];
 }
 
 /** 화면 표시용 부스 상태 */

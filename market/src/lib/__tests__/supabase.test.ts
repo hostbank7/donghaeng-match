@@ -113,6 +113,14 @@ describe.skipIf(!url)("Supabase 저장소 (PostgreSQL)", () => {
       await expect(hq.addPenalty("s9", "RESTRICT", "x")).resolves.toBeTruthy();
     });
 
+    it("개최 문의는 담당 지역 운영자만 처리하고, 처리자 이름은 서버가 정한다", async () => {
+      await expect(as(UID.incheon).updateHostInquiry("q1", "CONTACTED", "x", "본사 관리자")).rejects.toThrow(/담당 지역\(인천\) 문의만/); // 경기
+      await expect(as(UID.incheon).updateHostInquiry("q3", "CONTACTED", "통화함", "아무개")).resolves.toBeUndefined(); // 인천
+      const { rows } = await pool.query("select status, handled_by from public.host_inquiries where id = 'q3'");
+      expect(rows[0]).toEqual({ status: "CONTACTED", handled_by: "인천 운영자" });
+      await expect(repo.updateHostInquiry("q1", "CONTACTED", "x", "본사 관리자")).rejects.toThrow(/운영자/); // 로그인 안 함
+    });
+
     it("셀러 가입은 로그인한 사용자에 연결되고, 그 사용자만 본인 셀러로 신청한다", async () => {
       const input = {
         ownerName: "강가입", businessName: "새벽 붕어빵", businessNumber: "2208112345", phone: "01055556666",

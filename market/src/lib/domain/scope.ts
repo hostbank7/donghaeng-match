@@ -61,3 +61,8 @@ export function notificationsInScope<T extends { sellerId: string; link?: string
     return !m || evIds.has(decodeURIComponent(m[1]));
   });
 }
+
+/** 행사 개최 문의: 지역 운영자는 담당 지역 문의만 ('기타' 지역은 본사 관리자) */
+export function inquiriesInScope<T extends { region: string }>(admin: AdminUser | undefined, list: T[]): T[] {
+  return isHq(admin) ? list : list.filter((q) => canManageRegion(admin, q.region));
+}

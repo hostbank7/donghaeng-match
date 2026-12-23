@@ -145,6 +145,13 @@ export default function GuidePage() {
       <Card className="flex flex-wrap items-center justify-between gap-3 bg-slate-50">
         <p className="text-sm text-slate-700">
           더 궁금한 점은 <b>{OPS_CONTACT}</b>로 연락해 주세요.
+          <span className="block text-xs text-slate-500">
+            셀러가 아니라 행사를 열고 싶은 곳(지자체·상가·아파트·회사)이라면{" "}
+            <Link href="/host" className="font-semibold text-orange-700 underline">
+              행사 개최 문의
+            </Link>
+            를 남겨 주세요.
+          </span>
         </p>
         {!isSeller && (
           <Link href="/signup" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700">

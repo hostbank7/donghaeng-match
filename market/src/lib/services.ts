@@ -4,6 +4,8 @@
  *  - 로컬: data/commands.ts + 메모리 큐
  *  - Supabase: supabase/migrations 의 DB 함수 (행 잠금 + 유니크 인덱스)
  */
+import type { HostInquiryInput } from "./domain/inquiry";
+import type { InquiryStatus } from "./domain/types";
 import { repository } from "./data";
 import type { SubmitApplicationInput } from "./data/repository";
 import type { RescheduleInput } from "./domain/ops";
@@ -37,6 +39,9 @@ export const ackGuide = (appId: string, sellerId: string) => repository.ackGuide
 export const registerSeller = (input: SellerSignupInput) => repository.registerSeller(input);
 export const markNotificationsRead = (sellerId: string) => repository.markNotificationsRead(sellerId);
 export const markNotificationsSent = (ids: string[]) => repository.markNotificationsSent(ids);
+export const submitHostInquiry = (input: HostInquiryInput) => repository.submitHostInquiry(input);
+export const updateHostInquiry = (id: string, status: InquiryStatus, memo: string, handledBy: string) =>
+  repository.updateHostInquiry(id, status, memo, handledBy);
 export const setInterestRegions = (sellerId: string, regions: string[]) => repository.setInterestRegions(sellerId, regions);
 export const uploadSellerDocument = (input: DocUploadInput, file: Blob) => repository.uploadSellerDocument(input, file);
 export const openSellerDocument = (doc: SellerDocument) => repository.openSellerDocument(doc);

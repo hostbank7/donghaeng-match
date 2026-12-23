@@ -92,7 +92,7 @@ function PublicBar({ db, viewer, pathname, counts }: BarProps) {
       <Logo href={seller ? "/me" : "/"} />
       <nav
         aria-label="메뉴"
-        className={`order-last -mx-1 grid w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto ${seller ? "grid-cols-5" : "grid-cols-4"}`}
+        className={`order-last -mx-1 grid w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto grid-cols-5`}
       >
         {nav.map((n) => (
           <Link
