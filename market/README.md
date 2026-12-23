@@ -45,6 +45,7 @@ npm run build:pages  # GitHub Pages용 정적 사이트 → 저장소 루트 mar
      11. `supabase/migrations/20261229000011_seller_self.sql` (불참 알리기 · 셀러 내 정보 수정 · 행사 현장 연락처)
      12. `supabase/migrations/20261230000012_payments.sql` (참가비 입금 계좌 · 입금했어요 · 입금 확인)
      13. `supabase/migrations/20261231000013_seller_category.sql` (가입한 업종으로만 신청 · 운영자 업종 변경)
+     14. `supabase/migrations/20270101000014_phone_unique.sql` (휴대폰 번호 중복 막기 · 업종 변경 시 예전 대기 정리)
     10. `supabase/seed.sql` (샘플 데이터)
    - **CLI**: `npx supabase init`(기존 `supabase/` 폴더는 그대로 둠) → `npx supabase link --project-ref <프로젝트 ref>` → `npx supabase db push` → SQL Editor에서 `supabase/seed.sql` 실행
 3. `market/.env.local`을 만듭니다 (`.env.example` 참고, git에 올라가지 않음):
@@ -117,6 +118,7 @@ supabase/
   migrations/…0011_seller_self.sql  불참 알리기 · 내 정보 수정 · 현장 연락처
   migrations/…0012_payments.sql  참가비 입금 확인
   migrations/…0013_seller_category.sql  가입한 업종으로만 신청
+  migrations/…0014_phone_unique.sql  휴대폰 번호 중복 막기
   seed.sql                      샘플 데이터 (자동 생성)
 src/
   lib/

@@ -42,7 +42,7 @@ function ProfileForm({ db, seller }: { db: Database; seller: Seller }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const v = validateSellerProfile(db, f);
+    const v = validateSellerProfile(db, f, seller.id);
     if (v.length) return setErrors(v);
     setBusy(true);
     try {

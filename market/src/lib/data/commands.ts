@@ -432,12 +432,14 @@ export function setSellerCategory(db: Database, sellerId: string, categoryId: st
   if (!c) throw new DomainError(["업종을 선택해 주세요."]);
   s.defaultCategoryId = c.id;
   if (c.zone !== "FOOD_TRUCK") s.vehicleNo = undefined;
+  // 예전 업종으로 걸어 둔 자리 대기는 이제 신청할 수 없으니 정리
+  db.waitlist = db.waitlist.filter((w) => w.sellerId !== sellerId || w.categoryId === c.id);
 }
 
 export function updateSellerProfile(db: Database, sellerId: string, input: SellerProfileInput) {
   const s = db.sellers.find((x) => x.id === sellerId);
   if (!s) throw new DomainError(["셀러 정보를 찾을 수 없습니다."]);
-  fail(validateSellerProfile(db, input));
+  fail(validateSellerProfile(db, input, sellerId));
   applyProfile(s, input);
 }
 

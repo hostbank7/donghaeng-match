@@ -46,7 +46,8 @@ export function PrintSheet({ eventId }: { eventId: string }) {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-6 shadow-sm print:rounded-none print:p-0 print:shadow-none">
+      <div className="overflow-x-auto rounded-2xl bg-white p-4 shadow-sm sm:p-6 print:overflow-visible print:rounded-none print:p-0 print:shadow-none">
+        <div className="min-w-[640px] print:min-w-0">
         <header className="mb-4 flex items-end justify-between border-b-2 border-slate-900 pb-3">
           <div>
             <p className="text-xs font-semibold text-slate-500">현장 운영용 부스 배치표</p>
@@ -107,7 +108,9 @@ export function PrintSheet({ eventId }: { eventId: string }) {
           </tbody>
         </table>
         <p className="mt-3 text-xs text-slate-500">※ 무단 불참은 경고 기록으로 남으며 누적 시 전 지점 입점이 제한됩니다. 현장 담당자는 도착 여부를 체크해 주세요.</p>
+        </div>
       </div>
+      <p className="mt-2 text-center text-xs text-slate-400 sm:hidden print:hidden">휴대폰에서는 표를 좌우로 밀어 보세요. 인쇄는 PC에서 하는 게 좋아요.</p>
     </div>
   );
 }

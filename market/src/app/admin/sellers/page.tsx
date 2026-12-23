@@ -70,7 +70,7 @@ export default function SellersPage() {
                         value={s.defaultCategoryId}
                         onChange={async (e) => {
                           const to = getCategory(db, e.target.value);
-                          if (!to || !confirm(`${s.businessName}의 신청 업종을 '${to.name}'(으)로 바꿀까요?\n이미 낸 신청은 그대로이고, 앞으로의 신청부터 이 업종으로만 할 수 있어요.`)) return;
+                          if (!to || !confirm(`${s.businessName}의 신청 업종을 '${to.name}'(으)로 바꿀까요?\n이미 낸 신청은 그대로이고, 앞으로의 신청부터 이 업종으로만 할 수 있어요.${db.waitlist.some((w) => w.sellerId === s.id && w.categoryId !== to.id) ? "\n예전 업종으로 걸어 둔 자리 대기는 정리됩니다." : ""}`)) return;
                           try {
                             await setSellerCategory(s.id, to.id);
                             toast(`${s.businessName} 업종을 '${to.name}'(으)로 바꿨습니다.`);

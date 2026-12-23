@@ -2,7 +2,7 @@
  * 셀러가 스스로 하는 일: 불참 알리기(확정 건 취소 요청), 내 정보 수정
  * DB 함수 request_withdraw / update_seller_profile 와 같은 문구
  */
-import { formatPhone } from "./account";
+import { formatPhone, PHONE_TAKEN, phoneTaken } from "./account";
 import { adminLabel } from "./scope";
 import { regionKey } from "./ops";
 import { daysBetween } from "../util";
@@ -38,11 +38,12 @@ export interface SellerProfileInput {
 
 const digits = (v: string) => v.replace(/[^0-9]/g, "");
 
-export function validateSellerProfile(db: Database, input: SellerProfileInput): string[] {
+export function validateSellerProfile(db: Database, input: SellerProfileInput, sellerId: string): string[] {
   const e: string[] = [];
   if (!input.ownerName.trim()) e.push("대표자 이름을 입력해 주세요.");
   if (!input.businessName.trim()) e.push("상호를 입력해 주세요.");
   if (!/^01\d{8,9}$/.test(digits(input.phone))) e.push("휴대폰 번호를 확인해 주세요.");
+  else if (phoneTaken(db, input.phone, sellerId)) e.push(PHONE_TAKEN);
   return e;
 }
 
