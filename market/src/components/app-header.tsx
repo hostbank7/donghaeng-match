@@ -92,14 +92,14 @@ function PublicBar({ db, viewer, pathname, counts }: BarProps) {
       <Logo href={seller ? "/me" : "/"} />
       <nav
         aria-label="메뉴"
-        className={`order-last -mx-1 grid w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto grid-cols-5`}
+        className={`order-last -mx-1 grid w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto ${seller ? "grid-cols-5" : "grid-cols-[repeat(4,minmax(0,1fr))_auto]"}`}
       >
         {nav.map((n) => (
           <Link
             key={n.href}
             href={n.href}
             aria-current={here === n.href ? "page" : undefined}
-            className={`relative whitespace-nowrap rounded-lg px-0.5 py-1.5 text-center text-[13px] font-semibold sm:px-3 sm:text-sm ${
+            className={`relative whitespace-nowrap rounded-lg px-1.5 py-1.5 text-center text-[13px] font-semibold sm:px-3 sm:text-sm ${
               here === n.href ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-100"
             }`}
           >

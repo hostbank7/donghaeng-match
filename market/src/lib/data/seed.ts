@@ -652,7 +652,7 @@ const noticeReads: NoticeRead[] = [
   { noticeId: "n4", sellerId: "s11", readAt: "2026-12-14T12:00:00.000Z" },
 ];
 
-// 행사 개최 문의 (운영자 화면 '개최 문의'에서 처리)
+// 행사 개최 문의 (운영자 화면 '행사 개최 문의'에서 처리)
 const inquiries: HostInquiry[] = [
   {
     id: "q1",
