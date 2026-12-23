@@ -1,6 +1,5 @@
 "use client";
 
-import { NeedSeller } from "@/components/need-account";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -24,10 +23,12 @@ import {
   ZONE_LABEL,
 } from "@/lib/domain/rules";
 import { docsOnFile } from "@/lib/domain/docs";
-import { categoryName, checkJoinWaitlist, noticesForEvent, waitlistStatus } from "@/lib/domain/ops";
+import { categoryName, checkJoinWaitlist, noticesForEvent, publicNotices, regionKey, waitlistStatus } from "@/lib/domain/ops";
 import type { Booth, Database, DocumentChecks, MarketEvent, Seller } from "@/lib/domain/types";
 import { useDb } from "@/lib/hooks/use-db";
-import { useSession } from "@/lib/hooks/use-session";
+import { enterAsSeller } from "@/lib/hooks/use-session";
+import { useViewer } from "@/lib/hooks/use-viewer";
+import { loginRequired } from "@/lib/auth";
 import { routes } from "@/lib/routes";
 import { joinWaitlist, leaveWaitlist, submitApplication, today } from "@/lib/services";
 
@@ -35,12 +36,12 @@ const EMPTY_DOCS: DocumentChecks = { businessLicense: false, healthCert: false, 
 
 export function EventApply({ eventId }: { eventId: string }) {
   const db = useDb();
-  const [session] = useSession();
+  const viewer = useViewer(db);
   if (!db) return <Loading />;
   const event = getEvent(db, eventId);
   if (!event) return <Empty>행사를 찾을 수 없습니다. <Link href="/" className="text-orange-600 underline">행사 보드로</Link></Empty>;
-  const seller = db.sellers.find((s) => s.id === session.sellerId);
-  if (!seller) return <NeedSeller />;
+  if (viewer.kind !== "seller" || !viewer.seller) return <EventPublicView db={db} event={event} isAdmin={viewer.kind === "admin"} />;
+  const seller = viewer.seller;
   // 셀러/행사가 바뀌면 폼 상태를 새로 시작
   return <ApplyView key={`${seller.id}-${event.id}`} db={db} event={event} seller={seller} />;
 }
@@ -138,33 +139,7 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
     <div className="space-y-5">
       <Link href="/" className="text-sm text-slate-500 hover:text-orange-600">← 행사 보드</Link>
 
-      {/* 행사 정보 */}
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge>📍 {event.region}</Badge>
-          <Badge tone={event.quotaCountMode === "OCCUPIED" ? "sky" : "slate"}>
-            쿼터 기준: {event.quotaCountMode === "OCCUPIED" ? "신청+확정" : "확정"}
-          </Badge>
-        </div>
-        <h1 className="mt-2 text-2xl font-extrabold">{event.name}</h1>
-        <div className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
-          <p>🗓 {formatEventPeriod(event)}</p>
-          <p>📍 {event.venue} · {event.address}</p>
-          <p>⏰ 신청 마감 {formatDateKo(event.applyDeadline)}</p>
-          {event.feeNote && <p>💳 {event.feeNote}</p>}
-        </div>
-        {event.description && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{event.description}</p>}
-        {event.status === "CANCELLED" && (
-          <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-semibold text-rose-800">
-            ⛔ 이 행사는 취소되었습니다{event.cancelReason ? ` — ${event.cancelReason}` : ""}. 신청 내역은 패널티 없이 정리되었습니다.
-          </p>
-        )}
-        {event.postponedFrom && event.status !== "CANCELLED" && (
-          <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-            📆 일정이 변경되었습니다: {formatDateKo(event.postponedFrom)} → {formatEventPeriod(event)}
-          </p>
-        )}
-      </Card>
+      <EventInfoCard event={event} />
 
       {notices.length > 0 && (
         <section aria-label="행사 공지" className="space-y-2">
@@ -413,4 +388,119 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
     </div>
   );
 
+}
+
+/** 행사 기본 정보 (방문객·셀러 공통) */
+function EventInfoCard({ event }: { event: MarketEvent }) {
+  return (
+  <Card>
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge>📍 {event.region}</Badge>
+      <Badge tone={event.quotaCountMode === "OCCUPIED" ? "sky" : "slate"}>
+        자리 계산: {event.quotaCountMode === "OCCUPIED" ? "신청+확정" : "확정"} 기준
+      </Badge>
+    </div>
+    <h1 className="mt-2 text-2xl font-extrabold">{event.name}</h1>
+    <div className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
+      <p>🗓 {formatEventPeriod(event)}</p>
+      <p>📍 {event.venue} · {event.address}</p>
+      <p>⏰ 신청 마감 {formatDateKo(event.applyDeadline)}</p>
+      {event.feeNote && <p>💳 {event.feeNote}</p>}
+    </div>
+    {event.description && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{event.description}</p>}
+    {event.status === "CANCELLED" && (
+      <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+        ⛔ 이 행사는 취소되었습니다{event.cancelReason ? ` — ${event.cancelReason}` : ""}. 신청 내역은 패널티 없이 정리되었습니다.
+      </p>
+    )}
+    {event.postponedFrom && event.status !== "CANCELLED" && (
+      <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+        📆 일정이 변경되었습니다: {formatDateKo(event.postponedFrom)} → {formatEventPeriod(event)}
+      </p>
+    )}
+  </Card>
+  );
+}
+
+/** 셀러가 아닐 때: 행사 정보 · 업종별 자리 · 배치도 보기 + 가입/로그인 안내 */
+function EventPublicView({ db, event, isAdmin }: { db: Database; event: MarketEvent; isAdmin: boolean }) {
+  const usage = quotaUsage(db, event);
+  const booths = boothsOfEvent(db, event.id);
+  const notices = publicNotices(db, today()).filter(
+    (n) => (n.scope === "REGION" && n.region === regionKey(event.region)) || (n.scope === "ALL" && (n.pinned || n.urgent)),
+  );
+  const open = event.status === "OPEN" && event.applyDeadline >= today();
+  return (
+    <div className="space-y-5">
+      <Link href="/" className="text-sm text-slate-500 hover:text-orange-600">← 행사 목록</Link>
+      <EventInfoCard event={event} />
+
+      {isAdmin ? (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-slate-300 bg-slate-50">
+          <p className="text-sm text-slate-700">🛠 운영자는 행사 수정과 신청 관리를 운영자 화면에서 합니다.</p>
+          <div className="flex gap-2">
+            <Link href={routes.adminEditEvent(event.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">행사 수정</Link>
+            <Link href={routes.adminApplications(event.id)} className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white">신청 관리</Link>
+          </div>
+        </Card>
+      ) : (
+        open && (
+          <Card className="border-orange-200 bg-orange-50">
+            <p className="font-bold text-orange-900">🙋 이 행사에 셀러로 참여하고 싶으신가요?</p>
+            <p className="mt-1 text-sm text-orange-900/80">
+              셀러 가입 후 아래 배치도에서 빈 부스를 골라 신청하면 운영팀이 확인 후 확정해 드려요. 신청 마감 {formatDateKo(event.applyDeadline)}.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href="/signup" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700">셀러 가입하고 신청</Link>
+              {loginRequired ? (
+                <Link href="/login" className="rounded-lg border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800">로그인</Link>
+              ) : (
+                <button
+                  type="button"
+                  className="rounded-lg border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800"
+                  onClick={() => enterAsSeller()}
+                >
+                  셀러로 체험해 보기
+                </button>
+              )}
+            </div>
+          </Card>
+        )
+      )}
+
+      {notices.length > 0 && (
+        <section aria-label="공지" className="space-y-2">
+          {notices.map((n) => (
+            <NoticeCard key={n.id} db={db} notice={n} sellerId={null} />
+          ))}
+        </section>
+      )}
+
+      <Card>
+        <h2 className="mb-3 font-bold">업종별 모집 현황</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {usage.map((q) => (
+            <div key={q.categoryId} className={`rounded-xl border px-3 py-2 ${q.soldOut ? "border-rose-200 bg-rose-50" : "border-slate-200 bg-white"}`}>
+              <p className="truncate text-sm font-semibold">
+                {q.category?.emoji} {q.category?.name}
+              </p>
+              <p className="mt-0.5 text-xs">
+                {q.soldOut ? <span className="font-bold text-rose-600">마감</span> : <span className="font-semibold text-emerald-700">{q.remaining}팀 남음</span>}
+                <span className="text-slate-400"> · 최대 {q.maxTeams}팀</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">부스 배치도</h2>
+          <BoothLegend />
+        </div>
+        <FloorPlan plan={event.floorPlan} booths={booths} stateOf={(b) => boothState(db, b)} />
+        <p className="mt-2 text-xs text-slate-500">모바일에서는 도면을 좌우로 밀어 볼 수 있어요.</p>
+      </Card>
+    </div>
+  );
 }

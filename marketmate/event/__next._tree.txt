@@ -1,5 +1,5 @@
-:HL["/donghaeng-match/marketmate/_next/static/chunks/30_8mqjxg02q2.css","style"]
+:HL["/donghaeng-match/marketmate/_next/static/chunks/3auvvcev7-_yb.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"event","h":96,"c":"$Q2"}]]
-0:{"b":"WIrWBdnjH2xcXVKXZg1E0","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"fptaw4Oja07lgQEz4pAil","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

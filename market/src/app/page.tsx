@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Badge, Empty, Loading } from "@/components/ui";
 import {
@@ -14,13 +15,11 @@ import {
   soldOutCategories,
 } from "@/lib/domain/rules";
 import type { Database, MarketEvent } from "@/lib/domain/types";
-import { docAlerts } from "@/lib/domain/docs";
-import { unreadNotifications } from "@/lib/domain/notify";
-import { DocAlertBanner } from "@/components/interest-regions";
-import { HomeCategories } from "@/components/home-categories";
-import { categoryName, myWaitlist, regionKey, unreadNotices, waitlistStatus } from "@/lib/domain/ops";
+import { categoryName, regionKey, waitlistStatus } from "@/lib/domain/ops";
 import { useDb } from "@/lib/hooks/use-db";
-import { useSession } from "@/lib/hooks/use-session";
+import { enterAsAdmin, enterAsSeller } from "@/lib/hooks/use-session";
+import { useViewer } from "@/lib/hooks/use-viewer";
+import { loginRequired } from "@/lib/auth";
 import { today } from "@/lib/services";
 import { routes } from "@/lib/routes";
 
@@ -33,10 +32,11 @@ const INTEREST = "관심";
 
 export default function HomePage() {
   const db = useDb();
-  const [session] = useSession();
+  const viewer = useViewer(db);
+  const session = { sellerId: viewer.seller?.id ?? "" };
   const [region, setRegion] = useState("전체");
   const [onlyOpen, setOnlyOpen] = useState(true);
-  const interestsKey = db?.sellers.find((s) => s.id === session.sellerId)?.interestRegions?.join(",") ?? "";
+  const interestsKey = viewer.seller?.interestRegions?.join(",") ?? "";
   const interests = useMemo(() => (interestsKey ? interestsKey.split(",") : []), [interestsKey]);
 
   const events = useMemo(() => {
@@ -54,7 +54,7 @@ export default function HomePage() {
   const REGION_ORDER = ["서울", "경기", "인천"];
   const rank = (r: string) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
   const regions = ["전체", ...(interests.length ? [INTEREST] : []), ...[...new Set(db.events.map((e) => e.region.split(" ")[0]))].sort((x, y) => rank(x) - rank(y))];
-  const me = db.sellers.find((s) => s.id === session.sellerId);
+  const me = viewer.kind === "seller" ? viewer.seller : undefined;
 
   // 날짜별 그룹
   const groups = events.reduce<Record<string, MarketEvent[]>>((acc, e) => {
@@ -64,51 +64,23 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 p-5 text-white sm:p-7">
-        <p className="text-sm font-semibold opacity-90">통합 행사 공지 보드</p>
-        <h1 className="mt-1 text-2xl font-extrabold leading-snug sm:text-3xl">
-          이번 주말, 어디서 팔까요?
-        </h1>
-        <p className="mt-2 hidden max-w-xl text-sm opacity-90 sm:block">
-          여러 지역 프리마켓·푸드트럭 행사를 한눈에 보고, 도면에서 빈 부스를 골라 바로 신청하세요.
-          같은 업종은 정원이 차면 자동 마감되고, 같은 날짜에는 한 행사만 신청할 수 있어요.
-        </p>
-        <p className="mt-2 text-xs opacity-75">
-          ※ 데모 데이터: 서울·경기·인천의 실제 장소를 무대로 했지만, 행사 일정·셀러·신청 내역은 모두 가상의 예시입니다.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/signup" className="rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-orange-600 shadow hover:bg-orange-50">
-            🙋 셀러 가입하기
+      {me ? (
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold">행사 찾기</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              {getCategory(db, me.defaultCategoryId)?.emoji} {getCategory(db, me.defaultCategoryId)?.name} 기준으로 신청할 수 있는지 함께 보여 드려요.
+            </p>
+          </div>
+          <Link href={routes.calendar} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            📅 달력으로 보기
           </Link>
-          <a href="#events" className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-white/25">
-            모집 중인 행사 보기 ↓
-          </a>
         </div>
-        <ol className="mt-4 grid max-w-xl grid-cols-3 gap-2 text-center text-[11px] font-semibold sm:text-xs">
-          {[
-            ["1", "셀러 가입", "1분이면 끝"],
-            ["2", "서류 등록", "사업자등록증 등"],
-            ["3", "부스 신청", "도면에서 골라 신청"],
-          ].map(([n, t, d]) => (
-            <li key={n} className="rounded-lg bg-white/10 px-2 py-2">
-              <span className="mx-auto mb-1 grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-extrabold text-orange-600">{n}</span>
-              {t}
-              <span className="block font-normal opacity-80">{d}</span>
-            </li>
-          ))}
-        </ol>
-        {me && (
-          <p className="mt-3 inline-block rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium">
-            {me.businessName} · {getCategory(db, me.defaultCategoryId)?.emoji} {getCategory(db, me.defaultCategoryId)?.name} 셀러로 보는 중
-          </p>
-        )}
-      </section>
+      ) : (
+        <VisitorHero isAdmin={viewer.kind === "admin"} />
+      )}
 
-      <HomeCategories db={db} />
-
-      {me && <Alerts db={db} sellerId={me.id} />}
-
-      <h2 id="events" className="mb-3 scroll-mt-32 text-lg font-extrabold">모집 중인 행사</h2>
+      <h2 id="events" className="mb-3 scroll-mt-32 text-lg font-extrabold">{me ? "모집 중인 행사" : "다가오는 행사"}</h2>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {regions.map((r) => (
@@ -149,45 +121,58 @@ export default function HomePage() {
   );
 }
 
-/** 안 읽은 긴급 공지 · 대기 순번 도래 알림 */
-function Alerts({ db, sellerId }: { db: Database; sellerId: string }) {
-  const urgent = unreadNotices(db, sellerId, today()).filter((n) => n.urgent);
-  const ready = myWaitlist(db, sellerId).filter((w) => w.canApplyNow);
-  const docIssues = docAlerts(db, sellerId, today()).length;
-  // 긴급 공지·대기 자리는 아래에 따로 보여 주므로 그 밖의 새 알림만
-  const fresh = unreadNotifications(db, sellerId).filter((n) => n.kind !== "URGENT_NOTICE" && n.kind !== "WAITLIST_OPEN");
-  if (!urgent.length && !ready.length && !docIssues && !fresh.length) return null;
+/** 방문객 첫 화면 */
+function VisitorHero({ isAdmin }: { isAdmin: boolean }) {
+  const router = useRouter();
   return (
-    <div className="mb-5 space-y-2">
-      {fresh.length > 0 && (
-        <Link
-          href={routes.alerts}
-          className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-900 hover:bg-indigo-100"
-        >
-          🔔 새 알림 {fresh.length}건: {fresh[0].title}
-          <span className="ml-auto shrink-0 text-xs font-medium">알림 보기 →</span>
-        </Link>
+    <>
+      <section className="mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 p-5 text-white sm:p-7">
+        <p className="text-sm font-semibold opacity-90">서울 · 경기 · 인천 프리마켓 · 푸드트럭</p>
+        <h1 className="mt-1 text-2xl font-extrabold leading-snug sm:text-3xl">이번 주말, 어디서 열려요?</h1>
+        <p className="mt-2 max-w-xl text-sm opacity-90">
+          가까운 동네 마켓 일정과 장소를 한눈에 보세요. 셀러라면 가입하고 빈 부스를 골라 바로 입점 신청할 수 있어요.
+        </p>
+        {!isAdmin && (
+          <>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/signup" className="rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-orange-600 shadow hover:bg-orange-50">
+                🙋 셀러 가입하고 입점 신청
+              </Link>
+              <a href="#events" className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-white/25">
+                행사 일정 보기 ↓
+              </a>
+            </div>
+            <ol className="mt-4 grid max-w-xl grid-cols-3 gap-2 text-center text-[11px] font-semibold sm:text-xs">
+              {[
+                ["1", "셀러 가입", "1분이면 끝"],
+                ["2", "서류 등록", "사업자등록증 등"],
+                ["3", "부스 신청", "도면에서 골라 신청"],
+              ].map(([n, t, d]) => (
+                <li key={n} className="rounded-lg bg-white/10 px-2 py-2">
+                  <span className="mx-auto mb-1 grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-extrabold text-orange-600">{n}</span>
+                  {t}
+                  <span className="block font-normal opacity-80">{d}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+        <p className="mt-3 text-[11px] opacity-75">※ 시연용 데이터: 실제 장소를 무대로 했지만 행사 일정·셀러·신청 내역은 가상의 예시입니다.</p>
+      </section>
+      {!loginRequired && !isAdmin && (
+        <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-600">
+          <span>👀 시연 사이트예요. 가입하지 않고 바로 체험해 볼 수도 있어요:</span>
+          <span className="flex gap-2">
+            <button type="button" onClick={() => { enterAsSeller(); router.push("/me"); }} className="rounded-lg bg-orange-50 px-3 py-1.5 font-semibold text-orange-700 hover:bg-orange-100">
+              셀러로 체험
+            </button>
+            <button type="button" onClick={() => { enterAsAdmin(); router.push("/admin"); }} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-200">
+              운영자로 체험
+            </button>
+          </span>
+        </div>
       )}
-      <DocAlertBanner db={db} sellerId={sellerId} />
-      {ready.map((w) => (
-        <Link
-          key={w.entry.id}
-          href={routes.event(w.entry.eventId)}
-          className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
-        >
-          🔔 대기하던 &lsquo;{getEvent(db, w.entry.eventId)?.name}&rsquo; {categoryName(db, w.entry.categoryId)} 자리가 났어요! 지금 신청하세요 →
-        </Link>
-      ))}
-      {urgent.map((n) => (
-        <Link
-          key={n.id}
-          href={routes.notices}
-          className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900 hover:bg-rose-100"
-        >
-          🚨 긴급 공지: {n.title} <span className="ml-auto shrink-0 text-xs font-medium">확인하기 →</span>
-        </Link>
-      ))}
-    </div>
+    </>
   );
 }
 
