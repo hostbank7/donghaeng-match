@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { loginRequired } from "@/lib/auth";
-import { resetDemoData } from "@/lib/services";
+import { dataSource, resetDemoData, today } from "@/lib/services";
 import { useToast } from "./ui";
 
 /** 아래쪽 안내: 운영자 입구는 여기 (일반 메뉴에는 없음) */
@@ -14,6 +14,7 @@ export function SiteFooter() {
         <span className="font-bold text-slate-700">⛺ 마켓메이트</span>
         <span>서울·경기·인천 프리마켓·푸드트럭 입점 신청</span>
         <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link href="/guide" className="hover:text-orange-700">입점 안내</Link>
           <Link href="/signup" className="hover:text-orange-700">셀러 가입</Link>
           <Link href={loginRequired ? "/login" : "/login#admin"} className="hover:text-slate-900">운영자 로그인</Link>
           {!loginRequired && (
@@ -30,6 +31,12 @@ export function SiteFooter() {
           )}
         </span>
       </div>
+      {!loginRequired && (
+        <p className="border-t border-slate-100 px-4 py-2 text-center text-[11px] text-slate-400">
+          시연 사이트 · 기준일 {today()} ·{" "}
+          {dataSource === "supabase" ? "Supabase에 저장되며 다른 기기와 실시간으로 공유됩니다" : "데이터는 이 브라우저에만 저장됩니다"}
+        </p>
+      )}
     </footer>
   );
 }

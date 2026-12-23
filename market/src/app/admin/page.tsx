@@ -98,7 +98,7 @@ export default function AdminDashboard() {
         </table>
         <p className="mt-2 text-xs text-slate-500">
           <span className="mr-1 inline-block h-2 w-3 rounded-sm bg-indigo-500" />확정
-          <span className="ml-3 mr-1 inline-block h-2 w-3 rounded-sm bg-amber-400" />대기 · 행사마다 쿼터 기준(신청+확정 / 확정)이 다를 수 있습니다.
+          <span className="ml-3 mr-1 inline-block h-2 w-3 rounded-sm bg-amber-400" />대기 · 행사마다 자리 계산 기준(신청+확정 / 확정)이 다를 수 있습니다.
         </p>
       </Card>
     </div>
@@ -169,7 +169,7 @@ function EventSummaryCard({ db, event }: { db: Database; event: MarketEvent }) {
         <Link href={routes.adminApplications(event.id)} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-800 hover:bg-amber-100">
           신청 관리{pending ? ` (${pending})` : ""}
         </Link>
-        <Link href={routes.adminEditEvent(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">도면·쿼터</Link>
+        <Link href={routes.adminEditEvent(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">도면·자리 수</Link>
         <Link href={routes.adminRecruit(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">공석 안내</Link>
         <Link href={routes.adminPrint(event.id)} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-700 hover:bg-slate-200">배치표</Link>
       </div>

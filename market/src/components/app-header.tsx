@@ -10,7 +10,7 @@ import { loginRequired, signOut, useAuth } from "@/lib/auth";
 import { adminLabel, isHq } from "@/lib/domain/scope";
 import { getCategory } from "@/lib/domain/rules";
 import type { Database } from "@/lib/domain/types";
-import { dataSource, today } from "@/lib/services";
+import { dataSource } from "@/lib/services";
 import { activeAdminGroup, activeHref, ADMIN_GROUPS, groupCount, navCounts, SELLER_NAV, VISITOR_NAV, type NavItem } from "./site-nav";
 
 /**
@@ -49,12 +49,6 @@ export function AppHeader() {
           {adminLabel(viewer.admin)} — {viewer.admin?.regions.join("·")} 지역 행사·공지만 보이고 관리할 수 있습니다
         </div>
       )}
-      {!loginRequired && (
-        <div className="bg-slate-900 px-4 py-1 text-center text-[11px] text-slate-300">
-          시연 사이트 · 기준일 {today()} ·{" "}
-          {dataSource === "supabase" ? "Supabase에 저장되며 다른 기기와 실시간으로 공유됩니다" : "데이터는 이 브라우저에만 저장됩니다"}
-        </div>
-      )}
     </header>
   );
 }
@@ -88,7 +82,7 @@ function PublicBar({ db, viewer, pathname, counts }: BarProps) {
       <Logo href={seller ? "/me" : "/"} />
       <nav
         aria-label="메뉴"
-        className={`order-last -mx-1 grid w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto ${seller ? "grid-cols-5" : "grid-cols-3"}`}
+        className={`order-last -mx-1 grid w-full gap-1 sm:order-none sm:mx-0 sm:flex sm:w-auto ${seller ? "grid-cols-5" : "grid-cols-4"}`}
       >
         {nav.map((n) => (
           <Link

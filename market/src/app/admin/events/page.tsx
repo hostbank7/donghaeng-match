@@ -18,7 +18,7 @@ export default function AdminEventsPage() {
     <div>
       <PageHeader
         title="행사·도면 관리"
-        desc="행사를 등록하고 도면 위에 부스를 배치하며 업종 쿼터를 설정합니다."
+        desc="행사를 등록하고 도면 위에 부스를 배치하며 업종별 자리 수를 정합니다."
         actions={
           <Link href="/admin/events/new" className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             + 새 행사 등록
@@ -42,7 +42,7 @@ export default function AdminEventsPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-sm font-semibold">
-                <Link href={routes.adminEditEvent(e.id)} className="rounded-lg bg-slate-900 px-3 py-2 text-white">도면·쿼터 편집</Link>
+                <Link href={routes.adminEditEvent(e.id)} className="rounded-lg bg-slate-900 px-3 py-2 text-white">도면·자리 수 편집</Link>
                 <Link href={routes.adminOps(e.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">현장 운영</Link>
                 <Link href={routes.adminPrint(e.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">현장 배치표</Link>
               </div>

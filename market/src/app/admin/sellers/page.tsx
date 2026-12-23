@@ -7,7 +7,7 @@ import type { PenaltyType, Seller } from "@/lib/domain/types";
 import { DocChips } from "@/components/doc-review";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
-import { addPenalty, NO_SHOW_RESTRICT_THRESHOLD, PENALTY_LABEL, today, WARNING_RESTRICT_THRESHOLD } from "@/lib/services";
+import { addPenalty, NO_SHOW_RESTRICT_THRESHOLD, PENALTY_DISPLAY, today, WARNING_RESTRICT_THRESHOLD } from "@/lib/services";
 
 export default function SellersPage() {
   const db = useDb();
@@ -26,8 +26,8 @@ export default function SellersPage() {
   return (
     <div>
       <PageHeader
-        title="셀러·패널티 관리"
-        desc={`노쇼 ${NO_SHOW_RESTRICT_THRESHOLD}회 또는 경고 ${WARNING_RESTRICT_THRESHOLD}회 누적 시 자동으로 90일 입점 제한됩니다.${hq ? "" : " 수동 제한·해제는 본사만 할 수 있습니다."}`}
+        title="셀러 관리 · 경고 기록"
+        desc={`무단 불참 ${NO_SHOW_RESTRICT_THRESHOLD}회 또는 경고 ${WARNING_RESTRICT_THRESHOLD}회 누적 시 자동으로 90일 입점 제한됩니다.${hq ? "" : " 수동 제한·해제는 본사만 할 수 있습니다."}`}
       />
       <input className={`${inputCls} mb-4 sm:max-w-sm`} placeholder="상호·대표자·사업자번호 검색" value={q} onChange={(e) => setQ(e.target.value)} />
 
@@ -39,7 +39,7 @@ export default function SellersPage() {
               <th className="px-2 py-2">기본 업종</th>
               <th className="px-2 py-2">신청</th>
               <th className="px-2 py-2">경고</th>
-              <th className="px-2 py-2">노쇼</th>
+              <th className="px-2 py-2">무단 불참</th>
               <th className="px-2 py-2">상태</th>
               <th className="px-4 py-2 text-right">처리</th>
             </tr>
@@ -69,7 +69,7 @@ export default function SellersPage() {
                     <td className="px-4">
                       <div className="flex justify-end gap-1">
                         <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "WARNING" })}>경고</Button>
-                        <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "NO_SHOW" })}>노쇼</Button>
+                        <Button size="sm" variant="secondary" onClick={() => setTarget({ seller: s, type: "NO_SHOW" })}>무단 불참</Button>
                         {!hq ? null : restricted ? (
                           <Button size="sm" variant="ghost" onClick={() => setTarget({ seller: s, type: "UNRESTRICT" })}>제한 해제</Button>
                         ) : (
@@ -85,9 +85,9 @@ export default function SellersPage() {
                           <DocChips db={db} sellerId={s.id} />
                         </div>
                         {s.penalty.history.length === 0
-                          ? "패널티 이력 없음"
+                          ? "경고 기록 없음"
                           : s.penalty.history.map((h) => (
-                              <p key={h.id}>{h.date} · <b>{PENALTY_LABEL[h.type]}</b> — {h.memo}</p>
+                              <p key={h.id}>{h.date} · <b>{PENALTY_DISPLAY[h.type]}</b> — {h.memo}</p>
                             ))}
                       </td>
                     </tr>
@@ -99,7 +99,7 @@ export default function SellersPage() {
         </table>
       </Card>
 
-      <Modal open={!!target} title={target ? `${PENALTY_LABEL[target.type]} — ${target.seller.businessName}` : ""} onClose={() => setTarget(null)}>
+      <Modal open={!!target} title={target ? `${PENALTY_DISPLAY[target.type]} — ${target.seller.businessName}` : ""} onClose={() => setTarget(null)}>
         <Field label="메모">
           <input className={inputCls} value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="예: 12/26 월미도 무단 불참" autoFocus />
         </Field>
@@ -111,7 +111,7 @@ export default function SellersPage() {
               if (!target) return;
               try {
                 const s = await addPenalty(target.seller.id, target.type, memo);
-                toast(`${PENALTY_LABEL[target.type]} 처리했습니다.${s.penalty.restricted && target.type !== "RESTRICT" && target.type !== "UNRESTRICT" ? "\n누적 기준에 따라 입점 제한 상태입니다." : ""}`);
+                toast(`${PENALTY_DISPLAY[target.type]} 처리했습니다.${s.penalty.restricted && target.type !== "RESTRICT" && target.type !== "UNRESTRICT" ? "\n누적 기준에 따라 입점 제한 상태입니다." : ""}`);
                 setTarget(null);
                 setMemo("");
               } catch (err) {

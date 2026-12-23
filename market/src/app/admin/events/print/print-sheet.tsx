@@ -103,7 +103,7 @@ export function PrintSheet({ eventId }: { eventId: string }) {
             })}
           </tbody>
         </table>
-        <p className="mt-3 text-xs text-slate-500">※ 무단 불참 시 노쇼로 기록되며 누적 시 전 지점 입점이 제한됩니다. 현장 담당자는 도착 여부를 체크해 주세요.</p>
+        <p className="mt-3 text-xs text-slate-500">※ 무단 불참은 경고 기록으로 남으며 누적 시 전 지점 입점이 제한됩니다. 현장 담당자는 도착 여부를 체크해 주세요.</p>
       </div>
     </div>
   );

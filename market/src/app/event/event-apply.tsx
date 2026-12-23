@@ -30,6 +30,7 @@ import { enterAsSeller } from "@/lib/hooks/use-session";
 import { useViewer } from "@/lib/hooks/use-viewer";
 import { loginRequired } from "@/lib/auth";
 import { routes } from "@/lib/routes";
+import { mapUrl } from "@/lib/util";
 import { joinWaitlist, leaveWaitlist, submitApplication, today } from "@/lib/services";
 
 const EMPTY_DOCS: DocumentChecks = { businessLicense: false, healthCert: false, insurance: false, vehicleReg: false };
@@ -176,7 +177,7 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
                 </p>
                 <p className="mt-0.5 text-xs">
                   {q.soldOut ? (
-                    <span className="font-bold text-rose-600">마감 (Sold Out)</span>
+                    <span className="font-bold text-rose-600">마감</span>
                   ) : (
                     <span className="font-semibold text-emerald-700">{q.remaining}팀 남음</span>
                   )}
@@ -391,26 +392,33 @@ function ApplyView({ db, event, seller }: { db: Database; event: MarketEvent; se
 }
 
 /** 행사 기본 정보 (방문객·셀러 공통) */
-function EventInfoCard({ event }: { event: MarketEvent }) {
+function EventInfoCard({ event, forSeller = true }: { event: MarketEvent; forSeller?: boolean }) {
   return (
   <Card>
     <div className="flex flex-wrap items-center gap-2">
       <Badge>📍 {event.region}</Badge>
-      <Badge tone={event.quotaCountMode === "OCCUPIED" ? "sky" : "slate"}>
-        자리 계산: {event.quotaCountMode === "OCCUPIED" ? "신청+확정" : "확정"} 기준
-      </Badge>
+      {forSeller && (
+        <Badge tone={event.quotaCountMode === "OCCUPIED" ? "sky" : "slate"}>
+          자리 계산: {event.quotaCountMode === "OCCUPIED" ? "신청+확정" : "확정"} 기준
+        </Badge>
+      )}
     </div>
     <h1 className="mt-2 text-2xl font-extrabold">{event.name}</h1>
     <div className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
       <p>🗓 {formatEventPeriod(event)}</p>
-      <p>📍 {event.venue} · {event.address}</p>
-      <p>⏰ 신청 마감 {formatDateKo(event.applyDeadline)}</p>
+      <p>
+        📍 {event.venue} · {event.address}{" "}
+        <a href={mapUrl(event.address || event.venue)} target="_blank" rel="noreferrer" className="ml-1 whitespace-nowrap text-xs font-semibold text-orange-700 underline">
+          지도 보기
+        </a>
+      </p>
+      <p>⏰ {forSeller ? "" : "셀러 "}신청 마감 {formatDateKo(event.applyDeadline)}</p>
       {event.feeNote && <p>💳 {event.feeNote}</p>}
     </div>
     {event.description && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{event.description}</p>}
     {event.status === "CANCELLED" && (
       <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-semibold text-rose-800">
-        ⛔ 이 행사는 취소되었습니다{event.cancelReason ? ` — ${event.cancelReason}` : ""}. 신청 내역은 패널티 없이 정리되었습니다.
+        ⛔ 이 행사는 취소되었습니다{event.cancelReason ? ` — ${event.cancelReason}` : ""}. 신청 내역은 경고 기록 없이 정리되었습니다.
       </p>
     )}
     {event.postponedFrom && event.status !== "CANCELLED" && (
@@ -433,7 +441,7 @@ function EventPublicView({ db, event, isAdmin }: { db: Database; event: MarketEv
   return (
     <div className="space-y-5">
       <Link href="/" className="text-sm text-slate-500 hover:text-orange-600">← 행사 목록</Link>
-      <EventInfoCard event={event} />
+      <EventInfoCard event={event} forSeller={false} />
 
       {isAdmin ? (
         <Card className="flex flex-wrap items-center justify-between gap-3 border-slate-300 bg-slate-50">

@@ -103,7 +103,7 @@ export function ApplicationsManager() {
 
   return (
     <div>
-      <PageHeader title="신청자 승인/반려" desc="승인하면 입점 확정, 반려하면 부스와 업종 쿼터가 다시 열립니다." />
+      <PageHeader title="신청자 승인/반려" desc="승인하면 입점 확정, 반려하면 부스와 업종 자리가 다시 열립니다." />
 
       <Card className="mb-4 !p-3">
         <div className="flex flex-wrap gap-2">
@@ -149,8 +149,8 @@ export function ApplicationsManager() {
               onMove={() => setMoving(a)}
               onCancel={() => setCancelling(a)}
               onNoShow={() => {
-                if (!confirm(`${a.businessName}을(를) 노쇼로 기록할까요?`)) return;
-                run(() => addPenalty(a.sellerId, "NO_SHOW", `${getEvent(db, a.eventId)?.name} 무단 불참`, a.eventId), "노쇼를 기록했습니다.");
+                if (!confirm(`${a.businessName}을(를) 무단 불참으로 기록할까요?`)) return;
+                run(() => addPenalty(a.sellerId, "NO_SHOW", `${getEvent(db, a.eventId)?.name} 무단 불참`, a.eventId), "무단 불참을 기록했습니다.");
               }}
             />
           ))}
@@ -162,7 +162,7 @@ export function ApplicationsManager() {
         app={rejecting}
         onClose={() => setRejecting(null)}
         cta="반려하기"
-        onSubmit={(reason) => run(() => rejectApplication(rejecting!.id, reason), "반려 처리했습니다. 부스와 업종 쿼터가 다시 열렸습니다.")}
+        onSubmit={(reason) => run(() => rejectApplication(rejecting!.id, reason), "반려 처리했습니다. 부스와 업종 자리가 다시 열렸습니다.")}
       />
       <ReasonModal
         title="확정 취소 (공석 전환)"
@@ -226,7 +226,7 @@ function ApplicationRow({
             <Badge tone="orange">{cat?.emoji} {cat?.name}</Badge>
             {p && isRestricted(seller!, today()) && <Badge tone="rose">🚫 입점 제한</Badge>}
             {p && p.warningCount > 0 && <Badge tone="amber">경고 {p.warningCount}</Badge>}
-            {p && p.noShowCount > 0 && <Badge tone="rose">노쇼 {p.noShowCount}</Badge>}
+            {p && p.noShowCount > 0 && <Badge tone="rose">무단 불참 {p.noShowCount}</Badge>}
           </div>
           {showEvent && <p className="mt-0.5 text-xs text-slate-500">{event?.name}</p>}
           <p className="mt-1.5 text-sm">
@@ -269,7 +269,7 @@ function ApplicationRow({
           {app.status === "APPROVED" && (
             <>
               <Button variant="secondary" size="sm" onClick={onCancel}>확정 취소</Button>
-              <Button variant="ghost" size="sm" onClick={onNoShow}>노쇼 기록</Button>
+              <Button variant="ghost" size="sm" onClick={onNoShow}>무단 불참</Button>
             </>
           )}
           {approveIssues.length > 0 && <p className="text-xs text-rose-600">{approveIssues.join(" ")}</p>}

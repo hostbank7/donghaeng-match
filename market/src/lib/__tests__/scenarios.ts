@@ -430,16 +430,16 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(got[0].ref).toMatch(/^wait:/);
     });
 
-    it("서류 확인/반려와 노쇼 패널티를 알린다 (서류 확인은 앱 알림만)", async () => {
+    it("서류 확인/반려와 경고 기록(무단 불참)을 알린다 (서류 확인은 앱 알림만)", async () => {
       const k = await known();
       await repo.reviewSellerDocument("d6", "VERIFIED", "");
       await repo.reviewSellerDocument("d14", "REJECTED", "흐림");
       expect(await repo.markNoShows("e9")).toBe(2);
       expect((await since(k)).map((n) => [n.sellerId, n.kind, n.title, n.body, n.sms])).toEqual([
-        ["s11", "PENALTY", "[이용 안내] 노쇼", "부평 문화의거리 연말 장터 무단 불참 (체크인 없음)", "QUEUED"],
+        ["s11", "PENALTY", "[이용 안내] 무단 불참", "부평 문화의거리 연말 장터 무단 불참 (체크인 없음)", "QUEUED"],
         ["s12", "DOC_REJECTED", "[서류 반려] 보건증(위생교육 이수증)", "사유: 흐림\n내 서류에서 다시 올려 주세요.", "QUEUED"],
         ["s5", "DOC_VERIFIED", "[서류 확인] 보건증(위생교육 이수증)", "운영팀이 서류를 확인했습니다.", "SKIPPED"],
-        ["s9", "PENALTY", "[이용 안내] 노쇼", "부평 문화의거리 연말 장터 무단 불참 (체크인 없음)", "QUEUED"],
+        ["s9", "PENALTY", "[이용 안내] 무단 불참", "부평 문화의거리 연말 장터 무단 불참 (체크인 없음)", "QUEUED"],
       ]);
     });
 

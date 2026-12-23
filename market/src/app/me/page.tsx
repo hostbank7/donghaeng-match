@@ -179,11 +179,12 @@ function SellerHome({ db, seller }: { db: Database; seller: Seller }) {
       </div>
 
       {/* 바로가기 */}
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <Quick href={routes.notices} icon="📢" label="공지사항" badge={unreadN} />
         <Quick href={routes.calendar} icon="📅" label="행사 달력" />
         <Quick href={routes.myDocs} icon="📁" label="내 서류" badge={docIssues} />
         <Quick href={routes.alerts} icon="🔔" label="알림" badge={unreadAlerts} />
+        <Quick href={routes.guide} icon="📘" label="입점 안내·FAQ" />
       </section>
     </div>
   );
