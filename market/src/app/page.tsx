@@ -22,6 +22,7 @@ import { useViewer } from "@/lib/hooks/use-viewer";
 import { loginRequired } from "@/lib/auth";
 import { today } from "@/lib/services";
 import { routes } from "@/lib/routes";
+import { mapUrl } from "@/lib/util";
 
 const dday = (date: string) => {
   const diff = Math.round((new Date(`${date}T00:00:00`).getTime() - new Date(`${today()}T00:00:00`).getTime()) / 86400000);
@@ -77,10 +78,16 @@ export default function HomePage() {
           </Link>
         </div>
       ) : (
-        <VisitorHero isAdmin={viewer.kind === "admin"} />
+        <>
+          <VisitorHero isAdmin={viewer.kind === "admin"} />
+          <UpcomingMarkets db={db} />
+        </>
       )}
 
-      <h2 id="events" className="mb-3 scroll-mt-32 text-lg font-extrabold">{me ? "모집 중인 행사" : "다가오는 행사"}</h2>
+      <h2 id="events" className="scroll-mt-32 text-lg font-extrabold">{me ? "모집 중인 행사" : "🙋 셀러 모집 중인 행사"}</h2>
+      <p className="mb-3 text-sm text-slate-500">
+        {me ? "카드를 누르면 배치도에서 빈 부스를 골라 신청할 수 있어요." : "셀러라면 남은 자리를 보고 바로 입점 신청할 수 있어요."}
+      </p>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {regions.map((r) => (
@@ -121,6 +128,47 @@ export default function HomePage() {
   );
 }
 
+/** 방문객용: 곧 열리는 마켓 (구경 가는 사람 기준: 언제·어디서) */
+function UpcomingMarkets({ db }: { db: Database }) {
+  const t = today();
+  const list = db.events
+    .filter((e) => e.status !== "DRAFT" && e.status !== "CANCELLED" && e.endDate >= t)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .slice(0, 3);
+  if (list.length === 0) return null;
+  return (
+    <section className="mb-8">
+      <h2 className="mb-3 text-lg font-extrabold">📅 곧 열리는 마켓</h2>
+      <div className="grid gap-3 md:grid-cols-3">
+        {list.map((e) => {
+          const d = Math.round((new Date(`${e.startDate}T00:00:00`).getTime() - new Date(`${t}T00:00:00`).getTime()) / 86400000);
+          return (
+            <div key={e.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between gap-2">
+                <Badge tone="slate">📍 {e.region}</Badge>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${d <= 0 ? "bg-rose-500 text-white" : "bg-orange-100 text-orange-700"}`}>
+                  {d <= 0 ? "오늘 열려요" : `${d}일 뒤`}
+                </span>
+              </div>
+              <h3 className="mt-2 font-bold leading-snug">{e.name}</h3>
+              <p className="mt-1 text-sm text-slate-600">🗓 {formatEventPeriod(e)}</p>
+              <p className="text-sm text-slate-600">📍 {e.venue}</p>
+              <div className="mt-auto flex gap-2 pt-3 text-xs font-semibold">
+                <a href={mapUrl(e.address || e.venue)} target="_blank" rel="noreferrer" className="rounded-lg bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-slate-200">
+                  🗺 지도
+                </a>
+                <Link href={routes.event(e.id)} className="rounded-lg bg-orange-50 px-3 py-1.5 text-orange-700 hover:bg-orange-100">
+                  자세히 →
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 /** 방문객 첫 화면 */
 function VisitorHero({ isAdmin }: { isAdmin: boolean }) {
   const router = useRouter();
@@ -130,7 +178,7 @@ function VisitorHero({ isAdmin }: { isAdmin: boolean }) {
         <p className="text-sm font-semibold opacity-90">서울 · 경기 · 인천 프리마켓 · 푸드트럭</p>
         <h1 className="mt-1 text-2xl font-extrabold leading-snug sm:text-3xl">이번 주말, 어디서 열려요?</h1>
         <p className="mt-2 max-w-xl text-sm opacity-90">
-          가까운 동네 마켓 일정과 장소를 한눈에 보세요. 셀러라면 가입하고 빈 부스를 골라 바로 입점 신청할 수 있어요.
+          가까운 동네 마켓 일정과 장소를 한눈에. 셀러라면 가입하고 빈 부스를 골라 바로 입점 신청하세요.
         </p>
         {!isAdmin && (
           <>
@@ -138,9 +186,9 @@ function VisitorHero({ isAdmin }: { isAdmin: boolean }) {
               <Link href="/signup" className="rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-orange-600 shadow hover:bg-orange-50">
                 🙋 셀러 가입하고 입점 신청
               </Link>
-              <a href="#events" className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-white/25">
-                행사 일정 보기 ↓
-              </a>
+              <Link href="/guide" className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-white/25">
+                📘 입점 안내 보기
+              </Link>
             </div>
             <ol className="mt-4 grid max-w-xl grid-cols-3 gap-2 text-center text-[11px] font-semibold sm:text-xs">
               {[

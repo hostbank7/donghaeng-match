@@ -2,7 +2,7 @@
 
 /**
  * 보는 사람별 메뉴
- * - 방문객: 행사 · 달력 · 공지
+ * - 방문객: 행사 · 달력 · 공지 · 입점 안내
  * - 셀러: 내 홈 · 행사 찾기 · 내 신청 · 내 서류 · 알림
  * - 운영자: 대분류 2개(행사 운영 / 셀러·소통) 아래 소분류
  */
@@ -31,6 +31,7 @@ export const VISITOR_NAV: NavItem[] = [
   { href: "/", label: "행사" },
   { href: "/calendar", label: "달력" },
   { href: "/notices", label: "공지" },
+  { href: "/guide", label: "입점 안내" },
 ];
 
 export const SELLER_NAV: NavItem[] = [
@@ -51,7 +52,7 @@ export const ADMIN_GROUPS: NavGroup[] = [
       { href: "/admin", label: "오늘 할 일", desc: "처리할 일과 지점별 모집 현황" },
       { href: "/admin/applications", label: "신청 관리", desc: "승인·반려·부스 재배정" },
       { href: "/admin/events", label: "행사·도면", desc: "행사 등록과 부스 배치" },
-      { href: "/admin/events/ops", label: "현장 운영", desc: "체크인·노쇼·우천 연기" },
+      { href: "/admin/events/ops", label: "현장 운영", desc: "체크인·무단 불참·우천 연기" },
       { href: "/admin/calendar", label: "캘린더", desc: "행사 일정 한눈에" },
     ],
   },
@@ -61,7 +62,7 @@ export const ADMIN_GROUPS: NavGroup[] = [
     icon: "📣",
     desc: "셀러 관리와 공지·문자 발송",
     items: [
-      { href: "/admin/sellers", label: "셀러·패널티", desc: "경고·노쇼·입점 제한" },
+      { href: "/admin/sellers", label: "셀러 관리", desc: "경고 기록·무단 불참·입점 제한" },
       { href: "/admin/docs", label: "서류 확인", desc: "확인·반려, 만료 셀러" },
       { href: "/admin/notices", label: "공지 관리", desc: "공지 작성과 읽음 확인" },
       { href: "/admin/outbox", label: "문자 발송함", desc: "알림 문자·알림톡" },

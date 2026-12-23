@@ -6,7 +6,7 @@
  */
 import { DOC_LABEL, formatDateKo, getBooth, getEvent, isActive } from "./rules";
 import { categoryName, eventNoticeRecipientIds, regionKey, waitlistOf, waitlistStatus } from "./ops";
-import { PENALTY_LABEL } from "./policy";
+import { PENALTY_DISPLAY } from "./policy";
 import type { AppNotification, Database, NotificationKind, SmsStatus } from "./types";
 
 /** 문자 끝에 붙는 운영팀 연락처 */
@@ -134,7 +134,7 @@ export function deriveNotifications(before: Database, after: Database, now: stri
     // 이력은 최신이 앞 → 일어난 순서대로 알림
     for (const h of [...s.penalty.history].reverse()) {
       if (prevHistory.has(h.id)) continue;
-      push({ sellerId: s.id, kind: "PENALTY", ...notifyText.penalty(PENALTY_LABEL[h.type], h.memo), link: "/my" });
+      push({ sellerId: s.id, kind: "PENALTY", ...notifyText.penalty(PENALTY_DISPLAY[h.type], h.memo), link: "/my" });
     }
   }
 

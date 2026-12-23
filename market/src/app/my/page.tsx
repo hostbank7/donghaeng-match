@@ -13,7 +13,7 @@ import {
   cancelMyApplication,
   leaveWaitlist,
   NO_SHOW_RESTRICT_THRESHOLD,
-  PENALTY_LABEL,
+  PENALTY_DISPLAY,
   today,
   WARNING_RESTRICT_THRESHOLD,
 } from "@/lib/services";
@@ -63,17 +63,17 @@ export default function MyPage() {
           ) : (
             <Badge tone="green">정상</Badge>
           )}
-          <span className="text-sm text-slate-600">경고 {p.warningCount}회 · 노쇼 {p.noShowCount}회</span>
+          <span className="text-sm text-slate-600">경고 {p.warningCount}회 · 무단 불참 {p.noShowCount}회</span>
         </div>
         <p className="mt-2 text-xs text-slate-600">
-          노쇼(무단 불참) {NO_SHOW_RESTRICT_THRESHOLD}회 또는 경고 {WARNING_RESTRICT_THRESHOLD}회가 쌓이면 90일간 모든 지점 행사 신청이 제한됩니다.
+          무단 불참 {NO_SHOW_RESTRICT_THRESHOLD}회 또는 경고 {WARNING_RESTRICT_THRESHOLD}회가 쌓이면 90일간 모든 지점 행사 신청이 제한됩니다.
           불참이 예상되면 행사 3일 전까지 운영팀에 알려 주세요.
         </p>
         {p.history.length > 0 && (
           <ul className="mt-3 space-y-1 border-t border-black/5 pt-2 text-xs text-slate-600">
             {p.history.map((h) => (
               <li key={h.id}>
-                <span className="font-semibold">{h.date}</span> · {PENALTY_LABEL[h.type]} — {h.memo}
+                <span className="font-semibold">{h.date}</span> · {PENALTY_DISPLAY[h.type]} — {h.memo}
               </li>
             ))}
           </ul>
@@ -164,7 +164,7 @@ export default function MyPage() {
                     <p className="font-semibold">
                       🎉 입점 확정! {e?.feeNote ? `${e.feeNote}.` : ""}
                       {a.attendance === "CHECKED_IN" && <Badge tone="green" className="ml-2">✔ 체크인 완료</Badge>}
-                      {a.attendance === "NO_SHOW" && <Badge tone="rose" className="ml-2">노쇼 처리됨</Badge>}
+                      {a.attendance === "NO_SHOW" && <Badge tone="rose" className="ml-2">무단 불참 처리됨</Badge>}
                     </p>
                     {e?.postponedFrom && (
                       <p className="mt-1 font-semibold text-amber-800">📆 일정 변경: {formatEventPeriod(e)} (기존 {e.postponedFrom})</p>
@@ -183,7 +183,7 @@ export default function MyPage() {
                           안내문을 확인했어요
                         </Button>
                       )}
-                      <span className="text-xs text-indigo-700/80">무단 불참 시 노쇼로 기록됩니다.</span>
+                      <span className="text-xs text-indigo-700/80">무단 불참은 경고 기록으로 남아요.</span>
                     </div>
                   </div>
                 )}

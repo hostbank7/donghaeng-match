@@ -43,7 +43,7 @@ export function OpsBoard() {
     <div>
       <PageHeader
         title="현장 운영"
-        desc="확정 셀러의 안내문 확인·당일 체크인·노쇼 처리, 대기자 현황, 우천 연기/행사 취소를 한 화면에서 처리합니다."
+        desc="확정 셀러의 안내문 확인·당일 체크인·무단 불참 처리, 대기자 현황, 우천 연기/행사 취소를 한 화면에서 처리합니다."
       />
       <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
         {events.map((e) => {
@@ -159,7 +159,7 @@ function EventOps({ db, event }: { db: Database; event: MarketEvent }) {
           <Stat label="입점 확정" value={`${sum.approved}팀`} />
           <Stat label="안내문 확인" value={`${sum.acked} / ${sum.approved}`} warn={sum.acked < sum.approved} />
           <Stat label="체크인" value={`${sum.checkedIn} / ${sum.approved}`} warn={started && sum.checkedIn < sum.approved - sum.noShow} />
-          <Stat label="노쇼" value={`${sum.noShow}팀`} warn={sum.noShow > 0} />
+          <Stat label="무단 불참" value={`${sum.noShow}팀`} warn={sum.noShow > 0} />
         </div>
       </Card>
 
@@ -202,18 +202,18 @@ function EventOps({ db, event }: { db: Database; event: MarketEvent }) {
                 disabled={candidates.length === 0}
                 onClick={() =>
                   confirm(
-                    `체크인하지 않은 ${candidates.length}팀을 노쇼 처리할까요?\n각 셀러에 노쇼 패널티가 기록되고, 누적 기준을 넘으면 자동으로 입점이 제한됩니다.`,
-                  ) && run(async () => `${await markNoShows(event.id)}`, `미체크인 ${candidates.length}팀을 노쇼 처리했습니다.`)
+                    `체크인하지 않은 ${candidates.length}팀을 무단 불참으로 처리할까요?\n각 셀러에 경고 기록(무단 불참)이 남고, 누적 기준을 넘으면 자동으로 입점이 제한됩니다.`,
+                  ) && run(async () => `${await markNoShows(event.id)}`, `미체크인 ${candidates.length}팀을 무단 불참으로 처리했습니다.`)
                 }
               >
-                미체크인 {candidates.length}팀 노쇼 처리
+                미체크인 {candidates.length}팀 무단 불참 처리
               </Button>
             )}
           </div>
         </div>
         {!started && !cancelled && (
           <p className="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            체크인과 노쇼 처리는 행사 당일({formatDateKo(event.startDate)})부터 할 수 있어요. 지금은 안내문 확인 여부를 챙겨 주세요.
+            체크인과 무단 불참 처리는 행사 당일({formatDateKo(event.startDate)})부터 할 수 있어요. 지금은 안내문 확인 여부를 챙겨 주세요.
           </p>
         )}
         {approved.length === 0 ? (
@@ -334,7 +334,7 @@ function AttendanceRow({
       <td className="py-2 pr-2">{app.guideAckAt ? <Badge tone="green">✔ 확인</Badge> : <Badge tone="amber">미확인</Badge>}</td>
       <td className="py-2 text-right">
         {app.attendance === "NO_SHOW" ? (
-          <Badge tone="rose">노쇼</Badge>
+          <Badge tone="rose">무단 불참</Badge>
         ) : app.attendance === "CHECKED_IN" ? (
           <button
             className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
@@ -444,7 +444,7 @@ function CancelModal({
   return (
     <Modal open={open} title={`행사 취소: ${event.name}`} onClose={onClose}>
       <p className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">
-        대기·확정 신청과 대기 등록이 모두 취소됩니다 (셀러 패널티 없음). 신청 셀러 전원에게 긴급 공지가 올라가며 되돌릴 수 없습니다.
+        대기·확정 신청과 대기 등록이 모두 취소됩니다 (셀러 경고 기록 없음). 신청 셀러 전원에게 긴급 공지가 올라가며 되돌릴 수 없습니다.
       </p>
       <Field label="취소 사유">
         <input className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="예: 태풍 북상으로 안전상 취소" />

@@ -14,6 +14,7 @@ export { validateEventDraft } from "./data/commands";
 export {
   NO_SHOW_RESTRICT_THRESHOLD,
   PENALTY_LABEL,
+  PENALTY_DISPLAY,
   RESTRICT_DAYS,
   WARNING_RESTRICT_THRESHOLD,
 } from "./domain/policy";

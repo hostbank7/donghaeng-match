@@ -140,7 +140,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
       <Link href="/admin/events" className="text-sm text-slate-500 hover:text-orange-600">← 행사 목록</Link>
       <PageHeader
         title={isNew ? "새 행사 등록" : `행사 편집 — ${initial.name}`}
-        desc="기본 정보, 도면과 부스, 업종 쿼터를 설정합니다."
+        desc="기본 정보, 도면과 부스, 업종별 자리 수를 정합니다."
         actions={
           <>
             {!isNew && (
@@ -374,9 +374,9 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
       {/* 업종 쿼터 */}
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">3. 업종 쿼터 (동일 업종 최대 입점 수)</h2>
+          <h2 className="font-bold">3. 업종별 자리 수 (같은 업종 최대 몇 팀)</h2>
           <label className="flex items-center gap-2 text-sm">
-            쿼터 차감 기준
+            자리 계산 기준
             <select className={`${inputCls} !w-auto`} value={ev.quotaCountMode} onChange={(e) => set("quotaCountMode", e.target.value as MarketEvent["quotaCountMode"])}>
               <option value="OCCUPIED">신청 대기 + 확정 (점유 기준)</option>
               <option value="APPROVED">입점 확정만</option>

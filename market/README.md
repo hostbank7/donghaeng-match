@@ -39,7 +39,8 @@ npm run build:pages  # GitHub Pages용 정적 사이트 → 저장소 루트 mar
      6. `supabase/migrations/20261224000006_seller_docs_storage.sql` (서류 파일 비공개 버킷)
      7. `supabase/migrations/20261225000007_notifications.sql` (셀러 알림함·문자 발송함)
      8. `supabase/migrations/20261226000008_accounts.sql` (셀러 가입·로그인 연결·지역 담당자 서버 검사)
-     9. `supabase/seed.sql` (샘플 데이터)
+     9. `supabase/migrations/20261227000009_plain_words.sql` (알림 문구 쉬운 말로: 노쇼 → 무단 불참)
+    10. `supabase/seed.sql` (샘플 데이터)
    - **CLI**: `npx supabase init`(기존 `supabase/` 폴더는 그대로 둠) → `npx supabase link --project-ref <프로젝트 ref>` → `npx supabase db push` → SQL Editor에서 `supabase/seed.sql` 실행
 3. `market/.env.local`을 만듭니다 (`.env.example` 참고, git에 올라가지 않음):
    ```bash
@@ -106,6 +107,7 @@ supabase/
   migrations/…0006_seller_docs_storage.sql  서류 파일 비공개 버킷
   migrations/…0007_notifications.sql 셀러 알림 (지연 트리거로 생성) · 문자 발송 상태
   migrations/…0008_accounts.sql     셀러 가입 · 로그인 연결(whoami) · 지역 담당자 서버 검사
+  migrations/…0009_plain_words.sql  알림 문구 쉬운 말로
   seed.sql                      샘플 데이터 (자동 생성)
 src/
   lib/
@@ -131,6 +133,7 @@ src/
 | 경로 | 화면 |
 |---|---|
 | `/` | 모두: 행사 목록 (방문객은 안내 배너, 셀러는 내 업종 기준 신청 가능 여부) |
+| `/guide` | 모두: 입점 안내 (신청 절차 · 필요한 서류 · 규칙 · 자주 묻는 질문) |
 | `/me` | 셀러: 내 홈 (해야 할 일 · 다음 일정 · 지금 신청할 수 있는 행사) |
 | `/event?id=` | 셀러: 부스 배치도 + 신청서 |
 | `/my` | 셀러: 내 신청 현황 · 대기 순번 · 확정 안내문 확인 · 패널티 안내 |
@@ -206,5 +209,6 @@ src/
 17. **알림 · 발송함**: 운영자 → 신청 관리에서 `세진 레모네이드` 승인 → `문자 발송함`의 발송 대기에 `[입점 확정]` 추가(문구 복사·CSV·발송 완료 표시) → 계정 `세진 레모네이드` → 상단 `알림` 배지와 `[입점 확정]` 알림.
 18. **셀러 가입**: 상단 `셀러 가입` → 가입하면 그 계정으로 바뀌고 내 서류 화면으로 이동, 바로 신청 가능.
 19. **보는 사람별 화면**: 처음(방문객) → 메뉴는 행사·달력·공지, 행사 상세는 배치도 보기 + `셀러 가입하고 신청` 안내, `/my`·`/admin`은 "전용 화면" 안내 → `체험하기` → 셀러: `내 홈`(해야 할 일·다음 일정·신청 가능 행사) / 운영자: `오늘 할 일`(승인·서류·문자·오늘 행사·마감 임박·안내문 미확인).
+20. **입점 안내 · 쉬운 말**: 방문객 메뉴 `입점 안내` → 절차 5단계, 업종별 필요한 서류, 규칙, 자주 묻는 질문. 화면 용어는 쉬운 말로 (쿼터 → 업종별 자리 수, 노쇼 → 무단 불참, 패널티 → 경고 기록). 첫 화면 `곧 열리는 마켓`에 지도 링크.
 
 `npm test`(로컬 저장소)와 `npm run test:db`(Supabase 저장소)가 같은 시나리오로 규칙을 검증합니다 (1~6번, 대기·공지·체크인·일정 변경, 서류 만료 차단·관심 지역·새 행사 자동 공지).
