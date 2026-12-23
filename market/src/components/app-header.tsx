@@ -81,10 +81,11 @@ export function AppHeader() {
         ) : (
         /* 시연 계정 전환 */
         <div className="ml-auto flex items-center gap-2">
+          <SignupButton />
           <label className="sr-only" htmlFor="demo-account">시연 계정</label>
           <select
             id="demo-account"
-            className="w-[8.5rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:w-auto sm:max-w-xs"
+            className="w-[7.5rem] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium sm:w-auto sm:max-w-xs"
             value={isAdminPath ? `admin:${admin?.id ?? "hq"}` : session.sellerId}
             onChange={(e) => {
               const v = e.target.value;
@@ -253,9 +254,12 @@ function AuthBox() {
           </button>
         </>
       ) : (
-        <Link href="/login" className="rounded-lg bg-orange-600 px-3 py-1.5 font-semibold text-white hover:bg-orange-700">
-          로그인
-        </Link>
+        <>
+          <Link href="/login" className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100">
+            로그인
+          </Link>
+          <SignupButton />
+        </>
       )}
     </div>
   );
@@ -285,3 +289,15 @@ function MenuLink({ item, count, active, compact }: { item: NavItem; count?: num
   );
 }
 
+/** 늘 보이는 셀러 가입 버튼 */
+function SignupButton() {
+  return (
+    <Link
+      href="/signup"
+      className="shrink-0 whitespace-nowrap rounded-lg bg-orange-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-orange-700 sm:px-3 sm:text-sm"
+    >
+      <span className="sm:hidden">가입</span>
+      <span className="hidden sm:inline">셀러 가입</span>
+    </Link>
+  );
+}

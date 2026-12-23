@@ -76,6 +76,27 @@ export default function HomePage() {
         <p className="mt-2 text-xs opacity-75">
           ※ 데모 데이터: 서울·경기·인천의 실제 장소를 무대로 했지만, 행사 일정·셀러·신청 내역은 모두 가상의 예시입니다.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/signup" className="rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-orange-600 shadow hover:bg-orange-50">
+            🙋 셀러 가입하기
+          </Link>
+          <a href="#events" className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-white/25">
+            모집 중인 행사 보기 ↓
+          </a>
+        </div>
+        <ol className="mt-4 grid max-w-xl grid-cols-3 gap-2 text-center text-[11px] font-semibold sm:text-xs">
+          {[
+            ["1", "셀러 가입", "1분이면 끝"],
+            ["2", "서류 등록", "사업자등록증 등"],
+            ["3", "부스 신청", "도면에서 골라 신청"],
+          ].map(([n, t, d]) => (
+            <li key={n} className="rounded-lg bg-white/10 px-2 py-2">
+              <span className="mx-auto mb-1 grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-extrabold text-orange-600">{n}</span>
+              {t}
+              <span className="block font-normal opacity-80">{d}</span>
+            </li>
+          ))}
+        </ol>
         {me && (
           <p className="mt-3 inline-block rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium">
             {me.businessName} · {getCategory(db, me.defaultCategoryId)?.emoji} {getCategory(db, me.defaultCategoryId)?.name} 셀러로 보는 중
@@ -87,7 +108,7 @@ export default function HomePage() {
 
       {me && <Alerts db={db} sellerId={me.id} />}
 
-      <h2 className="mb-3 text-lg font-extrabold">모집 중인 행사</h2>
+      <h2 id="events" className="mb-3 scroll-mt-32 text-lg font-extrabold">모집 중인 행사</h2>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {regions.map((r) => (
