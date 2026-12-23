@@ -8,6 +8,7 @@ import { loginRequired, sendLoginCode, signOut, useAuth, verifyLoginCode } from 
 import { useDb } from "@/lib/hooks/use-db";
 import { enterAsAdmin, enterAsSeller } from "@/lib/hooks/use-session";
 import { adminLabel } from "@/lib/domain/scope";
+import { TEST_SELLER_ID } from "@/lib/data/seed";
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -138,7 +139,7 @@ function DemoEntryInner() {
     enterAsSeller(s.id);
     router.push("/me");
   };
-  const sample = db.sellers[0];
+  const sample = db.sellers.find((x) => x.id === TEST_SELLER_ID) ?? db.sellers[0];
 
   const sellerCard = (
     <Card>
@@ -153,9 +154,19 @@ function DemoEntryInner() {
         </Button>
       </form>
       {sample && (
-        <p className="mt-3 text-xs text-slate-400">
-          시연용 예시: {sample.businessName} {sample.phone}
-        </p>
+        <div className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-900">
+          <b>🧪 직접 해 보기용 테스트 셀러</b> — {sample.businessName} · 휴대폰 <b className="whitespace-nowrap">{sample.phone}</b>
+          <button
+            type="button"
+            onClick={() => {
+              enterAsSeller(sample.id);
+              router.push("/me");
+            }}
+            className="ml-2 rounded border border-orange-300 bg-white px-2 py-0.5 font-semibold hover:bg-orange-100"
+          >
+            이 계정으로 들어가기
+          </button>
+        </div>
       )}
       <p className="mt-3 text-center text-sm text-slate-500">
         처음이신가요?{" "}

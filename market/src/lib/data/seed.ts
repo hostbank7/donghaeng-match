@@ -25,7 +25,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 9;
+export const DB_VERSION = 10;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -405,7 +405,11 @@ const sellers: Seller[] = [
   seller("s20", "장서윤", "흙손 도자기공방", "123-45-10020", "c-craft"),
   seller("s21", "송지호", "꼬마 과학놀이", "123-45-10021", "c-kids"),
   seller("s22", "백승우", "바리스타 트럭 온", "123-45-10022", "c-coffee", { vehicleNo: "12타 3344" }),
+  // 직접 해 보기용 테스트 셀러: 휴대폰 010-1111-2222 로 로그인, 서류 4종 확인 완료, 신청 내역 없음
+  seller("s23", "테스트", "마켓메이트 테스트 트럭", "999-88-77777", "c-meal", { vehicleNo: "11테 2222", phone: "010-1111-2222" }),
 ];
+/** 로그인 화면에 예시로 보여 줄 테스트 셀러 */
+export const TEST_SELLER_ID = "s23";
 
 // 관심 지역 (지역 소식·새 행사 알림 범위)
 const INTEREST: Record<string, string[]> = {
@@ -641,6 +645,11 @@ const documents: SellerDocument[] = [
   }),
   doc("d14", "s12", "healthCert", "PENDING", "2026-12-15", { expiresAt: "2027-04-30" }),
   doc("d15", "s19", "businessLicense", "PENDING", "2026-12-15"),
+  // 테스트 셀러: 서류가 모두 있어 어느 업종이든 바로 신청 가능
+  doc("d16", "s23", "businessLicense", "VERIFIED", "2026-12-01"),
+  doc("d17", "s23", "healthCert", "VERIFIED", "2026-12-01", { expiresAt: "2027-12-31" }),
+  doc("d18", "s23", "insurance", "VERIFIED", "2026-12-01", { expiresAt: "2027-12-31" }),
+  doc("d19", "s23", "vehicleReg", "VERIFIED", "2026-12-01"),
 ];
 
 // 셀러 알림함 샘플 (문자 발송 대기/완료 섞어서)
