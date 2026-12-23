@@ -105,6 +105,12 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(app.status).toBe("PENDING");
     });
 
+    it("가입한 주 업종으로만 신청할 수 있다", async () => {
+      await expect(
+        repo.submitApplication({ sellerId: "s5", eventId: "e3", boothId: "e3-F3", categoryId: "c-coffee", form: foodForm("하늘 츄러스") }),
+      ).rejects.toThrow(/가입한 주 업종\('디저트\/간식'\)으로만/);
+    });
+
     it("승인하면 입점 확정, 확정 기준 쿼터는 정원 초과 승인을 막는다", async () => {
       await repo.approveApplication("a3");
       expect(await stateOf("e1-F4")).toBe("CONFIRMED");
@@ -112,11 +118,11 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
 
       // 일산 커피(확정 기준, 최대 1): 대기 1건이 있어도 추가 신청 가능 → 하나만 승인 가능
       const extra = await repo.submitApplication({
-        sellerId: "s5",
+        sellerId: "s9",
         eventId: "e3",
         boothId: "e3-F3",
         categoryId: "c-coffee",
-        form: foodForm("하늘 츄러스"),
+        form: foodForm("세진 레모네이드"),
       });
       await repo.approveApplication("a14");
       await expect(repo.approveApplication(extra.id)).rejects.toThrow(/최대\(1팀\)/);
@@ -194,7 +200,7 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
 
     it("샘플 데이터에 운영 기능 데이터가 있다", async () => {
       const db = await snap();
-      expect(db.waitlist.map((w) => w.id).sort()).toEqual(["w1", "w2", "w3"]);
+      expect(db.waitlist.map((w) => w.id).sort()).toEqual(["w1", "w2"]);
       expect(db.notices.map((n) => n.id).sort()).toEqual(["n1", "n2", "n3", "n4", "n5"]);
       expect(db.noticeReads).toHaveLength(12);
       expect(db.applications.filter((a) => a.attendance === "CHECKED_IN")).toHaveLength(3);
@@ -202,11 +208,12 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
     });
 
     it("마감 업종 대기 등록 → 자리가 나면 1순위에게 신청 안내 → 신청하면 대기 정리", async () => {
-      await expect(repo.joinWaitlist("s16", "e1", "c-dessert")).rejects.toThrow(/아직 자리가 있는 업종/);
+      await expect(repo.joinWaitlist("s5", "e1", "c-dessert")).rejects.toThrow(/아직 자리가 있는 업종/);
+      await expect(repo.joinWaitlist("s5", "e1", "c-coffee")).rejects.toThrow(/가입한 주 업종/);
       await expect(repo.joinWaitlist("s3", "e1", "c-bunsik")).rejects.toThrow(/1인 1일 1행사/);
       await expect(repo.joinWaitlist("s7", "e1", "c-coffee")).rejects.toThrow(/제한된 계정/);
-      const entry = await repo.joinWaitlist("s5", "e1", "c-coffee");
-      await expect(repo.joinWaitlist("s5", "e1", "c-coffee")).rejects.toThrow(/이미 대기 등록/);
+      const entry = await repo.joinWaitlist("s18", "e1", "c-coffee");
+      await expect(repo.joinWaitlist("s18", "e1", "c-coffee")).rejects.toThrow(/이미 대기 등록/);
 
       let db = await snap();
       expect(waitlistStatus(db, db.waitlist.find((w) => w.id === entry.id)!)).toMatchObject({ position: 1, canApplyNow: false });
@@ -215,7 +222,7 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       db = await snap();
       expect(waitlistStatus(db, db.waitlist.find((w) => w.id === entry.id)!)).toMatchObject({ position: 1, canApplyNow: true });
 
-      await repo.submitApplication({ sellerId: "s5", eventId: "e1", boothId: "e1-F4", categoryId: "c-coffee", form: foodForm("하늘 츄러스") });
+      await repo.submitApplication({ sellerId: "s18", eventId: "e1", boothId: "e1-F4", categoryId: "c-coffee", form: foodForm("숲길 드립커피") });
       expect((await snap()).waitlist.some((w) => w.id === entry.id)).toBe(false);
 
       await expect(repo.leaveWaitlist("w1", "s5")).rejects.toThrow(/본인 대기 등록만/);
@@ -297,7 +304,7 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(db.applications.filter((a) => a.eventId === "e4").every((a) => a.status === "CANCELLED")).toBe(true);
       expect(db.waitlist.some((w) => w.eventId === "e4")).toBe(false);
       const notice = db.notices.find((n) => n.eventId === "e4")!;
-      expect([...notice.recipientIds!].sort()).toEqual(["s16", "s18", "s19", "s20", "s21", "s22", "s3", "s9"]);
+      expect([...notice.recipientIds!].sort()).toEqual(["s16", "s18", "s19", "s20", "s21", "s22", "s9"]);
       expect(visibleNotices(db, "s16", "2026-12-16").some((n) => n.id === notice.id)).toBe(true);
       await expect(repo.cancelEvent("e4", "다시")).rejects.toThrow(/이미 취소된/);
       await expect(
@@ -417,14 +424,14 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
     });
 
     it("대기자에게 자리 알림은 한 번만 간다", async () => {
-      await repo.joinWaitlist("s5", "e1", "c-coffee");
+      await repo.joinWaitlist("s18", "e1", "c-coffee");
       const k = await known();
       await repo.cancelMyApplication((await appOf("e1", "s9")).id, "s9");
-      await repo.markNoticeRead("n1", "s5"); // 다른 변화가 있어도 중복 알림 없음
+      await repo.markNoticeRead("n1", "s18"); // 다른 변화가 있어도 중복 알림 없음
       const got = await since(k);
       expect(got).toHaveLength(1);
       expect(got[0]).toMatchObject({
-        sellerId: "s5", kind: "WAITLIST_OPEN", title: "[자리 났어요] 월미도 연말 바다 야시장",
+        sellerId: "s18", kind: "WAITLIST_OPEN", title: "[자리 났어요] 월미도 연말 바다 야시장",
         body: "대기하던 '커피/음료' 자리가 났습니다. 먼저 신청하는 분께 배정되니 서둘러 신청해 주세요.", link: "/event?id=e1",
       });
       expect(got[0].ref).toMatch(/^wait:/);
@@ -448,7 +455,7 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       await repo.cancelEvent("e4", "대관 취소");
       const got = await since(k);
       expect(new Set(got.map((n) => n.kind))).toEqual(new Set(["URGENT_NOTICE"]));
-      expect(got.map((n) => n.sellerId).sort()).toEqual(["s16", "s18", "s19", "s20", "s21", "s22", "s3", "s9"]);
+      expect(got.map((n) => n.sellerId).sort()).toEqual(["s16", "s18", "s19", "s20", "s21", "s22", "s9"]);
       expect(got[0].title).toMatch(/^\[긴급 공지\] /);
     });
 
@@ -616,14 +623,21 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
     it("내 정보 수정: 검사 후 저장, 사업자등록번호는 그대로", async () => {
       const before = (await repo.getSnapshot()).sellers.find((s) => s.id === "s1")!;
       await expect(
-        repo.updateSellerProfile("s1", { ownerName: " ", businessName: "", phone: "123", defaultCategoryId: "x" }),
+        repo.updateSellerProfile("s1", { ownerName: " ", businessName: "", phone: "123" }),
       ).rejects.toThrow(
-        new DomainError(["대표자 이름을 입력해 주세요.", "상호를 입력해 주세요.", "휴대폰 번호를 확인해 주세요.", "주 업종을 선택해 주세요."]),
+        new DomainError(["대표자 이름을 입력해 주세요.", "상호를 입력해 주세요.", "휴대폰 번호를 확인해 주세요."]),
       );
-      await repo.updateSellerProfile("s1", { ownerName: "김민준", businessName: "민준이네 떡볶이 2호", phone: "01099998888", defaultCategoryId: "c-meal", vehicleNo: " 34나 5678 " });
+      await repo.updateSellerProfile("s1", { ownerName: "김민준", businessName: "민준이네 떡볶이 2호", phone: "01099998888", vehicleNo: " 34나 5678 " });
       const s1 = (await repo.getSnapshot()).sellers.find((s) => s.id === "s1")!;
-      expect(s1).toMatchObject({ businessName: "민준이네 떡볶이 2호", phone: "010-9999-8888", defaultCategoryId: "c-meal", vehicleNo: "34나 5678" });
+      expect(s1).toMatchObject({ businessName: "민준이네 떡볶이 2호", phone: "010-9999-8888", defaultCategoryId: "c-bunsik", vehicleNo: "34나 5678" }); // 업종은 셀러가 못 바꿈
       expect(s1.businessNumber).toBe(before.businessNumber);
+    });
+
+    it("운영자가 셀러 업종을 바꾸면 그 업종으로 신청할 수 있다", async () => {
+      await expect(repo.setSellerCategory("s5", "x")).rejects.toThrow(/업종을 선택/);
+      await repo.setSellerCategory("s5", "c-coffee");
+      expect((await repo.getSnapshot()).sellers.find((s) => s.id === "s5")?.defaultCategoryId).toBe("c-coffee");
+      await expect(repo.joinWaitlist("s5", "e1", "c-coffee")).resolves.toBeTruthy();
     });
 
     it("행사 현장 연락처를 저장한다", async () => {

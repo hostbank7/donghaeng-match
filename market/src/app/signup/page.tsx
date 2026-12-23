@@ -112,7 +112,7 @@ export default function SignupPage() {
               />
             </Field>
           </div>
-          <Field label="주 업종">
+          <Field label="주 업종" hint="행사 신청은 이 업종으로만 할 수 있어요. 나중에 바꾸려면 운영팀에 문의해 주세요.">
             <select className={inputCls} value={f.defaultCategoryId} onChange={(e) => set("defaultCategoryId", e.target.value)}>
               <option value="">선택해 주세요</option>
               {zones.map((z) => (

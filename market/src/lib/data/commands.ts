@@ -424,6 +424,16 @@ export function requestWithdraw(db: Database, appId: string, sellerId: string, r
   app.withdrawRequestedAt = nowIso();
 }
 
+/** 운영자: 셀러 주 업종 변경 (셀러는 가입한 업종으로만 신청하므로 업종 변경은 운영팀이) */
+export function setSellerCategory(db: Database, sellerId: string, categoryId: string) {
+  const s = db.sellers.find((x) => x.id === sellerId);
+  if (!s) throw new DomainError(["셀러 정보를 찾을 수 없습니다."]);
+  const c = db.categories.find((x) => x.id === categoryId);
+  if (!c) throw new DomainError(["업종을 선택해 주세요."]);
+  s.defaultCategoryId = c.id;
+  if (c.zone !== "FOOD_TRUCK") s.vehicleNo = undefined;
+}
+
 export function updateSellerProfile(db: Database, sellerId: string, input: SellerProfileInput) {
   const s = db.sellers.find((x) => x.id === sellerId);
   if (!s) throw new DomainError(["셀러 정보를 찾을 수 없습니다."]);

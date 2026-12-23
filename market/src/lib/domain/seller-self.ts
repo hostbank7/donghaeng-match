@@ -33,7 +33,6 @@ export interface SellerProfileInput {
   ownerName: string;
   businessName: string;
   phone: string;
-  defaultCategoryId: string;
   vehicleNo?: string;
 }
 
@@ -44,7 +43,6 @@ export function validateSellerProfile(db: Database, input: SellerProfileInput): 
   if (!input.ownerName.trim()) e.push("대표자 이름을 입력해 주세요.");
   if (!input.businessName.trim()) e.push("상호를 입력해 주세요.");
   if (!/^01\d{8,9}$/.test(digits(input.phone))) e.push("휴대폰 번호를 확인해 주세요.");
-  if (!db.categories.some((c) => c.id === input.defaultCategoryId)) e.push("주 업종을 선택해 주세요.");
   return e;
 }
 
@@ -52,7 +50,6 @@ export function applyProfile(seller: Seller, input: SellerProfileInput) {
   seller.ownerName = input.ownerName.trim();
   seller.businessName = input.businessName.trim();
   seller.phone = formatPhone(input.phone);
-  seller.defaultCategoryId = input.defaultCategoryId;
   seller.vehicleNo = input.vehicleNo?.trim() || undefined;
 }
 

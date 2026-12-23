@@ -45,6 +45,7 @@ export const requestWithdraw = (applicationId: string, sellerId: string, reason:
 export const reportPayment = (applicationId: string, sellerId: string, depositor: string) =>
   repository.reportPayment(applicationId, sellerId, depositor);
 export const confirmPayment = (applicationId: string, ok: boolean) => repository.confirmPayment(applicationId, ok);
+export const setSellerCategory = (sellerId: string, categoryId: string) => repository.setSellerCategory(sellerId, categoryId);
 export const updateSellerProfile = (sellerId: string, input: SellerProfileInput) => repository.updateSellerProfile(sellerId, input);
 export const submitHostInquiry = (input: HostInquiryInput) => repository.submitHostInquiry(input);
 export const updateHostInquiry = (id: string, status: InquiryStatus, memo: string, handledBy: string) =>

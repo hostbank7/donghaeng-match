@@ -25,7 +25,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 10;
+export const DB_VERSION = 11;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -545,7 +545,6 @@ for (const [ev, s, status] of [["e9", "s1", "CONFIRMED"], ["e9", "s4", "CONFIRME
 const waitlist: WaitlistEntry[] = [
   { id: "w1", eventId: "e1", categoryId: "c-bunsik", sellerId: "s6", createdAt: "2026-12-10T10:00:00.000Z" },
   { id: "w2", eventId: "e4", categoryId: "c-coffee", sellerId: "s9", createdAt: "2026-12-15T10:00:00.000Z" },
-  { id: "w3", eventId: "e4", categoryId: "c-meal", sellerId: "s3", createdAt: "2026-12-15T11:00:00.000Z" },
 ];
 
 const notices: Notice[] = [

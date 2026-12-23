@@ -64,7 +64,9 @@ export interface Repository {
   reportPayment(applicationId: string, sellerId: string, depositor: string): Promise<void>;
   /** 운영자: 입금 확인 / 확인 취소 */
   confirmPayment(applicationId: string, ok: boolean): Promise<void>;
-  /** 셀러: 내 정보 수정 (사업자등록번호는 바꿀 수 없음) */
+  /** 운영자: 셀러 주 업종 변경 (셀러는 이 업종으로만 신청 가능) */
+  setSellerCategory(sellerId: string, categoryId: string): Promise<void>;
+  /** 셀러: 내 정보 수정 (사업자등록번호·업종은 바꿀 수 없음) */
   updateSellerProfile(sellerId: string, input: SellerProfileInput): Promise<void>;
   /** 누구나: 행사 개최 문의 접수 → 문의 번호 */
   submitHostInquiry(input: HostInquiryInput): Promise<string>;

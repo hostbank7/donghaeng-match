@@ -214,6 +214,7 @@ export type EligibilityCode =
   | "DEADLINE_PASSED"
   | "SELLER_RESTRICTED"
   | "CATEGORY_NOT_ALLOWED"
+  | "NOT_MY_CATEGORY"
   | "CATEGORY_SOLD_OUT"
   | "ALREADY_APPLIED_EVENT"
   | "DATE_CONFLICT"
@@ -262,8 +263,18 @@ export function checkEligibility(db: Database, input: EligibilityInput): RuleVio
 
   const category = getCategory(db, input.categoryId);
   const usage = quotaUsage(db, event).find((q) => q.categoryId === input.categoryId);
-  if (!usage || !category) {
-    errors.push({ code: "CATEGORY_NOT_ALLOWED", message: "이 행사에서 모집하지 않는 업종입니다." });
+  if (input.categoryId !== seller.defaultCategoryId) {
+    // 가입한 주 업종으로만 신청 (욕심 신청 → 불참 방지). 업종 변경은 운영팀이
+    const mine = getCategory(db, seller.defaultCategoryId);
+    errors.push({
+      code: "NOT_MY_CATEGORY",
+      message: `가입한 주 업종('${mine?.name ?? "미지정"}')으로만 신청할 수 있어요. 업종이 바뀌었다면 운영팀에 문의해 주세요.`,
+    });
+  } else if (!usage || !category) {
+    errors.push({
+      code: "CATEGORY_NOT_ALLOWED",
+      message: category ? `이 행사는 '${category.name}' 업종을 모집하지 않아요.` : "이 행사에서 모집하지 않는 업종입니다.",
+    });
   } else if (usage.soldOut) {
     errors.push({
       code: "CATEGORY_SOLD_OUT",
