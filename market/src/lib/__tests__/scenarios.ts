@@ -7,7 +7,7 @@ import type { Repository } from "../data/repository";
 import { DomainError } from "../domain/errors";
 import type { ApplicationFormInput } from "../domain/rules";
 import { noticeReadStats, visibleNotices, waitlistStatus } from "../domain/ops";
-import { boothState, getBooth, getEvent, quotaUsage } from "../domain/rules";
+import { boothState, formatDateKo, getBooth, getEvent, quotaUsage } from "../domain/rules";
 
 export const foodForm = (name: string): ApplicationFormInput => ({
   businessName: name,
@@ -368,4 +368,161 @@ export function defineRepositoryScenarios(label: string, getRepo: () => Reposito
       expect(created[0]).toMatchObject({ title: "[새 행사] 의정부 테스트 장터", scope: "REGION", region: "경기", expiresAt: base.applyDeadline });
     });
   });
+
+  describe(`${label}: 셀러 알림함 · 문자 발송함`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const snap = () => repo.getSnapshot();
+    /** 이 시점 이후 새로 생긴 알림 (id 제외, 비교용) */
+    const since = async (known: Set<string>) =>
+      (await snap()).notifications
+        .filter((n) => !known.has(n.id))
+        .map(({ sellerId, kind, title, body, link, ref, sms }) => ({ sellerId, kind, title, body, link, ref, sms }))
+        .sort((a, b) => `${a.sellerId}${a.kind}${a.title}`.localeCompare(`${b.sellerId}${b.kind}${b.title}`));
+    const known = async () => new Set((await snap()).notifications.map((n) => n.id));
+    const appOf = async (eventId: string, sellerId: string) =>
+      (await snap()).applications.find((a) => a.eventId === eventId && a.sellerId === sellerId)!;
+
+    it("샘플 알림이 있다", async () => {
+      const db = await snap();
+      expect(db.notifications.map((n) => n.id).sort()).toEqual(["m1", "m2", "m3", "m4", "m5"]);
+      expect(db.notifications.find((n) => n.id === "m4")).toMatchObject({ kind: "DOC_VERIFIED", sms: "SKIPPED", sellerId: "s5" });
+    });
+
+    it("승인·반려·운영팀 취소·부스 변경을 셀러에게 알린다", async () => {
+      let k = await known();
+      await repo.approveApplication((await appOf("e1", "s9")).id);
+      expect(await since(k)).toEqual([
+        {
+          sellerId: "s9", kind: "APPROVED", title: "[입점 확정] 월미도 연말 바다 야시장",
+          body: "F-04 부스로 입점이 확정되었습니다. 내 신청 현황에서 행사 안내문을 꼭 확인해 주세요.", link: "/my", ref: undefined, sms: "QUEUED",
+        },
+      ]);
+      k = await known();
+      await repo.rejectApplication((await appOf("e1", "s8")).id, "사진 미제출");
+      await repo.reassignBooth((await appOf("e1", "s2")).id, "e1-F3");
+      await repo.cancelApplication((await appOf("e1", "s10")).id, "중복 품목");
+      expect((await since(k)).map((n) => [n.sellerId, n.kind, n.body])).toEqual([
+        ["s10", "CANCELLED", "운영팀이 신청을 취소했습니다. 사유: 중복 품목"],
+        ["s2", "BOOTH_MOVED", "배정 부스가 F-02 → F-03(으)로 바뀌었습니다."],
+        ["s8", "REJECTED", "신청이 반려되었습니다. 사유: 사진 미제출"],
+      ]);
+      // 셀러가 직접 취소한 건은 알림 없음
+      k = await known();
+      await repo.submitApplication({ sellerId: "s16", eventId: "e1", boothId: "e1-F3", categoryId: "c-dessert", form: foodForm("x") }).catch(() => undefined);
+      expect((await since(k)).filter((n) => n.kind === "CANCELLED")).toEqual([]);
+    });
+
+    it("대기자에게 자리 알림은 한 번만 간다", async () => {
+      await repo.joinWaitlist("s5", "e1", "c-coffee");
+      const k = await known();
+      await repo.cancelMyApplication((await appOf("e1", "s9")).id, "s9");
+      await repo.markNoticeRead("n1", "s5"); // 다른 변화가 있어도 중복 알림 없음
+      const got = await since(k);
+      expect(got).toHaveLength(1);
+      expect(got[0]).toMatchObject({
+        sellerId: "s5", kind: "WAITLIST_OPEN", title: "[자리 났어요] 월미도 연말 바다 야시장",
+        body: "대기하던 '커피/음료' 자리가 났습니다. 먼저 신청하는 분께 배정되니 서둘러 신청해 주세요.", link: "/event?id=e1",
+      });
+      expect(got[0].ref).toMatch(/^wait:/);
+    });
+
+    it("서류 확인/반려와 노쇼 패널티를 알린다 (서류 확인은 앱 알림만)", async () => {
+      const k = await known();
+      await repo.reviewSellerDocument("d6", "VERIFIED", "");
+      await repo.reviewSellerDocument("d14", "REJECTED", "흐림");
+      expect(await repo.markNoShows("e9")).toBe(2);
+      expect((await since(k)).map((n) => [n.sellerId, n.kind, n.title, n.body, n.sms])).toEqual([
+        ["s11", "PENALTY", "[이용 안내] 노쇼", "부평 문화의거리 연말 장터 무단 불참 (체크인 없음)", "QUEUED"],
+        ["s12", "DOC_REJECTED", "[서류 반려] 보건증(위생교육 이수증)", "사유: 흐림\n내 서류에서 다시 올려 주세요.", "QUEUED"],
+        ["s5", "DOC_VERIFIED", "[서류 확인] 보건증(위생교육 이수증)", "운영팀이 서류를 확인했습니다.", "SKIPPED"],
+        ["s9", "PENALTY", "[이용 안내] 노쇼", "부평 문화의거리 연말 장터 무단 불참 (체크인 없음)", "QUEUED"],
+      ]);
+    });
+
+    it("행사 취소는 긴급 공지 알림만 (개별 취소 알림 없음)", async () => {
+      const k = await known();
+      await repo.cancelEvent("e4", "대관 취소");
+      const got = await since(k);
+      expect(new Set(got.map((n) => n.kind))).toEqual(new Set(["URGENT_NOTICE"]));
+      expect(got.map((n) => n.sellerId).sort()).toEqual(["s16", "s18", "s19", "s20", "s21", "s22", "s3", "s9"]);
+      expect(got[0].title).toMatch(/^\[긴급 공지\] /);
+    });
+
+    it("새 행사가 열리면 그 지역을 관심 지역으로 고른 셀러에게 알린다", async () => {
+      const db = await snap();
+      const base = { ...getEvent(db, "e3")!, id: "e-ujb", name: "의정부 테스트 장터", region: "경기 의정부시", status: "OPEN" as const };
+      const booths = [{ ...db.booths.find((b) => b.id === "e3-G1")!, id: "e-ujb-g1", eventId: "e-ujb" }];
+      const k = await known();
+      await repo.saveEvent(base, booths);
+      const got = (await since(k)).filter((n) => n.kind === "NEW_EVENT");
+      expect(got.map((n) => n.sellerId).sort()).toEqual(["s1", "s15"]);
+      expect(got[0].body).toBe(`관심 지역(경기)에 새 행사가 열렸어요. 신청 마감: ${formatDateKo(base.applyDeadline)}`);
+    });
+
+    it("읽음 처리와 발송 완료 처리", async () => {
+      await repo.markNotificationsRead("s5");
+      let db = await snap();
+      expect(db.notifications.filter((n) => n.sellerId === "s5" && !n.readAt)).toEqual([]);
+      expect(await repo.markNotificationsSent(["m3", "m5", "m1"])).toBe(2);
+      db = await snap();
+      expect(db.notifications.filter((n) => n.sms === "QUEUED")).toEqual([]);
+      expect(db.notifications.find((n) => n.id === "m5")!.sentAt).toBeTruthy();
+    });
+  });
+
+  describe(`${label}: 셀러 가입`, () => {
+    let repo: Repository;
+    beforeEach(async () => {
+      repo = getRepo();
+      await repo.reset();
+    });
+    const input = {
+      ownerName: "강가입",
+      businessName: "새벽 붕어빵",
+      businessNumber: "2208112345",
+      phone: "01055556666",
+      defaultCategoryId: "c-dessert",
+      vehicleNo: "12가 3456",
+      interestRegions: ["인천", "경기"],
+      agreed: true,
+    };
+
+    it("입력값을 검사하고 사업자등록번호 중복을 막는다", async () => {
+      await expect(
+        repo.registerSeller({ ...input, ownerName: " ", businessNumber: "123", phone: "0212345678", defaultCategoryId: "x", agreed: false }),
+      ).rejects.toThrow(
+        new DomainError([
+          "대표자 이름을 입력해 주세요.",
+          "사업자등록번호 10자리를 입력해 주세요.",
+          "휴대폰 번호를 확인해 주세요.",
+          "주 업종을 선택해 주세요.",
+          "개인정보 수집·이용에 동의해 주세요.",
+        ]),
+      );
+      await expect(repo.registerSeller({ ...input, businessNumber: "123-45-10017" })).rejects.toThrow(/이미 가입된 사업자등록번호/);
+    });
+
+    it("가입하면 바로 신청할 수 있는 셀러가 된다", async () => {
+      const id = await repo.registerSeller(input);
+      const db = await repo.getSnapshot();
+      expect(db.sellers.find((s) => s.id === id)).toMatchObject({
+        ownerName: "강가입",
+        businessName: "새벽 붕어빵",
+        businessNumber: "220-81-12345",
+        phone: "010-5555-6666",
+        defaultCategoryId: "c-dessert",
+        vehicleNo: "12가 3456",
+        interestRegions: ["경기", "인천"],
+        penalty: { warningCount: 0, noShowCount: 0, restricted: false, history: [] },
+      });
+      await expect(
+        repo.submitApplication({ sellerId: id, eventId: "e1", boothId: "e1-F3", categoryId: "c-dessert", form: foodForm("새벽 붕어빵") }),
+      ).resolves.toMatchObject({ status: "PENDING" });
+    });
+  });
 }
+

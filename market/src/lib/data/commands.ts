@@ -14,6 +14,7 @@ import {
   isActive,
   validateForm,
 } from "../domain/rules";
+import { formatBusinessNumber, formatPhone, validateSellerSignup, type SellerSignupInput } from "../domain/account";
 import { checkReviewDoc, validateDocUpload, type DocUploadInput } from "../domain/docs";
 import {
   cancelNoticeBody,
@@ -350,4 +351,44 @@ export function reviewSellerDocument(db: Database, docId: string, status: DocSta
   const doc = db.documents.find((d) => d.id === docId);
   fail(checkReviewDoc(doc, status, note));
   Object.assign(doc!, { status, reviewNote: note.trim() || undefined, reviewedAt: nowIso() } satisfies Partial<SellerDocument>);
+}
+
+// ───────────────────────── 알림 ─────────────────────────
+
+export function markNotificationsRead(db: Database, sellerId: string) {
+  const now = nowIso();
+  for (const n of db.notifications) if (n.sellerId === sellerId && !n.readAt) n.readAt = now;
+}
+
+/** 운영자: 문자·알림톡 발송 완료 처리 (발송 업체 연동 전에는 직접 보낸 뒤 표시) */
+export function markNotificationsSent(db: Database, ids: string[]): number {
+  const now = nowIso();
+  let n = 0;
+  for (const m of db.notifications)
+    if (ids.includes(m.id) && m.sms === "QUEUED") {
+      m.sms = "SENT";
+      m.sentAt = now;
+      n++;
+    }
+  return n;
+}
+
+// ───────────────────────── 셀러 가입 ─────────────────────────
+
+export function registerSeller(db: Database, input: SellerSignupInput): Seller {
+  fail(validateSellerSignup(db, input));
+  const seller: Seller = {
+    id: newId("s"),
+    ownerName: input.ownerName.trim(),
+    businessName: input.businessName.trim(),
+    businessNumber: formatBusinessNumber(input.businessNumber),
+    phone: formatPhone(input.phone),
+    defaultCategoryId: input.defaultCategoryId,
+    vehicleNo: input.vehicleNo?.trim() || undefined,
+    penalty: { warningCount: 0, noShowCount: 0, restricted: false, history: [] },
+    interestRegions: input.interestRegions?.length ? [...new Set(input.interestRegions)].sort() : undefined,
+    createdAt: nowIso(),
+  };
+  db.sellers.push(seller);
+  return seller;
 }

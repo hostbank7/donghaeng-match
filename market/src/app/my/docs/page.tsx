@@ -1,8 +1,9 @@
 "use client";
 
+import { NeedSeller } from "@/components/need-account";
 import { useRef, useState } from "react";
 import { DOC_STATE_TONE, OpenDocButton } from "@/components/doc-review";
-import { Badge, Button, Card, Empty, ErrorList, Field, inputCls, Loading, PageHeader, errorText, useToast } from "@/components/ui";
+import { Badge, Button, Card, ErrorList, Field, inputCls, Loading, PageHeader, errorText, useToast } from "@/components/ui";
 import { DOC_KINDS, DOC_NEEDS_EXPIRY, DOC_STATE_LABEL, DOC_STATUS_LABEL, docState, EXPIRING_DAYS, MAX_DOC_BYTES, validateDocUpload } from "@/lib/domain/docs";
 import { DOC_LABEL, getCategory, requiredDocs } from "@/lib/domain/rules";
 import type { Database, DocKind, Seller } from "@/lib/domain/types";
@@ -30,7 +31,7 @@ export default function MyDocsPage() {
   const [session] = useSession();
   if (!db) return <Loading />;
   const seller = db.sellers.find((s) => s.id === session.sellerId);
-  if (!seller) return <Empty>셀러 계정을 선택해 주세요.</Empty>;
+  if (!seller) return <NeedSeller />;
   const needed = new Set(requiredDocs(getCategory(db, seller.defaultCategoryId)));
   const history = db.documents.filter((d) => d.sellerId === seller.id).sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
 

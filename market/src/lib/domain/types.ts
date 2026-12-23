@@ -224,6 +224,39 @@ export interface SellerDocument {
   reviewedAt?: string;
 }
 
+/** 셀러 개인 알림 종류 */
+export type NotificationKind =
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELLED"
+  | "BOOTH_MOVED"
+  | "WAITLIST_OPEN"
+  | "DOC_VERIFIED"
+  | "DOC_REJECTED"
+  | "PENALTY"
+  | "URGENT_NOTICE"
+  | "NEW_EVENT";
+
+/** 문자·알림톡 발송 상태: 발송 대기 / 발송 완료 / 문자 안 보냄(앱 알림만) */
+export type SmsStatus = "QUEUED" | "SENT" | "SKIPPED";
+
+/** 셀러 알림함 + 문자·알림톡 발송함 (같은 알림을 앱과 문자로 보냄) */
+export interface AppNotification {
+  id: string;
+  sellerId: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  /** 알림을 누르면 갈 화면 */
+  link?: string;
+  /** 중복 방지 키 (예: 대기 자리 알림은 대기 등록 1건당 1번) */
+  ref?: string;
+  createdAt: string;
+  readAt?: string;
+  sms: SmsStatus;
+  sentAt?: string;
+}
+
 /** 운영자 계정: 본사(전체) 또는 지역 담당(담당 지역만) */
 export interface AdminUser {
   id: string;
@@ -247,6 +280,7 @@ export interface Database {
   noticeReads: NoticeRead[];
   documents: SellerDocument[];
   admins: AdminUser[];
+  notifications: AppNotification[];
 }
 
 /** 화면 표시용 부스 상태 */

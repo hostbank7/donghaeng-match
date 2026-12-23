@@ -1,8 +1,10 @@
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { DomainError } from "../domain/errors";
+import type { SellerSignupInput } from "../domain/account";
 import type { DocUploadInput } from "../domain/docs";
 import type {
   AdminUser,
+  AppNotification,
   Application,
   Booth,
   Category,
@@ -39,6 +41,10 @@ interface NoticeRow {
 interface DocumentRow {
   id: string; seller_id: string; kind: SellerDocument["kind"]; file_name: string; file_path: string | null;
   expires_at: string | null; status: DocStatus; review_note: string | null; uploaded_at: string; reviewed_at: string | null;
+}
+interface NotificationRow {
+  id: string; seller_id: string; kind: AppNotification["kind"]; title: string; body: string; link: string | null; ref: string | null;
+  created_at: string; read_at: string | null; sms: AppNotification["sms"]; sent_at: string | null;
 }
 interface AdminRow { id: string; name: string; role: AdminUser["role"]; regions: string[]; phone: string; sort: number }
 interface NoticeReadRow { notice_id: string; seller_id: string; read_at: string }
@@ -106,6 +112,7 @@ function toDatabase(rows: {
   noticeReads: NoticeReadRow[];
   documents: DocumentRow[];
   admins: AdminRow[];
+  notifications: NotificationRow[];
 }): Database {
   const historyBySeller = new Map<string, PenaltyRecord[]>();
   for (const p of [...rows.penalties].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
@@ -202,6 +209,19 @@ function toDatabase(rows: {
     admins: [...rows.admins]
       .sort((a, b) => a.sort - b.sort)
       .map((a) => ({ id: a.id, name: a.name, role: a.role, regions: a.regions, phone: a.phone })),
+    notifications: rows.notifications.map((n) => ({
+      id: n.id,
+      sellerId: n.seller_id,
+      kind: n.kind,
+      title: n.title,
+      body: n.body,
+      link: opt(n.link),
+      ref: opt(n.ref),
+      createdAt: iso(n.created_at),
+      readAt: n.read_at ? iso(n.read_at) : undefined,
+      sms: n.sms,
+      sentAt: n.sent_at ? iso(n.sent_at) : undefined,
+    })),
   };
 }
 
@@ -262,7 +282,7 @@ export class SupabaseRepository implements Repository {
   }
 
   private async load(): Promise<Database> {
-    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins] = await Promise.all([
+    const [categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins, notifications] = await Promise.all([
       this.selectAll<CategoryRow>("categories"),
       this.selectAll<EventRow>("events"),
       this.selectAll<QuotaRow>("event_quotas"),
@@ -275,9 +295,11 @@ export class SupabaseRepository implements Repository {
       this.selectAll<NoticeReadRow>("notice_reads"),
       this.selectAll<DocumentRow>("seller_documents"),
       this.selectAll<AdminRow>("admins"),
+      this.selectAll<NotificationRow>("notifications"),
     ]);
     return toDatabase({
       categories, events, quotas, booths, sellers, penalties, applications, waitlist, notices, noticeReads, documents, admins,
+      notifications,
     });
   }
 
@@ -382,6 +404,20 @@ export class SupabaseRepository implements Repository {
   }
   async deleteNotice(noticeId: string) {
     await this.rpc("delete_notice", { p_notice_id: noticeId });
+  }
+  /** 로그인한 사용자와 연결된 셀러·운영자 계정 */
+  async whoami(): Promise<{ sellerId: string | null; adminId: string | null }> {
+    const r = await this.rpc<{ sellerId: string | null; adminId: string | null }>("whoami", {});
+    return { sellerId: r?.sellerId ?? null, adminId: r?.adminId ?? null };
+  }
+  async registerSeller(input: SellerSignupInput) {
+    return String(await this.rpc("register_seller", { p_seller: input }));
+  }
+  async markNotificationsRead(sellerId: string) {
+    await this.rpc("mark_notifications_read", { p_seller_id: sellerId });
+  }
+  async markNotificationsSent(ids: string[]) {
+    return Number(await this.rpc("mark_notifications_sent", { p_ids: ids }));
   }
   async setInterestRegions(sellerId: string, regions: string[]) {
     await this.rpc("set_interest_regions", { p_seller_id: sellerId, p_regions: regions });

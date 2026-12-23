@@ -1,5 +1,6 @@
 "use client";
 
+import { NeedSeller } from "@/components/need-account";
 import { NoticeCard } from "@/components/notice-card";
 import { Empty, Loading, PageHeader } from "@/components/ui";
 import { unreadNotices, visibleNotices } from "@/lib/domain/ops";
@@ -12,7 +13,7 @@ export default function NoticesPage() {
   const [session] = useSession();
   if (!db) return <Loading />;
   const seller = db.sellers.find((s) => s.id === session.sellerId);
-  if (!seller) return <Empty>셀러 계정을 선택해 주세요.</Empty>;
+  if (!seller) return <NeedSeller />;
   const list = visibleNotices(db, seller.id, today());
   const unread = unreadNotices(db, seller.id, today()).length;
 

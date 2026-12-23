@@ -4,9 +4,11 @@
  * - 월미도·송도·연남동은 같은 주말에 열려 1인 1일 1행사(중복 신청 차단)를 시연
  * - 일부 업종 마감, 신청 대기/확정/반려 건, 패널티 셀러 포함
  */
+import { notifyText } from "../domain/notify";
 import { newEventNotice } from "../domain/ops";
 import type {
   AdminUser,
+  AppNotification,
   Application,
   Booth,
   Category,
@@ -22,7 +24,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -622,6 +624,23 @@ const documents: SellerDocument[] = [
   doc("d15", "s19", "businessLicense", "PENDING", "2026-12-15"),
 ];
 
+// 셀러 알림함 샘플 (문자 발송 대기/완료 섞어서)
+const ev = (id: string) => events.find((e) => e.id === id)!;
+const notifications: AppNotification[] = [
+  { id: "m1", sellerId: "s1", kind: "APPROVED", ...notifyText.approved(ev("e1").name, "F-01"), link: "/my",
+    createdAt: "2026-12-02T15:00:00.000Z", readAt: "2026-12-02T18:00:00.000Z", sms: "SENT", sentAt: "2026-12-02T15:05:00.000Z" },
+  { id: "m2", sellerId: "s8", kind: "REJECTED",
+    ...notifyText.rejected(ev("e2").name, "판매 품목 사진 미제출 및 동일 품목 셀러 다수. 다른 지점 행사 신청을 권장드립니다."),
+    link: "/my", createdAt: "2026-12-08T15:00:00.000Z", sms: "SENT", sentAt: "2026-12-08T15:05:00.000Z" },
+  { id: "m3", sellerId: "s8", kind: "DOC_REJECTED",
+    ...notifyText.docRejected("영업배상책임보험", "보험증권 사진이 흐려 보장 기간을 확인할 수 없습니다. 다시 촬영해 올려 주세요."),
+    link: "/my/docs", createdAt: "2026-12-09T15:00:00.000Z", sms: "QUEUED" },
+  { id: "m4", sellerId: "s5", kind: "DOC_VERIFIED", ...notifyText.docVerified("사업자등록증"), link: "/my/docs",
+    createdAt: "2026-10-05T15:00:00.000Z", readAt: "2026-10-05T16:00:00.000Z", sms: "SKIPPED" },
+  { id: "m5", sellerId: "s5", kind: "NEW_EVENT", ...notifyText.newEvent(ev("e5").name, "서울", ev("e5").applyDeadline),
+    link: "/event?id=e5", createdAt: "2026-12-01T09:00:00.000Z", sms: "QUEUED" },
+];
+
 const noticeReads: NoticeRead[] = [
   ...["s1", "s2", "s4", "s8", "s12", "s13", "s16", "s18"].map((sellerId) => ({
     noticeId: "n1", sellerId, readAt: "2026-12-02T09:00:00.000Z",
@@ -646,5 +665,6 @@ export function createSeedDatabase(): Database {
     noticeReads,
     documents,
     admins,
+    notifications,
   });
 }

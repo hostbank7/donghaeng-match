@@ -1,7 +1,9 @@
+import type { SellerSignupInput } from "../domain/account";
 import type { DocUploadInput } from "../domain/docs";
 import type { RescheduleInput } from "../domain/ops";
 import type { Booth, Database, DocStatus, MarketEvent, Notice, PenaltyType, SellerDocument } from "../domain/types";
-import { today } from "../util";
+import { deriveNotifications } from "../domain/notify";
+import { newId, nowIso, today } from "../util";
 import * as cmd from "./commands";
 import type { Repository, SubmitApplicationInput } from "./repository";
 import { createSeedDatabase, DB_VERSION } from "./seed";
@@ -72,10 +74,13 @@ export class LocalStorageRepository implements Repository {
   }
 
   /** 검사와 쓰기를 순서대로 실행 (동시 클릭에 따른 경쟁 상태 방지). 실패하면 아무것도 저장하지 않음 */
-  private mutate<T>(fn: (db: Database) => T): Promise<T> {
+  private mutate<T>(fn: (db: Database) => T, opts: { notify?: boolean } = {}): Promise<T> {
     const run = this.queue.then(() => {
-      const draft = structuredClone(this.read());
+      const before = this.read();
+      const draft = structuredClone(before);
       const result = fn(draft);
+      // 바뀐 내용으로 셀러 알림 생성 (Supabase에서는 DB 트리거가 같은 일을 함)
+      if (opts.notify !== false) draft.notifications.push(...deriveNotifications(before, draft, nowIso(), () => newId("m")));
       this.write(draft);
       return result;
     });
@@ -172,9 +177,21 @@ export class LocalStorageRepository implements Repository {
   }
 
   reset() {
-    return this.mutate((db) => {
-      Object.assign(db, createSeedDatabase());
-    });
+    return this.mutate(
+      (db) => {
+        Object.assign(db, createSeedDatabase());
+      },
+      { notify: false },
+    );
+  }
+  registerSeller(input: SellerSignupInput) {
+    return this.mutate((db) => cmd.registerSeller(db, input).id);
+  }
+  markNotificationsRead(sellerId: string) {
+    return this.mutate((db) => cmd.markNotificationsRead(db, sellerId));
+  }
+  markNotificationsSent(ids: string[]) {
+    return this.mutate((db) => cmd.markNotificationsSent(db, ids));
   }
 }
 

@@ -68,7 +68,7 @@ export function RecruitGenerator() {
         {event ? (
           <Card>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="발송 채널">
+              <Field group label="발송 채널">
                 <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
                   {(["kakao", "sms"] as const).map((t) => (
                     <button

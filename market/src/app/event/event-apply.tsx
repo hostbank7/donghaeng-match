@@ -1,5 +1,6 @@
 "use client";
 
+import { NeedSeller } from "@/components/need-account";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -39,7 +40,7 @@ export function EventApply({ eventId }: { eventId: string }) {
   const event = getEvent(db, eventId);
   if (!event) return <Empty>행사를 찾을 수 없습니다. <Link href="/" className="text-orange-600 underline">행사 보드로</Link></Empty>;
   const seller = db.sellers.find((s) => s.id === session.sellerId);
-  if (!seller) return <Empty>셀러 계정을 선택해 주세요.</Empty>;
+  if (!seller) return <NeedSeller />;
   // 셀러/행사가 바뀌면 폼 상태를 새로 시작
   return <ApplyView key={`${seller.id}-${event.id}`} db={db} event={event} seller={seller} />;
 }

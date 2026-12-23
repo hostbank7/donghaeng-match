@@ -4,7 +4,8 @@
  * TEST_DATABASE_URL 이 없으면 건너뜁니다.
  */
 import pg from "pg";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { getEvent } from "../domain/rules";
 import { SupabaseRepository } from "../data/supabase-repository";
 import { createPgSupabaseShim } from "./pg-supabase-shim";
 import { defineRepositoryScenarios, foodForm } from "./scenarios";
@@ -70,4 +71,65 @@ describe.skipIf(!url)("Supabase 저장소 (PostgreSQL)", () => {
       await pool.query("update public.app_config set demo_mode = true");
     }
   });
+
+  describe("로그인 운영 모드 (demo_mode = false)", () => {
+    const UID = {
+      incheon: "00000000-0000-4000-8000-000000000001",
+      hq: "00000000-0000-4000-8000-000000000002",
+      newSeller: "00000000-0000-4000-8000-000000000003",
+    };
+    const as = (sub: string) => new SupabaseRepository(createPgSupabaseShim(pool, { role: "authenticated", sub }));
+    beforeEach(async () => {
+      await repo.reset();
+      await pool.query("update public.admins set user_id = $1 where id = 'm-incheon'", [UID.incheon]);
+      await pool.query("update public.admins set user_id = $1 where id = 'hq'", [UID.hq]);
+      await pool.query("update public.app_config set demo_mode = false");
+    });
+    afterEach(async () => {
+      await pool.query("update public.app_config set demo_mode = true");
+    });
+    const appId = async (eventId: string, sellerId: string) =>
+      (await repo.getSnapshot()).applications.find((a) => a.eventId === eventId && a.sellerId === sellerId)!.id;
+
+    it("지역 담당자는 담당 지역 행사만 처리한다", async () => {
+      const incheon = as(UID.incheon);
+      await expect(incheon.approveApplication(await appId("e1", "s9"))).resolves.toBeUndefined(); // 인천 월미도
+      await expect(incheon.approveApplication(await appId("e4", "s22"))).rejects.toThrow(/담당 지역\(인천\) 행사만/); // 서울숲
+      await expect(incheon.cancelEvent("e4", "x")).rejects.toThrow(/담당 지역/);
+      const db = await repo.getSnapshot();
+      await expect(incheon.saveEvent({ ...getEvent(db, "e4")!, name: "바꿈" }, db.booths.filter((b) => b.eventId === "e4"))).rejects.toThrow(
+        /담당 지역/,
+      );
+      const notice = { id: "n-t", title: "t", body: "b", audience: "ALL" as const, pinned: false, urgent: false, createdAt: new Date().toISOString() };
+      await expect(incheon.saveNotice({ ...notice, scope: "ALL" })).rejects.toThrow(/전체 공지는 본사만/);
+      await expect(incheon.saveNotice({ ...notice, scope: "REGION", region: "서울" })).rejects.toThrow(/담당 지역\(인천\) 공지만/);
+      await expect(incheon.saveNotice({ ...notice, scope: "REGION", region: "인천" })).resolves.toBeUndefined();
+      await expect(incheon.deleteNotice("n1")).rejects.toThrow(/전체 공지는 본사만/);
+      await expect(incheon.addPenalty("s9", "RESTRICT", "x")).rejects.toThrow(/본사만/);
+      await expect(incheon.addPenalty("s9", "WARNING", "지각")).resolves.toBeTruthy();
+      // 본사는 전부
+      const hq = as(UID.hq);
+      await expect(hq.approveApplication(await appId("e4", "s22"))).resolves.toBeUndefined();
+      await expect(hq.addPenalty("s9", "RESTRICT", "x")).resolves.toBeTruthy();
+    });
+
+    it("셀러 가입은 로그인한 사용자에 연결되고, 그 사용자만 본인 셀러로 신청한다", async () => {
+      const input = {
+        ownerName: "강가입", businessName: "새벽 붕어빵", businessNumber: "2208112345", phone: "01055556666",
+        defaultCategoryId: "c-dessert", agreed: true,
+      };
+      await expect(repo.registerSeller(input)).rejects.toThrow(/로그인 후 가입/);
+      const me = as(UID.newSeller);
+      const id = await me.registerSeller(input);
+      await expect(me.registerSeller({ ...input, businessNumber: "2208199999" })).rejects.toThrow(/이미 셀러로 가입된 계정/);
+      const { rows } = await pool.query("select user_id from public.sellers where id = $1", [id]);
+      expect(rows[0].user_id).toBe(UID.newSeller);
+      const apply = { sellerId: id, eventId: "e1", boothId: "e1-F3", categoryId: "c-dessert", form: foodForm("새벽 붕어빵") };
+      await expect(as(UID.incheon).submitApplication(apply)).rejects.toThrow(/본인 계정/);
+      await expect(me.submitApplication(apply)).resolves.toMatchObject({ status: "PENDING" });
+      await expect(me.whoami()).resolves.toEqual({ sellerId: id, adminId: null });
+      await expect(as(UID.incheon).whoami()).resolves.toEqual({ sellerId: null, adminId: "m-incheon" });
+    });
+  });
 });
+
