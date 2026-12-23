@@ -64,6 +64,8 @@ export interface MarketEvent {
   feeNote?: string;
   /** 입점 확정 셀러에게 보여 줄 안내문 (입차 시간·주차·준비물 등) */
   guide?: string;
+  /** 참가비 입금 계좌 (예: 국민은행 123-45-6789 (주)마켓메이트). 확정 셀러에게 보임 */
+  payAccount?: string;
   /** 행사 당일 현장 연락처 (예: 현장 매니저 김현장 010-1234-5678). 없으면 지역 운영자 번호 */
   fieldContact?: string;
   /** 일정이 바뀐 경우 원래 시작일 */
@@ -126,7 +128,14 @@ export interface Application {
   /** 셀러가 '불참 알리기'로 남긴 사유와 시각 (운영자가 확인 후 취소 처리) */
   withdrawReason?: string;
   withdrawRequestedAt?: string;
+  /** 참가비: 셀러가 '입금했어요'(REPORTED) → 운영자 '입금 확인'(CONFIRMED) */
+  payStatus?: PayStatus;
+  payDepositor?: string;
+  payReportedAt?: string;
+  payConfirmedAt?: string;
 }
+
+export type PayStatus = "REPORTED" | "CONFIRMED";
 
 export type Attendance = "CHECKED_IN" | "NO_SHOW";
 

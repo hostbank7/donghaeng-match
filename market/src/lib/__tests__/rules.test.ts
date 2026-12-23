@@ -5,7 +5,8 @@ import { buildRecruitMessage, checkEligibility, getBooth, getEvent, quotaUsage }
 import { docAlerts, docState, docsOnFile } from "../domain/docs";
 import { adminLabel, canEditNotice, canSeeNotice, eventsInScope, getAdmin, notificationsInScope, sellerIdsInScope } from "../domain/scope";
 import { defineRepositoryScenarios } from "./scenarios";
-import { fieldContactOf, isLateWithdraw } from "../domain/seller-self";
+import { fieldContactOf, isLateWithdraw, lastApplicationOf, missingDocsFor } from "../domain/seller-self";
+import { getCategory } from "../domain/rules";
 
 const TODAY = "2026-12-16";
 
@@ -184,5 +185,21 @@ describe("현장 연락처 · 늦은 불참 알림", () => {
     const e1 = getEvent(db, "e1")!; // 12/26
     expect(isLateWithdraw(e1, "2026-12-22")).toBe(false);
     expect(isLateWithdraw(e1, "2026-12-24")).toBe(true);
+  });
+});
+
+describe("서류 미리 알림 · 지난 신청 불러오기", () => {
+  const db = createSeedDatabase();
+  it("업종에 필요한데 없는 서류", () => {
+    // 하늘 츄러스(s5)는 차량등록증이 없음 → 푸드트럭 업종이면 부족, 일반부스 업종이면 괜찮음
+    expect(missingDocsFor(db, "s5", getCategory(db, "c-coffee"), TODAY)).toEqual(["vehicleReg"]);
+    expect(missingDocsFor(db, "s5", getCategory(db, "c-craft"), TODAY)).toEqual([]);
+    expect(missingDocsFor(db, "s1", getCategory(db, "c-bunsik"), TODAY)).toEqual([]);
+  });
+  it("같은 업종 신청을 먼저, 이 행사는 빼고", () => {
+    const last = lastApplicationOf(db, "s1", "e1", "c-bunsik")!;
+    expect(last.eventId).not.toBe("e1");
+    expect(last.categoryId).toBe("c-bunsik");
+    expect(lastApplicationOf(db, "s5", "e1")).toBeUndefined();
   });
 });

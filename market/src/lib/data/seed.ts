@@ -25,7 +25,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 8;
+export const DB_VERSION = 9;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -165,7 +165,7 @@ const events: MarketEvent[] = [
     floorPlan: { sample: "waterfront" },
     quotaCountMode: "OCCUPIED",
     quotas: quotas({ bunsik: 1, coffee: 2, skewer: 1, dessert: 1, meal: 1, craft: 5, fashion: 2, kids: 2 }),
-    feeNote: "푸드트럭 5만원 · 일반부스 3만원 (현장 계좌이체, 확정 후 안내)",
+    feeNote: "푸드트럭 5만원 · 일반부스 3만원",
     createdAt: "2026-11-20T09:00:00.000Z",
   },
   {
@@ -335,6 +335,8 @@ for (const e of events) {
 // 현장 연락처: 일부 행사만 따로 적고, 나머지는 지역 운영자 번호가 보임
 const FIELD: Record<string, string> = { e1: "현장 매니저 한바다 010-3300-1001", e2: "현장 매니저 송도윤 010-3300-1002", e4: "현장 매니저 서은숲 010-3300-1004" };
 for (const e of events) if (FIELD[e.id]) e.fieldContact = FIELD[e.id];
+// 참가비 입금 계좌 (시연용 가짜 계좌)
+for (const e of events) e.payAccount = "국민은행 000000-00-000000 (주)마켓메이트 · 시연용";
 
 const noPenalty = (): SellerPenalty => ({ warningCount: 0, noShowCount: 0, restricted: false, history: [] });
 
@@ -526,6 +528,14 @@ Object.assign(applications.find((a) => a.eventId === "e7" && a.sellerId === "s18
   withdrawReason: "차량 정비가 길어져 이 날은 참가가 어렵습니다. 죄송합니다.",
   withdrawRequestedAt: "2026-12-15T09:30:00.000Z",
 });
+
+// 참가비: 일부는 입금 확인 끝, 일부는 셀러가 '입금했어요'만 누른 상태
+for (const [ev, s, status] of [["e9", "s1", "CONFIRMED"], ["e9", "s4", "CONFIRMED"], ["e1", "s2", "REPORTED"], ["e2", "s12", "REPORTED"], ["e3", "s1", "REPORTED"]] as const) {
+  const a = applications.find((x) => x.eventId === ev && x.sellerId === s)!;
+  const owner = sellers.find((x) => x.id === s)!;
+  Object.assign(a, { payStatus: status, payDepositor: owner.ownerName, payReportedAt: "2026-12-14T03:00:00.000Z" });
+  if (status === "CONFIRMED") a.payConfirmedAt = "2026-12-14T08:00:00.000Z";
+}
 
 // 마감 업종 대기 등록
 const waitlist: WaitlistEntry[] = [

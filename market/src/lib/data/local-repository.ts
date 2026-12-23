@@ -199,6 +199,12 @@ export class LocalStorageRepository implements Repository {
   requestWithdraw(applicationId: string, sellerId: string, reason: string) {
     return this.mutate((db) => cmd.requestWithdraw(db, applicationId, sellerId, reason, today()), { notify: false });
   }
+  reportPayment(applicationId: string, sellerId: string, depositor: string) {
+    return this.mutate((db) => cmd.reportPayment(db, applicationId, sellerId, depositor), { notify: false });
+  }
+  confirmPayment(applicationId: string, ok: boolean) {
+    return this.mutate((db) => cmd.confirmPayment(db, applicationId, ok), { notify: false });
+  }
   updateSellerProfile(sellerId: string, input: SellerProfileInput) {
     return this.mutate((db) => cmd.updateSellerProfile(db, sellerId, input), { notify: false });
   }

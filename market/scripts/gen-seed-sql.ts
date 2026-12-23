@@ -12,10 +12,20 @@ const json = JSON.stringify(db, null, 2);
 const inquiries = JSON.stringify({ inquiries: db.inquiries }, null, 2);
 const extras = JSON.stringify(
   {
-    events: db.events.filter((e) => e.fieldContact).map((e) => ({ id: e.id, fieldContact: e.fieldContact })),
+    events: db.events
+      .filter((e) => e.fieldContact || e.payAccount)
+      .map((e) => ({ id: e.id, fieldContact: e.fieldContact, payAccount: e.payAccount })),
     applications: db.applications
-      .filter((a) => a.withdrawRequestedAt)
-      .map((a) => ({ id: a.id, withdrawReason: a.withdrawReason, withdrawRequestedAt: a.withdrawRequestedAt })),
+      .filter((a) => a.withdrawRequestedAt || a.payStatus)
+      .map((a) => ({
+        id: a.id,
+        withdrawReason: a.withdrawReason,
+        withdrawRequestedAt: a.withdrawRequestedAt,
+        payStatus: a.payStatus,
+        payDepositor: a.payDepositor,
+        payReportedAt: a.payReportedAt,
+        payConfirmedAt: a.payConfirmedAt,
+      })),
   },
   null,
   2,

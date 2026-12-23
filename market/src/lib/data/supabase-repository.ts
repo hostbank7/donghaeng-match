@@ -33,7 +33,7 @@ interface EventRow {
   description: string; status: MarketEvent["status"]; floor_plan_sample: MarketEvent["floorPlan"]["sample"];
   floor_plan_image_url: string | null; quota_count_mode: MarketEvent["quotaCountMode"]; fee_note: string | null;
   guide: string | null; postponed_from: string | null; cancel_reason: string | null;
-  created_at: string; field_contact?: string | null;
+  created_at: string; field_contact?: string | null; pay_account?: string | null;
 }
 interface WaitlistRow { id: string; event_id: string; category_id: string; seller_id: string; created_at: string }
 interface NoticeRow {
@@ -76,6 +76,7 @@ export interface ApplicationRow {
   admin_memo: string | null; created_at: string; decided_at: string | null;
   guide_ack_at: string | null; attendance: Application["attendance"] | null; checked_in_at: string | null;
   withdraw_reason?: string | null; withdraw_requested_at?: string | null;
+  pay_status?: Application["payStatus"] | null; pay_depositor?: string | null; pay_reported_at?: string | null; pay_confirmed_at?: string | null;
 }
 
 // ───────────────────────── 매핑 ─────────────────────────
@@ -108,6 +109,10 @@ export const mapApplication = (r: ApplicationRow): Application => ({
   checkedInAt: r.checked_in_at ? iso(r.checked_in_at) : undefined,
   withdrawReason: opt(r.withdraw_reason ?? null),
   withdrawRequestedAt: r.withdraw_requested_at ? iso(r.withdraw_requested_at) : undefined,
+  payStatus: opt(r.pay_status ?? null),
+  payDepositor: opt(r.pay_depositor ?? null),
+  payReportedAt: r.pay_reported_at ? iso(r.pay_reported_at) : undefined,
+  payConfirmedAt: r.pay_confirmed_at ? iso(r.pay_confirmed_at) : undefined,
 });
 
 function toDatabase(rows: {
@@ -158,6 +163,7 @@ function toDatabase(rows: {
       feeNote: opt(e.fee_note),
       guide: opt(e.guide),
       fieldContact: opt(e.field_contact ?? null),
+      payAccount: opt(e.pay_account ?? null),
       postponedFrom: e.postponed_from ? day(e.postponed_from) : undefined,
       cancelReason: opt(e.cancel_reason),
       createdAt: iso(e.created_at),
@@ -504,9 +510,16 @@ export class SupabaseRepository implements Repository {
   async saveEvent(event: MarketEvent, booths: Booth[]) {
     await this.rpc("save_event", { p_event: event, p_booths: booths });
     await this.rpc("set_event_field_contact", { p_event_id: event.id, p_contact: event.fieldContact ?? "" });
+    await this.rpc("set_event_pay_account", { p_event_id: event.id, p_account: event.payAccount ?? "" });
   }
   async requestWithdraw(applicationId: string, sellerId: string, reason: string) {
     await this.rpc("request_withdraw", { p_application_id: applicationId, p_seller_id: sellerId, p_reason: reason });
+  }
+  async reportPayment(applicationId: string, sellerId: string, depositor: string) {
+    await this.rpc("report_payment", { p_application_id: applicationId, p_seller_id: sellerId, p_depositor: depositor });
+  }
+  async confirmPayment(applicationId: string, ok: boolean) {
+    await this.rpc("confirm_payment", { p_application_id: applicationId, p_ok: ok });
   }
   async updateSellerProfile(sellerId: string, input: SellerProfileInput) {
     await this.rpc("update_seller_profile", { p_seller_id: sellerId, p: input });

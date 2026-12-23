@@ -6,7 +6,10 @@ import { formatPhone } from "./account";
 import { adminLabel } from "./scope";
 import { regionKey } from "./ops";
 import { daysBetween } from "../util";
-import type { Application, Database, MarketEvent, Seller } from "./types";
+import type { Application, Database, DocKind, MarketEvent, Seller } from "./types";
+import { docsOnFile } from "./docs";
+import { requiredDocs } from "./rules";
+import type { Category } from "./types";
 
 /** 이 날수보다 늦게 알리면 '늦은 불참 알림' (운영팀 판단으로 경고 기록) */
 export const WITHDRAW_NOTICE_DAYS = 3;
@@ -65,4 +68,39 @@ export function fieldContactOf(db: Database, ev: MarketEvent): { label: string; 
   const hq = db.admins.find((a) => a.role === "HQ");
   const who = region ?? hq;
   return who ? { label: `${adminLabel(who)} ${who.phone}`, phone: who.phone } : { label: "", phone: "" };
+}
+
+// ───────────────────────── 참가비 입금 ─────────────────────────
+
+export const PAY_LABEL = { NONE: "입금 전", REPORTED: "입금 확인 중", CONFIRMED: "입금 확인 완료" } as const;
+
+export function checkReportPayment(app: Application, sellerId: string, depositor: string): string[] {
+  if (app.sellerId !== sellerId) return ["본인 신청만 입금을 알릴 수 있습니다."];
+  if (app.status !== "APPROVED") return ["입점 확정된 신청만 입금을 알릴 수 있습니다."];
+  if (app.payStatus === "CONFIRMED") return ["이미 입금 확인이 끝났습니다."];
+  if (!depositor.trim()) return ["입금자 이름을 적어 주세요."];
+  return [];
+}
+
+export function checkConfirmPayment(app: Application): string[] {
+  if (app.status !== "APPROVED") return ["입점 확정된 신청만 입금 확인할 수 있습니다."];
+  return [];
+}
+
+// ───────────────────────── 서류 미리 알림 ─────────────────────────
+
+/** 이 업종으로 신청하는 데 아직 없는(만료·반려 포함) 필수 서류 */
+export function missingDocsFor(db: Database, sellerId: string, category: Category | undefined, today: string): DocKind[] {
+  const onFile = docsOnFile(db, sellerId, today);
+  return requiredDocs(category).filter((k) => !onFile[k]);
+}
+
+// ───────────────────────── 지난 신청 불러오기 ─────────────────────────
+
+/** 같은 업종 신청을 먼저, 없으면 가장 최근 신청 (이 행사 제외) */
+export function lastApplicationOf(db: Database, sellerId: string, exceptEventId: string, categoryId?: string): Application | undefined {
+  const mine = db.applications
+    .filter((a) => a.sellerId === sellerId && a.eventId !== exceptEventId && a.menus.some((m) => m.trim()))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return mine.find((a) => a.categoryId === categoryId) ?? mine[0];
 }

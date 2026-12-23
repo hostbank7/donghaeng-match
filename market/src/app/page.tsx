@@ -1,5 +1,7 @@
 "use client";
 
+import { missingDocsFor } from "@/lib/domain/seller-self";
+import { DOC_LABEL } from "@/lib/domain/rules";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, Empty, Loading } from "@/components/ui";
@@ -239,6 +241,8 @@ function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; 
   const cancelled = event.status === "CANCELLED";
   const waiting = db.waitlist.find((w) => w.eventId === event.id && w.sellerId === sellerId);
   const wait = waiting && waitlistStatus(db, waiting);
+  // 내 업종으로 신청할 때 아직 없는 필수 서류 (신청서 열기 전에 미리 알려 줌)
+  const missing = seller && !myApp ? missingDocsFor(db, sellerId, getCategory(db, seller.defaultCategoryId), today()) : [];
 
   return (
     <Link
@@ -305,6 +309,10 @@ function EventCard({ db, event, sellerId }: { db: Database; event: MarketEvent; 
           </p>
         ) : myCatIssue ? (
           <p className="rounded-lg bg-rose-50 px-2.5 py-1.5 font-medium text-rose-700">⛔ 내 업종 {myCatIssue.code === "CATEGORY_SOLD_OUT" ? "마감" : "미모집"}</p>
+        ) : open && missing.length > 0 ? (
+          <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 font-medium text-amber-800">
+            📎 서류 {missing.length}개 부족: {missing.map((k) => DOC_LABEL[k]).join(", ")}
+          </p>
         ) : null}
       </div>
     </Link>

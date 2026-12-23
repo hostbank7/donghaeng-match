@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, inputCls, errorText, useToast } from "./ui";
 import { isLateWithdraw, WITHDRAW_NOTICE_DAYS, daysUntil } from "@/lib/domain/seller-self";
 import type { Application, MarketEvent } from "@/lib/domain/types";
-import { requestWithdraw, today } from "@/lib/services";
+import { reportPayment, requestWithdraw, today } from "@/lib/services";
 
 /** 확정 건 '불참 알리기' — 운영팀이 확인 후 취소 처리 */
 export function WithdrawBox({ app, event, sellerId }: { app: Application; event: MarketEvent; sellerId: string }) {
@@ -86,5 +86,71 @@ export function FieldContactLine({ label, phone }: { label: string; phone: strin
         <b>{label}</b>
       )}
     </p>
+  );
+}
+
+/** 참가비 입금 안내 + '입금했어요' (운영자가 입금 확인) */
+export function PayBox({ app, event, sellerId, ownerName }: { app: Application; event: MarketEvent; sellerId: string; ownerName: string }) {
+  const toast = useToast();
+  const [depositor, setDepositor] = useState(app.payDepositor ?? ownerName);
+  const [busy, setBusy] = useState(false);
+  if (!event.payAccount || app.withdrawRequestedAt) return null;
+
+  if (app.payStatus === "CONFIRMED")
+    return (
+      <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
+        💳 참가비 입금 확인 완료{app.payConfirmedAt ? ` (${app.payConfirmedAt.slice(0, 10)})` : ""}
+      </p>
+    );
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(event.payAccount!);
+      toast("계좌번호를 복사했습니다.");
+    } catch {
+      toast("복사하지 못했어요. 직접 적어 주세요.", "error");
+    }
+  };
+  const report = async () => {
+    setBusy(true);
+    try {
+      await reportPayment(app.id, sellerId, depositor);
+      toast("입금했다고 알렸습니다. 운영팀이 확인하면 표시가 바뀌어요.");
+    } catch (err) {
+      toast(errorText(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-2 rounded-lg border border-indigo-200 bg-white px-3 py-2.5 text-sm text-slate-700">
+      <p className="font-bold text-indigo-800">💳 참가비 입금{event.feeNote ? ` · ${event.feeNote}` : ""}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-2">
+        <span className="font-semibold">{event.payAccount}</span>
+        <button type="button" onClick={copy} className="rounded border border-slate-300 px-2 py-0.5 text-xs font-semibold hover:bg-slate-50">
+          계좌 복사
+        </button>
+      </p>
+      {app.payStatus === "REPORTED" ? (
+        <p className="mt-1.5 text-sm text-amber-800">
+          ⏳ 입금했다고 알렸어요 (입금자 {app.payDepositor}) — 운영팀이 통장을 확인하면 &lsquo;입금 확인 완료&rsquo;로 바뀌어요.
+        </p>
+      ) : (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <input
+            aria-label="입금자 이름"
+            className={`${inputCls} !w-40`}
+            value={depositor}
+            onChange={(e) => setDepositor(e.target.value)}
+            placeholder="입금자 이름"
+          />
+          <Button size="sm" onClick={report} disabled={busy || !depositor.trim()}>
+            {busy ? "보내는 중…" : "입금했어요"}
+          </Button>
+          <span className="text-xs text-slate-500">입금 후 눌러 주세요. 입금자 이름이 다르면 고쳐서 보내 주세요.</span>
+        </div>
+      )}
+    </div>
   );
 }
