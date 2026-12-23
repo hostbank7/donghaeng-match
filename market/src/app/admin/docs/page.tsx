@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DocChips, DocReviewItem } from "@/components/doc-review";
 import { Badge, Card, Empty, Loading, PageHeader } from "@/components/ui";
 import { docAlerts, pendingDocuments } from "@/lib/domain/docs";
-import { getCategory, isActive, requiredDocs } from "@/lib/domain/rules";
+import { getCategory, requiredDocs } from "@/lib/domain/rules";
 import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { today } from "@/lib/services";
@@ -14,9 +14,8 @@ export default function AdminDocsPage() {
   const scope = useAdmin(db);
   const [tab, setTab] = useState<"PENDING" | "ALERT">("PENDING");
   if (!db) return <Loading />;
-  // 지역 담당은 담당 지역 행사에 신청한 셀러 서류만
-  const ids = new Set(scope.events.map((e) => e.id));
-  const sellerIds = scope.hq ? null : new Set(db.applications.filter((a) => ids.has(a.eventId) && isActive(a)).map((a) => a.sellerId));
+  // 지역 운영자는 담당 지역 셀러 서류만
+  const sellerIds = scope.sellerIds;
   const mine = (sellerId: string) => !sellerIds || sellerIds.has(sellerId);
   const sellerName = (id: string) => db.sellers.find((s) => s.id === id)?.businessName ?? id;
 

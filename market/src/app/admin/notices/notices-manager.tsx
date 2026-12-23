@@ -1,5 +1,6 @@
 "use client";
 
+import { adminLabel } from "@/lib/domain/scope";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorList, Field, inputCls, Loading, PageHeader, errorText, useToast } from "@/components/ui";
@@ -337,5 +338,4 @@ function NoticeRow({ db, notice, editable, onEdit }: { db: Database; notice: Not
   );
 }
 
-const adminDisplay = (a: AdminUser | undefined) =>
-  !a ? undefined : a.role === "HQ" ? `본사 ${a.name}` : `${a.regions.join("·")} 담당 ${a.name}`;
+const adminDisplay = (a: AdminUser | undefined) => (a ? adminLabel(a) : undefined);

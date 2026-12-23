@@ -24,7 +24,7 @@ import type {
   ZoneType,
 } from "../domain/types";
 
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 const categories: Category[] = [
   { id: "c-bunsik", name: "분식", emoji: "🍢", zone: "FOOD_TRUCK" },
@@ -573,15 +573,15 @@ const notices: Notice[] = [
 ];
 
 notices.push(newEventNotice(events.find((e) => e.id === "e8")!, "n5", "2026-12-10T09:00:00.000Z"));
-const AUTHOR: Record<string, string> = { n1: "본사 김본부", n2: "서울 담당 이서울", n3: "인천 담당 박인천", n4: "인천 담당 박인천" };
+const AUTHOR: Record<string, string> = { n1: "본사 관리자", n2: "서울 운영자", n3: "인천 운영자", n4: "인천 운영자" };
 for (const n of notices) n.author ??= AUTHOR[n.id];
 
-// 운영자: 본사 + 지역 담당
+// 운영자: 본사 관리자 + 지역 운영자
 const admins: AdminUser[] = [
-  { id: "hq", name: "김본부", role: "HQ", regions: [], phone: "010-1234-5678" },
-  { id: "m-seoul", name: "이서울", role: "REGION", regions: ["서울"], phone: "010-2000-0001" },
-  { id: "m-gyeonggi", name: "최경기", role: "REGION", regions: ["경기"], phone: "010-2000-0002" },
-  { id: "m-incheon", name: "박인천", role: "REGION", regions: ["인천"], phone: "010-2000-0003" },
+  { id: "hq", name: "본사 관리자", role: "HQ", regions: [], phone: "010-1234-5678" },
+  { id: "m-seoul", name: "서울 운영자", role: "REGION", regions: ["서울"], phone: "010-2000-0001" },
+  { id: "m-gyeonggi", name: "경기 운영자", role: "REGION", regions: ["경기"], phone: "010-2000-0002" },
+  { id: "m-incheon", name: "인천 운영자", role: "REGION", regions: ["인천"], phone: "010-2000-0003" },
 ];
 
 // 서류 보관함 (샘플은 파일 없이 목록만)

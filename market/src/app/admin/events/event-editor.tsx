@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useMemo, useState } from "react";
 import { FloorPlan } from "@/components/floor-plan";
 import { SAMPLE_PLAN_LABEL } from "@/components/sample-plans";
@@ -81,7 +82,11 @@ function nextNumber(booths: Booth[], zone: ZoneType) {
 export function EventEditor({ db, initial, initialBooths, isNew }: { db: Database; initial: MarketEvent; initialBooths: Booth[]; isNew: boolean }) {
   const router = useRouter();
   const toast = useToast();
-  const [ev, setEv] = useState<MarketEvent>(initial);
+  const scope = useAdmin(db);
+  // 지역 운영자가 새 행사를 만들면 담당 지역으로 시작
+  const [ev, setEv] = useState<MarketEvent>(() =>
+    isNew && !scope.hq && !initial.region && scope.admin?.regions[0] ? { ...initial, region: `${scope.admin.regions[0]} ` } : initial,
+  );
   const [booths, setBooths] = useState<Booth[]>(initialBooths);
   const [zone, setZone] = useState<ZoneType>("FOOD_TRUCK");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -115,6 +120,8 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
   const onSave = async () => {
     const draft = { ...ev, region: ev.region.trim(), name: ev.name.trim() };
     const v = validateEventDraft(db, draft, booths);
+    if (!scope.hq && draft.region && !scope.canManageRegion(draft.region))
+      v.unshift(`담당 지역(${scope.admin?.regions.join("·")}) 행사만 등록·수정할 수 있습니다. 지역은 '${scope.admin?.regions[0]} ○○구'처럼 적어 주세요.`);
     if (v.length) {
       setErrors(v);
       window.scrollTo({ top: 0, behavior: "smooth" });

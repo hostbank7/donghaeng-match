@@ -25,6 +25,7 @@ export default function SellersPage() {
 
   if (!db) return <Loading />;
   const sellers = db.sellers
+    .filter((s) => !scope.sellerIds || scope.sellerIds.has(s.id))
     .filter((s) => !q || `${s.businessName} ${s.ownerName} ${s.businessNumber}`.includes(q))
     .sort((a, b) => b.penalty.noShowCount + b.penalty.warningCount - (a.penalty.noShowCount + a.penalty.warningCount));
 
