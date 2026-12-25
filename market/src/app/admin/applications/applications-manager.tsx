@@ -1,5 +1,7 @@
 "use client";
 
+import { isLateWithdraw, WITHDRAW_NOTICE_DAYS } from "@/lib/domain/seller-self";
+import { confirmPayment } from "@/lib/services";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FloorPlan } from "@/components/floor-plan";
@@ -34,6 +36,8 @@ import {
   requiredDocs,
 } from "@/lib/domain/rules";
 import type { Application, ApplicationStatus, Database, DocumentChecks } from "@/lib/domain/types";
+import { DocChips } from "@/components/doc-review";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import {
   addPenalty,
@@ -44,7 +48,11 @@ import {
   today,
 } from "@/lib/services";
 
-const STATUS_TABS: (ApplicationStatus | "ALL")[] = ["PENDING", "APPROVED", "REJECTED", "CANCELLED", "ALL"];
+const STATUS_TABS: (ApplicationStatus | "ALL" | "WITHDRAW" | "PAY")[] = ["PENDING", "WITHDRAW", "PAY", "APPROVED", "REJECTED", "CANCELLED", "ALL"];
+/** 셀러가 '입금했어요'를 눌렀고 아직 확인 전 */
+const isPayReported = (a: Application) => a.status === "APPROVED" && a.payStatus === "REPORTED";
+/** 셀러가 '불참 알리기'를 눌렀고 아직 처리 안 된 확정 건 */
+const isWithdrawReq = (a: Application) => a.status === "APPROVED" && !!a.withdrawRequestedAt;
 const QUICK_REASONS = [
   "동일 업종 셀러가 이미 다수 신청되어 있습니다.",
   "필수 서류(보건증/보험) 확인이 되지 않습니다.",
@@ -58,9 +66,10 @@ export function ApplicationsManager() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
+  const scope = useAdmin(db);
 
   const eventId = params.get("event") ?? "ALL";
-  const status = (params.get("status") as ApplicationStatus | "ALL" | null) ?? "PENDING";
+  const status = (params.get("status") as ApplicationStatus | "ALL" | "WITHDRAW" | "PAY" | null) ?? "PENDING";
   const [categoryId, setCategoryId] = useState("ALL");
   const [q, setQ] = useState("");
   const [rejecting, setRejecting] = useState<Application | null>(null);
@@ -75,15 +84,21 @@ export function ApplicationsManager() {
 
   if (!db) return <Loading />;
 
-  const filtered = db.applications
+  const inScope = new Set(scope.events.map((e) => e.id));
+  const scopedApps = db.applications.filter((a) => inScope.has(a.eventId));
+  const filtered = scopedApps
     .filter((a) => eventId === "ALL" || a.eventId === eventId)
-    .filter((a) => status === "ALL" || a.status === status)
+    .filter((a) => status === "ALL" || (status === "WITHDRAW" ? isWithdrawReq(a) : status === "PAY" ? isPayReported(a) : a.status === status))
     .filter((a) => categoryId === "ALL" || a.categoryId === categoryId)
     .filter((a) => !q || `${a.businessName} ${a.menus.join(" ")} ${getSeller(db, a.sellerId)?.ownerName}`.includes(q))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  const countBy = (s: ApplicationStatus | "ALL") =>
-    db.applications.filter((a) => (eventId === "ALL" || a.eventId === eventId) && (s === "ALL" || a.status === s)).length;
+  const countBy = (s: ApplicationStatus | "ALL" | "WITHDRAW" | "PAY") =>
+    scopedApps.filter(
+      (a) =>
+        (eventId === "ALL" || a.eventId === eventId) &&
+        (s === "ALL" || (s === "WITHDRAW" ? isWithdrawReq(a) : s === "PAY" ? isPayReported(a) : a.status === s)),
+    ).length;
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -98,13 +113,13 @@ export function ApplicationsManager() {
 
   return (
     <div>
-      <PageHeader title="신청자 승인/반려" desc="승인하면 입점 확정, 반려하면 부스와 업종 쿼터가 다시 열립니다." />
+      <PageHeader title="신청자 승인/반려" desc="승인하면 입점 확정, 반려하면 부스와 업종 자리가 다시 열립니다." />
 
       <Card className="mb-4 !p-3">
         <div className="flex flex-wrap gap-2">
           <select className={`${inputCls} !w-auto`} value={eventId} onChange={(e) => setParam("event", e.target.value)} aria-label="행사">
-            <option value="ALL">전체 행사</option>
-            {db.events.map((e) => (
+            <option value="ALL">{scope.hq ? "전체 행사" : "담당 지역 전체"}</option>
+            {scope.events.map((e) => (
               <option key={e.id} value={e.id}>{e.name}</option>
             ))}
           </select>
@@ -123,7 +138,8 @@ export function ApplicationsManager() {
               onClick={() => setParam("status", s)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold ${status === s ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
             >
-              {s === "ALL" ? "전체" : APPLICATION_STATUS_LABEL[s]} <span className="opacity-60">{countBy(s)}</span>
+              {s === "ALL" ? "전체" : s === "WITHDRAW" ? "🙋 불참 알림" : s === "PAY" ? "💳 입금 확인 대기" : APPLICATION_STATUS_LABEL[s]}{" "}
+              <span className={(s === "WITHDRAW" || s === "PAY") && countBy(s) > 0 ? "font-extrabold text-rose-500" : "opacity-60"}>{countBy(s)}</span>
             </button>
           ))}
         </div>
@@ -143,9 +159,16 @@ export function ApplicationsManager() {
               onReject={() => setRejecting(a)}
               onMove={() => setMoving(a)}
               onCancel={() => setCancelling(a)}
+              onAcceptWithdraw={() => {
+                if (!confirm(`${a.businessName}의 불참 알림대로 확정을 취소할까요? 자리가 다시 열리고 대기 셀러에게 알림이 갑니다.`)) return;
+                run(() => cancelApprovedApplication(a.id, `셀러 불참 알림: ${a.withdrawReason ?? ""}`), "불참 알림대로 취소했습니다. 공석 안내를 보내 보세요.");
+              }}
+              onPay={(ok) =>
+                run(() => confirmPayment(a.id, ok), ok ? `${a.businessName} 입금을 확인했습니다.` : `${a.businessName} 입금 확인을 취소했습니다.`)
+              }
               onNoShow={() => {
-                if (!confirm(`${a.businessName}을(를) 노쇼로 기록할까요?`)) return;
-                run(() => addPenalty(a.sellerId, "NO_SHOW", `${getEvent(db, a.eventId)?.name} 무단 불참`, a.eventId), "노쇼를 기록했습니다.");
+                if (!confirm(`${a.businessName}을(를) 무단 불참으로 기록할까요?`)) return;
+                run(() => addPenalty(a.sellerId, "NO_SHOW", `${getEvent(db, a.eventId)?.name} 무단 불참`, a.eventId), "무단 불참을 기록했습니다.");
               }}
             />
           ))}
@@ -157,7 +180,7 @@ export function ApplicationsManager() {
         app={rejecting}
         onClose={() => setRejecting(null)}
         cta="반려하기"
-        onSubmit={(reason) => run(() => rejectApplication(rejecting!.id, reason), "반려 처리했습니다. 부스와 업종 쿼터가 다시 열렸습니다.")}
+        onSubmit={(reason) => run(() => rejectApplication(rejecting!.id, reason), "반려 처리했습니다. 부스와 업종 자리가 다시 열렸습니다.")}
       />
       <ReasonModal
         title="확정 취소 (공석 전환)"
@@ -187,6 +210,8 @@ function ApplicationRow({
   onReject,
   onMove,
   onCancel,
+  onAcceptWithdraw,
+  onPay,
   onNoShow,
 }: {
   db: Database;
@@ -196,6 +221,8 @@ function ApplicationRow({
   onReject: () => void;
   onMove: () => void;
   onCancel: () => void;
+  onAcceptWithdraw: () => void;
+  onPay: (ok: boolean) => void;
   onNoShow: () => void;
 }) {
   const seller = getSeller(db, app.sellerId);
@@ -221,7 +248,7 @@ function ApplicationRow({
             <Badge tone="orange">{cat?.emoji} {cat?.name}</Badge>
             {p && isRestricted(seller!, today()) && <Badge tone="rose">🚫 입점 제한</Badge>}
             {p && p.warningCount > 0 && <Badge tone="amber">경고 {p.warningCount}</Badge>}
-            {p && p.noShowCount > 0 && <Badge tone="rose">노쇼 {p.noShowCount}</Badge>}
+            {p && p.noShowCount > 0 && <Badge tone="rose">무단 불참 {p.noShowCount}</Badge>}
           </div>
           {showEvent && <p className="mt-0.5 text-xs text-slate-500">{event?.name}</p>}
           <p className="mt-1.5 text-sm">
@@ -237,12 +264,37 @@ function ApplicationRow({
                 </span>
               ))}
           </p>
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-400">
+            서류함 <DocChips db={db} sellerId={app.sellerId} kinds={req} />
+          </div>
           {conflicts.length > 0 && (
             <p className="mt-1 text-xs text-amber-700">
               ⚠ 같은 날짜 다른 행사 신청: {conflicts.map((c) => `${getEvent(db, c.eventId)?.name}(${APPLICATION_STATUS_LABEL[c.status]})`).join(", ")}
             </p>
           )}
           {app.rejectReason && <p className="mt-1 text-xs text-rose-700">사유: {app.rejectReason}</p>}
+          {app.status === "APPROVED" && event?.payAccount && (
+            <p className="mt-1.5 text-xs">
+              {app.payStatus === "CONFIRMED" ? (
+                <Badge tone="green">💳 입금 확인 완료{app.payConfirmedAt ? ` · ${app.payConfirmedAt.slice(5, 10).replace("-", "/")}` : ""}</Badge>
+              ) : app.payStatus === "REPORTED" ? (
+                <Badge tone="amber">💳 셀러가 입금했다고 알림 · 입금자 {app.payDepositor}</Badge>
+              ) : (
+                <Badge tone="slate">💳 입금 전</Badge>
+              )}
+            </p>
+          )}
+          {isWithdrawReq(app) && event && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <b>🙋 셀러가 불참을 알렸어요</b> · {new Date(app.withdrawRequestedAt!).toLocaleDateString("ko-KR")}
+              {isLateWithdraw(event, app.withdrawRequestedAt!.slice(0, 10)) ? (
+                <Badge tone="rose" className="ml-2">행사 {WITHDRAW_NOTICE_DAYS}일 전 이후 알림</Badge>
+              ) : (
+                <Badge tone="green" className="ml-2">{WITHDRAW_NOTICE_DAYS}일 전까지 알림</Badge>
+              )}
+              <span className="block text-xs">사유: {app.withdrawReason}</span>
+            </div>
+          )}
           <p className="mt-1 text-[11px] text-slate-400">신청 {new Date(app.createdAt).toLocaleString("ko-KR")}</p>
         </div>
 
@@ -258,10 +310,23 @@ function ApplicationRow({
           {(app.status === "PENDING" || app.status === "APPROVED") && (
             <Button variant="secondary" size="sm" onClick={onMove}>부스 재배정</Button>
           )}
+          {isWithdrawReq(app) && (
+            <Button variant="danger" size="sm" onClick={onAcceptWithdraw}>요청대로 취소</Button>
+          )}
+          {app.status === "APPROVED" && event?.payAccount && app.payStatus !== "CONFIRMED" && (
+            <Button variant={app.payStatus === "REPORTED" ? "success" : "secondary"} size="sm" onClick={() => onPay(true)}>
+              입금 확인
+            </Button>
+          )}
+          {app.status === "APPROVED" && app.payStatus === "CONFIRMED" && (
+            <Button variant="ghost" size="sm" onClick={() => confirm("입금 확인을 취소할까요?") && onPay(false)}>
+              입금 확인 취소
+            </Button>
+          )}
           {app.status === "APPROVED" && (
             <>
               <Button variant="secondary" size="sm" onClick={onCancel}>확정 취소</Button>
-              <Button variant="ghost" size="sm" onClick={onNoShow}>노쇼 기록</Button>
+              <Button variant="ghost" size="sm" onClick={onNoShow}>무단 불참</Button>
             </>
           )}
           {approveIssues.length > 0 && <p className="text-xs text-rose-600">{approveIssues.join(" ")}</p>}

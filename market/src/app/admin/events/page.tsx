@@ -3,20 +3,22 @@
 import Link from "next/link";
 import { Badge, Card, Loading, PageHeader } from "@/components/ui";
 import { boothSummary, formatEventPeriod, soldOutCategories } from "@/lib/domain/rules";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useDb } from "@/lib/hooks/use-db";
 import { routes } from "@/lib/routes";
 
-const STATUS = { OPEN: ["모집중", "green"], CLOSED: ["모집 마감", "slate"], DRAFT: ["임시저장", "amber"] } as const;
+const STATUS = { OPEN: ["모집중", "green"], CLOSED: ["모집 마감", "slate"], DRAFT: ["임시저장", "amber"], CANCELLED: ["행사 취소", "rose"] } as const;
 
 export default function AdminEventsPage() {
   const db = useDb();
+  const scope = useAdmin(db);
   if (!db) return <Loading />;
-  const events = [...db.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const events = [...scope.events].sort((a, b) => a.startDate.localeCompare(b.startDate));
   return (
     <div>
       <PageHeader
         title="행사·도면 관리"
-        desc="행사를 등록하고 도면 위에 부스를 배치하며 업종 쿼터를 설정합니다."
+        desc="행사를 등록하고 도면 위에 부스를 배치하며 업종별 자리 수를 정합니다."
         actions={
           <Link href="/admin/events/new" className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">
             + 새 행사 등록
@@ -40,7 +42,8 @@ export default function AdminEventsPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-sm font-semibold">
-                <Link href={routes.adminEditEvent(e.id)} className="rounded-lg bg-slate-900 px-3 py-2 text-white">도면·쿼터 편집</Link>
+                <Link href={routes.adminEditEvent(e.id)} className="rounded-lg bg-slate-900 px-3 py-2 text-white">도면·자리 수 편집</Link>
+                <Link href={routes.adminOps(e.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">현장 운영</Link>
                 <Link href={routes.adminPrint(e.id)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">현장 배치표</Link>
               </div>
             </Card>

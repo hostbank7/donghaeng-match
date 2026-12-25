@@ -12,3 +12,6 @@ export const PENALTY_LABEL: Record<PenaltyType, string> = {
   RESTRICT: "입점 제한",
   UNRESTRICT: "제한 해제",
 };
+
+/** 화면 표시용 (쉬운 말). DB·문자 문구는 PENALTY_LABEL 그대로 */
+export const PENALTY_DISPLAY: Record<PenaltyType, string> = { ...PENALTY_LABEL, NO_SHOW: "무단 불참" };

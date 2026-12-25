@@ -4,7 +4,13 @@
  */
 export const routes = {
   home: "/",
+  me: "/me",
+  guide: "/guide",
   my: "/my",
+  notices: "/notices",
+  myDocs: "/my/docs",
+  calendar: "/calendar",
+  alerts: "/alerts",
   event: (id: string) => `/event?id=${encodeURIComponent(id)}`,
   admin: "/admin",
   adminApplications: (eventId?: string, status?: string) => {
@@ -20,4 +26,9 @@ export const routes = {
   adminPrint: (id: string) => `/admin/events/print?id=${encodeURIComponent(id)}`,
   adminRecruit: (eventId?: string) => `/admin/recruit${eventId ? `?event=${encodeURIComponent(eventId)}` : ""}`,
   adminSellers: "/admin/sellers",
+  adminDocs: "/admin/docs",
+  adminCalendar: "/admin/calendar",
+  adminOutbox: "/admin/outbox",
+  adminNotices: (eventId?: string) => `/admin/notices${eventId ? `?event=${encodeURIComponent(eventId)}` : ""}`,
+  adminOps: (eventId?: string) => `/admin/events/ops${eventId ? `?id=${encodeURIComponent(eventId)}` : ""}`,
 };

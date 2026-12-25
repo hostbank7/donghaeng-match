@@ -13,6 +13,7 @@ import type {
   DocumentChecks,
   MarketEvent,
   Seller,
+  SellerDocument,
   ZoneType,
 } from "./types";
 
@@ -213,12 +214,14 @@ export type EligibilityCode =
   | "DEADLINE_PASSED"
   | "SELLER_RESTRICTED"
   | "CATEGORY_NOT_ALLOWED"
+  | "NOT_MY_CATEGORY"
   | "CATEGORY_SOLD_OUT"
   | "ALREADY_APPLIED_EVENT"
   | "DATE_CONFLICT"
   | "BOOTH_NOT_FOUND"
   | "BOOTH_NOT_AVAILABLE"
-  | "ZONE_MISMATCH";
+  | "ZONE_MISMATCH"
+  | "DOC_EXPIRED";
 
 export interface RuleViolation {
   code: EligibilityCode;
@@ -260,8 +263,18 @@ export function checkEligibility(db: Database, input: EligibilityInput): RuleVio
 
   const category = getCategory(db, input.categoryId);
   const usage = quotaUsage(db, event).find((q) => q.categoryId === input.categoryId);
-  if (!usage || !category) {
-    errors.push({ code: "CATEGORY_NOT_ALLOWED", message: "이 행사에서 모집하지 않는 업종입니다." });
+  if (input.categoryId !== seller.defaultCategoryId) {
+    // 가입한 주 업종으로만 신청 (욕심 신청 → 불참 방지). 업종 변경은 운영팀이
+    const mine = getCategory(db, seller.defaultCategoryId);
+    errors.push({
+      code: "NOT_MY_CATEGORY",
+      message: `가입한 주 업종('${mine?.name ?? "미지정"}')으로만 신청할 수 있어요. 업종이 바뀌었다면 운영팀에 문의해 주세요.`,
+    });
+  } else if (!usage || !category) {
+    errors.push({
+      code: "CATEGORY_NOT_ALLOWED",
+      message: category ? `이 행사는 '${category.name}' 업종을 모집하지 않아요.` : "이 행사에서 모집하지 않는 업종입니다.",
+    });
   } else if (usage.soldOut) {
     errors.push({
       code: "CATEGORY_SOLD_OUT",
@@ -280,6 +293,8 @@ export function checkEligibility(db: Database, input: EligibilityInput): RuleVio
       message: `같은 날짜에 이미 '${other?.name ?? "다른 행사"}'에 신청(${APPLICATION_STATUS_LABEL[conflicts[0].status]})되어 있습니다. 1인 1일 1행사 원칙에 따라 중복 신청할 수 없습니다.`,
     });
   }
+
+  for (const v of expiredDocsForEvent(db, input.sellerId, category, event)) errors.push(v);
 
   if (input.boothId) {
     const booth = getBooth(db, input.boothId);
@@ -322,6 +337,33 @@ export const DOC_LABEL: Record<keyof DocumentChecks, string> = {
   insurance: "영업배상책임보험",
   vehicleReg: "차량등록증·푸드트럭 영업신고증",
 };
+
+/** 서류 보관함에서 종류별 가장 최근 서류 (반려 제외) */
+export function latestDocument(db: Database, sellerId: string, kind: keyof DocumentChecks): SellerDocument | undefined {
+  return db.documents
+    .filter((d) => d.sellerId === sellerId && d.kind === kind && d.status !== "REJECTED")
+    .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt) || b.id.localeCompare(a.id))[0];
+}
+
+/** 필수 서류 중 보관함에 올린 최신 서류가 행사 마지막 날 전에 만료되는 것 */
+export function expiredDocsForEvent(
+  db: Database,
+  sellerId: string,
+  category: Category | undefined,
+  event: MarketEvent,
+): RuleViolation[] {
+  if (!category) return [];
+  return requiredDocs(category).flatMap((k) => {
+    const doc = latestDocument(db, sellerId, k);
+    if (!doc?.expiresAt || doc.expiresAt >= event.endDate) return [];
+    return [
+      {
+        code: "DOC_EXPIRED" as const,
+        message: `'${DOC_LABEL[k]}' 유효기간(${doc.expiresAt})이 행사 마지막 날(${event.endDate})보다 먼저 끝납니다. 내 서류에서 새 서류를 올려 주세요.`,
+      },
+    ];
+  });
+}
 
 export function validateForm(form: ApplicationFormInput, category: Category | undefined): string[] {
   const errors: string[] = [];

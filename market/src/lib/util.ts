@@ -16,3 +16,11 @@ export function addDays(date: string, days: number) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** from → to 날짜 차이(일). to가 더 늦으면 양수 */
+export function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+}
+
+/** 네이버 지도에서 주소 검색 */
+export const mapUrl = (address: string) => `https://map.naver.com/p/search/${encodeURIComponent(address)}`;

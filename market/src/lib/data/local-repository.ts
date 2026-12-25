@@ -1,8 +1,15 @@
-import type { Booth, Database, MarketEvent, PenaltyType } from "../domain/types";
-import { today } from "../util";
+import type { SellerSignupInput } from "../domain/account";
+import type { DocUploadInput } from "../domain/docs";
+import type { RescheduleInput } from "../domain/ops";
+import type { Booth, Database, DocStatus, MarketEvent, Notice, PenaltyType, SellerDocument } from "../domain/types";
+import { deriveNotifications } from "../domain/notify";
+import { newId, nowIso, today } from "../util";
 import * as cmd from "./commands";
 import type { Repository, SubmitApplicationInput } from "./repository";
 import { createSeedDatabase, DB_VERSION } from "./seed";
+import type { HostInquiryInput } from "../domain/inquiry";
+import type { SellerProfileInput } from "../domain/seller-self";
+import type { InquiryStatus } from "../domain/types";
 
 const STORAGE_KEY = "market-booth-db";
 
@@ -70,10 +77,13 @@ export class LocalStorageRepository implements Repository {
   }
 
   /** 검사와 쓰기를 순서대로 실행 (동시 클릭에 따른 경쟁 상태 방지). 실패하면 아무것도 저장하지 않음 */
-  private mutate<T>(fn: (db: Database) => T): Promise<T> {
+  private mutate<T>(fn: (db: Database) => T, opts: { notify?: boolean } = {}): Promise<T> {
     const run = this.queue.then(() => {
-      const draft = structuredClone(this.read());
+      const before = this.read();
+      const draft = structuredClone(before);
       const result = fn(draft);
+      // 바뀐 내용으로 셀러 알림 생성 (Supabase에서는 DB 트리거가 같은 일을 함)
+      if (opts.notify !== false) draft.notifications.push(...deriveNotifications(before, draft, nowIso(), () => newId("m")));
       this.write(draft);
       return result;
     });
@@ -116,23 +126,107 @@ export class LocalStorageRepository implements Repository {
   deleteEvent(eventId: string) {
     return this.mutate((db) => cmd.deleteEvent(db, eventId));
   }
+  joinWaitlist(sellerId: string, eventId: string, categoryId: string) {
+    return this.mutate((db) => cmd.joinWaitlist(db, sellerId, eventId, categoryId, today()));
+  }
+  leaveWaitlist(entryId: string, sellerId: string) {
+    return this.mutate((db) => cmd.leaveWaitlist(db, entryId, sellerId));
+  }
+  ackGuide(applicationId: string, sellerId: string) {
+    return this.mutate((db) => cmd.ackGuide(db, applicationId, sellerId));
+  }
+  markNoticeRead(noticeId: string, sellerId: string) {
+    return this.mutate((db) => cmd.markNoticeRead(db, noticeId, sellerId));
+  }
+  rescheduleEvent(eventId: string, input: RescheduleInput) {
+    return this.mutate((db) => cmd.rescheduleEvent(db, eventId, input));
+  }
+  cancelEvent(eventId: string, reason: string) {
+    return this.mutate((db) => cmd.cancelEvent(db, eventId, reason));
+  }
+  setAttendance(applicationId: string, checkedIn: boolean) {
+    return this.mutate((db) => cmd.setAttendance(db, applicationId, checkedIn, today()));
+  }
+  markNoShows(eventId: string) {
+    return this.mutate((db) => cmd.markNoShows(db, eventId, today()));
+  }
+  saveNotice(notice: Notice) {
+    return this.mutate((db) => cmd.saveNotice(db, notice));
+  }
+  deleteNotice(noticeId: string) {
+    return this.mutate((db) => cmd.deleteNotice(db, noticeId));
+  }
+  setInterestRegions(sellerId: string, regions: string[]) {
+    return this.mutate((db) => cmd.setInterestRegions(db, sellerId, regions));
+  }
+  /** 로컬에서는 data URL로 보관 (localStorage 용량에 주의) */
+  async uploadSellerDocument(input: DocUploadInput, file: Blob) {
+    const url = await readAsDataUrl(file);
+    return this.mutate((db) => cmd.addSellerDocument(db, input, url, today(), file.size));
+  }
+  async openSellerDocument(doc: SellerDocument) {
+    return doc.fileUrl || null;
+  }
+  reviewSellerDocument(docId: string, status: DocStatus, note: string) {
+    return this.mutate((db) => cmd.reviewSellerDocument(db, docId, status, note));
+  }
   addPenalty(sellerId: string, type: PenaltyType, memo: string, eventId?: string) {
     return this.mutate((db) => cmd.addPenalty(db, sellerId, type, memo, eventId, today()));
   }
 
   /** 로컬에서는 data URL로 보관 (localStorage 용량에 주의) */
   uploadFloorPlan(_eventId: string, image: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("이미지를 읽을 수 없습니다."));
-      reader.readAsDataURL(image);
-    });
+    return readAsDataUrl(image);
   }
 
   reset() {
-    return this.mutate((db) => {
-      Object.assign(db, createSeedDatabase());
-    });
+    return this.mutate(
+      (db) => {
+        Object.assign(db, createSeedDatabase());
+      },
+      { notify: false },
+    );
   }
+  registerSeller(input: SellerSignupInput) {
+    return this.mutate((db) => cmd.registerSeller(db, input).id);
+  }
+  markNotificationsRead(sellerId: string) {
+    return this.mutate((db) => cmd.markNotificationsRead(db, sellerId));
+  }
+  markNotificationsSent(ids: string[]) {
+    return this.mutate((db) => cmd.markNotificationsSent(db, ids));
+  }
+  requestWithdraw(applicationId: string, sellerId: string, reason: string) {
+    return this.mutate((db) => cmd.requestWithdraw(db, applicationId, sellerId, reason, today()), { notify: false });
+  }
+  reportPayment(applicationId: string, sellerId: string, depositor: string) {
+    return this.mutate((db) => cmd.reportPayment(db, applicationId, sellerId, depositor), { notify: false });
+  }
+  confirmPayment(applicationId: string, ok: boolean) {
+    return this.mutate((db) => cmd.confirmPayment(db, applicationId, ok), { notify: false });
+  }
+  setSellerCategory(sellerId: string, categoryId: string) {
+    return this.mutate((db) => cmd.setSellerCategory(db, sellerId, categoryId), { notify: false });
+  }
+  updateSellerProfile(sellerId: string, input: SellerProfileInput) {
+    return this.mutate((db) => cmd.updateSellerProfile(db, sellerId, input), { notify: false });
+  }
+  submitHostInquiry(input: HostInquiryInput) {
+    return this.mutate((db) => cmd.submitHostInquiry(db, input), { notify: false });
+  }
+  updateHostInquiry(id: string, status: InquiryStatus, memo: string, handledBy: string) {
+    return this.mutate((db) => cmd.updateHostInquiry(db, id, status, memo, handledBy), { notify: false });
+  }
+}
+
+function readAsDataUrl(file: Blob): Promise<string> {
+  // 테스트(Node)처럼 FileReader가 없으면 Blob → base64로 직접 변환
+  if (typeof FileReader === "undefined")
+    return file.arrayBuffer().then((b) => `data:${file.type || "application/octet-stream"};base64,${Buffer.from(b).toString("base64")}`);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("파일을 읽을 수 없습니다."));
+    reader.readAsDataURL(file);
+  });
 }

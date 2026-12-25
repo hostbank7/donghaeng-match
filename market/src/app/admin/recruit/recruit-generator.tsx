@@ -5,9 +5,11 @@ import { useState } from "react";
 import { Badge, Button, Card, Field, inputCls, Loading, PageHeader, useToast } from "@/components/ui";
 import { boothSummary, buildRecruitMessage, formatEventPeriod, openCategories, soldOutCategories } from "@/lib/domain/rules";
 import { useDb } from "@/lib/hooks/use-db";
+import { useAdmin } from "@/lib/hooks/use-admin";
 
 export function RecruitGenerator() {
   const db = useDb();
+  const scope = useAdmin(db);
   const params = useSearchParams();
   const toast = useToast();
   const [eventId, setEventId] = useState(params.get("event") ?? "");
@@ -18,11 +20,11 @@ export function RecruitGenerator() {
   const [edited, setEdited] = useState<string | null>(null);
 
   if (!db) return <Loading />;
-  const candidates = db.events
+  const candidates = scope.events
     .filter((e) => e.status === "OPEN")
     .map((e) => ({ e, s: boothSummary(db, e.id).all }))
     .sort((a, b) => b.s.available - a.s.available);
-  const event = db.events.find((e) => e.id === eventId) ?? candidates.find((c) => c.s.available > 0)?.e;
+  const event = scope.events.find((e) => e.id === eventId) ?? candidates.find((c) => c.s.available > 0)?.e;
   const generated = event ? buildRecruitMessage(db, event, { tone, includeBoothNumbers, contact, extra }) : "";
   const text = edited ?? generated;
 
@@ -68,7 +70,7 @@ export function RecruitGenerator() {
         {event ? (
           <Card>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="발송 채널">
+              <Field group label="발송 채널">
                 <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
                   {(["kakao", "sms"] as const).map((t) => (
                     <button

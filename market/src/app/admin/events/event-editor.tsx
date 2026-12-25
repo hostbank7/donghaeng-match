@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAdmin } from "@/lib/hooks/use-admin";
 import { useMemo, useState } from "react";
 import { FloorPlan } from "@/components/floor-plan";
 import { SAMPLE_PLAN_LABEL } from "@/components/sample-plans";
@@ -39,6 +40,7 @@ export function newEventDraft(): MarketEvent {
     ],
     quotaCountMode: "OCCUPIED",
     feeNote: "",
+    guide: "▶ 입차: 행사 시작 1시간 전까지\n▶ 도착하면 운영 부스에서 체크인\n▶ 준비물: 테이블·조명·연장선, 쓰레기봉투\n▶ 철수: 종료 후 30분 안에 완료",
     createdAt: new Date().toISOString(),
   };
 }
@@ -80,7 +82,11 @@ function nextNumber(booths: Booth[], zone: ZoneType) {
 export function EventEditor({ db, initial, initialBooths, isNew }: { db: Database; initial: MarketEvent; initialBooths: Booth[]; isNew: boolean }) {
   const router = useRouter();
   const toast = useToast();
-  const [ev, setEv] = useState<MarketEvent>(initial);
+  const scope = useAdmin(db);
+  // 지역 운영자가 새 행사를 만들면 담당 지역으로 시작
+  const [ev, setEv] = useState<MarketEvent>(() =>
+    isNew && !scope.hq && !initial.region && scope.admin?.regions[0] ? { ...initial, region: `${scope.admin.regions[0]} ` } : initial,
+  );
   const [booths, setBooths] = useState<Booth[]>(initialBooths);
   const [zone, setZone] = useState<ZoneType>("FOOD_TRUCK");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -114,6 +120,8 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
   const onSave = async () => {
     const draft = { ...ev, region: ev.region.trim(), name: ev.name.trim() };
     const v = validateEventDraft(db, draft, booths);
+    if (!scope.hq && draft.region && !scope.canManageRegion(draft.region))
+      v.unshift(`담당 지역(${scope.admin?.regions.join("·")}) 행사만 등록·수정할 수 있습니다. 지역은 '${scope.admin?.regions[0]} ○○구'처럼 적어 주세요.`);
     if (v.length) {
       setErrors(v);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -139,7 +147,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
       <Link href="/admin/events" className="text-sm text-slate-500 hover:text-orange-600">← 행사 목록</Link>
       <PageHeader
         title={isNew ? "새 행사 등록" : `행사 편집 — ${initial.name}`}
-        desc="기본 정보, 도면과 부스, 업종 쿼터를 설정합니다."
+        desc="기본 정보, 도면과 부스, 업종별 자리 수를 정합니다."
         actions={
           <>
             {!isNew && (
@@ -181,6 +189,7 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
               <option value="OPEN">모집중 (공개)</option>
               <option value="CLOSED">모집 마감</option>
               <option value="DRAFT">임시저장 (비공개)</option>
+              {ev.status === "CANCELLED" && <option value="CANCELLED">행사 취소됨</option>}
             </select>
           </Field>
           <Field label="장소명">
@@ -212,6 +221,31 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
           <div className="sm:col-span-2">
             <Field label="설명">
               <textarea className={inputCls} rows={2} value={ev.description} onChange={(e) => set("description", e.target.value)} />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="확정 셀러 안내문" hint="입점이 확정된 셀러의 '내 신청' 화면에 보이고, 셀러가 '확인했어요'를 누르면 현장 운영 화면에 표시됩니다.">
+              <textarea className={inputCls} rows={4} value={ev.guide ?? ""} onChange={(e) => set("guide", e.target.value)} placeholder="입차 시간, 주차 위치, 준비물, 철수 안내 등" />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="참가비 입금 계좌" hint="확정 셀러 화면에 보이고, 셀러가 '입금했어요'를 누르면 신청 관리에서 입금 확인할 수 있어요.">
+              <input
+                className={inputCls}
+                value={ev.payAccount ?? ""}
+                onChange={(e) => set("payAccount", e.target.value)}
+                placeholder="예: 국민은행 123456-01-123456 (주)마켓메이트"
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="당일 현장 연락처" hint="확정 셀러 화면에 '당일 문의'로 보이고 누르면 바로 전화가 걸립니다. 비워 두면 지역 운영자 번호가 보여요.">
+              <input
+                className={inputCls}
+                value={ev.fieldContact ?? ""}
+                onChange={(e) => set("fieldContact", e.target.value)}
+                placeholder="예: 현장 매니저 김현장 010-1234-5678"
+              />
             </Field>
           </div>
         </div>
@@ -367,9 +401,9 @@ export function EventEditor({ db, initial, initialBooths, isNew }: { db: Databas
       {/* 업종 쿼터 */}
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">3. 업종 쿼터 (동일 업종 최대 입점 수)</h2>
+          <h2 className="font-bold">3. 업종별 자리 수 (같은 업종 최대 몇 팀)</h2>
           <label className="flex items-center gap-2 text-sm">
-            쿼터 차감 기준
+            자리 계산 기준
             <select className={`${inputCls} !w-auto`} value={ev.quotaCountMode} onChange={(e) => set("quotaCountMode", e.target.value as MarketEvent["quotaCountMode"])}>
               <option value="OCCUPIED">신청 대기 + 확정 (점유 기준)</option>
               <option value="APPROVED">입점 확정만</option>
