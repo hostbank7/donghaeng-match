@@ -1253,6 +1253,7 @@ tbody tr:hover td{background:var(--soft)}
 .tqform{display:grid;gap:12px}.tqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tqgrid label{display:grid;gap:4px}
 .pcbox{max-width:620px;margin:24px auto;display:grid;gap:14px}.pcsum{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;background:var(--sunk);border-radius:10px;padding:12px 14px}.pcsum dt{color:var(--mute)}.pcsum dd{margin:0}
 .pretag{display:inline-block;margin-top:4px}
+.demofill{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 </style>
 
 <header class="top">
@@ -2795,28 +2796,35 @@ function vPLogin(){
     <span class="eyebrow">파트너센터</span><h1>파트너 로그인</h1>
     <p class="small mute">호상이 검증을 마친 상조회사만 로그인할 수 있어요. 아이디는 승인 때 발급된 파트너 코드예요.</p>
     ${pNext?'<p class="small pnext">알림 링크로 오셨어요. 로그인하면 바로 그 화면이 열려요.</p>':''}
-    <label class="small" for="pId">파트너 아이디 <span class="mute">(대표: 파트너 코드 · 직원: 대표가 만든 아이디)</span></label><input class="txt" id="pId" placeholder="예) A-17 또는 A-17-01" autocomplete="username">
+    <label class="small" for="pId">파트너 아이디 <span class="mute">(대표: 파트너 코드 · 직원: 대표가 만든 아이디)</span></label><input class="txt" id="pId" placeholder="예) A-17 또는 A-17-01" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false">
     <label class="small" for="pPw">비밀번호</label><input class="txt" id="pPw" type="password" autocomplete="current-password">
     <label class="check keepchk"><input type="checkbox" id="pKeep" checked> <span>이 기기에서 로그인 유지 (${KEEPDAYS}일)</span></label>
     <p class="err" id="pErr" hidden></p>
     <button class="btn block" type="submit">로그인</button>
     <p class="small" style="text-align:right;margin:0"><button type="button" class="linkbtn" id="pFind">비밀번호를 잊으셨나요?</button></p>
-    <p class="small mute demohint">시연 계정: A-17 (대표) · A-17-01 (장례지도사) · A-17-02 (상담) · A-17-03 (사무) / hosang1234</p></form>
+    <div class="demohint"><p class="small mute">시연 계정: A-17 (대표) · A-17-01 (장례지도사) · A-17-02 (상담) · A-17-03 (사무) / hosang1234</p><div class="demofill"><button class="btn sm ghost" type="button" data-pfill="A-17">대표로 채우기</button><button class="btn sm ghost" type="button" data-pfill="A-17-01">장례지도사로 채우기</button></div></div></form>
   <aside class="panel loginside"><h2>아직 파트너가 아니신가요?</h2>
     <ol class="lsteps small"><li><b>입점 신청</b><span>업체 정보와 단가표를 보내요.</span></li><li><b>호상 검증</b><span>서류 심사, 현장 실사, 대면 면접을 거쳐요.</span></li><li><b>아이디 발급</b><span>승인되면 파트너 코드와 임시 비밀번호를 대표 번호로 보내 드려요.</span></li><li><b>첫 로그인</b><span>비밀번호를 새로 정하면 바로 고객 요청을 볼 수 있어요.</span></li></ol>
     <a class="btn ghost block" href="#join">입점 신청하기</a><a class="linkbtn small" href="#appstatus" style="text-align:center">이미 신청했다면 신청 현황 조회</a></aside></div>`;
 }
+const KO2EN={'ㅁ':'A','ㅠ':'B','ㅊ':'C','ㅇ':'D','ㄷ':'E','ㄹ':'F','ㅎ':'G','ㅗ':'H','ㅑ':'I','ㅓ':'J','ㅏ':'K','ㅣ':'L','ㅡ':'M','ㅜ':'N','ㅐ':'O','ㅔ':'P','ㅂ':'Q','ㄱ':'R','ㄴ':'S','ㅅ':'T','ㅕ':'U','ㅍ':'V','ㅈ':'W','ㅌ':'X','ㅛ':'Y','ㅋ':'Z'};
+function normPid(v){let t=(v||'').replace(/[ㄱ-ㅣ]/g,ch=>KO2EN[ch]||ch).normalize('NFKC').toUpperCase().replace(/[\s_.·]/g,'').replace(/[‐‑‒–—―－−]/g,'-');
+  const m=t.replace(/-/g,'').match(/^([A-Z])(\d{2})(\d{2})?$/); return m?`${m[1]}-${m[2]}${m[3]?'-'+m[3]:''}`:t}
+let pLockUntil=0;
 function pLogin(){
-  const id=$('#pId').value.trim().toUpperCase(), pw=$('#pPw').value, err=$('#pErr'), fail=m=>{err.hidden=false;err.textContent=m};
+  const id=normPid($('#pId').value), pw=$('#pPw').value.trim(), err=$('#pErr'), fail=m=>{err.hidden=false;err.textContent=m};
+  if(pLockUntil&&Date.now()>pLockUntil){pFail=0; pLockUntil=0}
   if(pFail>=5) return fail('비밀번호를 5번 틀려 잠시 잠겼어요. 10분 뒤에 다시 시도하거나 비밀번호 찾기를 이용해 주세요.');
   if(!id||!pw) return fail('아이디와 비밀번호를 입력해 주세요.');
   const f=pFind(id), a=f&&(f.s||PACC[id]);
-  if(!f||!a||a.pw!==pw){pFail++; return fail(`아이디 또는 비밀번호가 맞지 않아요. (${pFail}/5)`)}
+  if(!f||!a||a.pw!==pw){pFail++; if(pFail>=5) pLockUntil=Date.now()+10*60e3;
+    const hint=/[ㄱ-ㅣ가-힣]/.test(pw)?' 비밀번호가 한글로 입력됐어요. 한/영 키를 확인해 주세요.':pw&&pw===pw.toUpperCase()&&/[A-Z]/.test(pw)?' Caps Lock(대문자 고정)이 켜져 있는지 확인해 주세요.':!f?' 아이디는 A-17처럼 영문 한 글자, 하이픈, 숫자로 적어요.':'';
+    return fail(`아이디 또는 비밀번호가 맞지 않아요. (${pFail}/5)${hint}`)}
   const c=f.c;
   if(f.s&&!f.s.on) return fail('대표가 사용을 멈춘 직원 계정이에요. 대표에게 문의해 주세요.');
   if(c.warn>=4) return fail('계약 해지 검토 중인 계정이라 로그인이 제한됐어요. 운영팀(1600-0000)에 문의해 주세요.');
   pFail=0; pStart(c,f.s); if(f.s) f.s.last=nowStr(); (PLOG[c.id]=PLOG[c.id]||[]).unshift(nowStr()+' · 이 기기'+(f.s?' · '+f.s.name:''));
-  if($('#pKeep')&&$('#pKeep').checked) kset('hs_keep_p',{id}); else kdel('hs_keep_p');
+  $('#pId').value=id; if($('#pKeep')&&$('#pKeep').checked) kset('hs_keep_p',{id}); else kdel('hs_keep_p');
   const nx=pNext; pNext=null; pact('로그인');
   if(nx){location.hash=nx} else go('pdash');
   if(a.temp) pwModal(); else toast(`${c.name}${f.s?' '+f.s.name:''}님, 파트너센터에 오신 걸 환영해요.`);
@@ -3588,6 +3596,7 @@ document.addEventListener('click',e=>{
   if(d.amethod){setMethod(d.amethod); return}
   if(t.id==='aFind'){toast('비밀번호 재설정 링크를 이메일로 보냈어요. (시연)'); return}
   if(t.id==='aSend'){const ph=$('#aPhone').value.replace(/[^0-9]/g,''); if(ph.length<10){const e=$('#aErr');e.hidden=false;e.textContent='휴대폰 번호를 확인해 주세요.';return} $('#aCodeBox').hidden=false; $('#aErr').hidden=true; t.textContent='다시 받기'; toast('인증번호를 보냈어요. (시연: 123456)'); $('#aCode').focus(); return}
+  if(d.pfill){$('#pId').value=d.pfill; $('#pPw').value='hosang1234'; pFail=0; pLockUntil=0; $('#pErr').hidden=true; $('#ploginForm button[type=submit]').focus(); return}
   if(t.id==='aiBtn'){readForm(); const txt=$('#aiText').value.trim(); if(!txt){toast('먼저 원하는 장례를 말로 적어 주세요.');return}
     const {d:nd,got,ask}=aiParse(txt); const memo=$('#memo').value||txt; draft={...nd,memo};
     route(); $('#aiText').value=txt; const out=$('#aiOut'); out.hidden=false;
